@@ -1,4 +1,4 @@
-// Faixa preta que se abre a partir da regua conforme a pagina rola
+// Faixa verde-agua que se abre a partir da regua conforme a pagina rola
 
 import React, { useRef } from 'react';
 import { clamp01, useScrollScene } from '../../hooks/useScrollScene';

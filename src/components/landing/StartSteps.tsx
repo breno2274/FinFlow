@@ -1,4 +1,4 @@
-// Tres passos iniciais: cada anel se completa com a rolagem e o quadro escurece
+// Tres passos iniciais: cada anel se completa com a rolagem e o quadro muda de cor
 
 import React, { useRef, useState } from 'react';
 import { clamp01, pinnedProgress, useScrollScene } from '../../hooks/useScrollScene';

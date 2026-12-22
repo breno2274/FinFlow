@@ -72,7 +72,7 @@ export const BudgetsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead title="Orçamentos e metas" lead="Controle limites mensais por categoria e alcance seus objetivos.">
+      <PageHead lines={['Orçamentos', 'e metas']} lead="Controle limites mensais por categoria e alcance seus objetivos.">
         <button type="button" className="btn btn-secondary" onClick={openNewBudget}>Criar orçamento</button>
         <button type="button" className="btn btn-primary" onClick={openNewGoal}>Nova meta</button>
       </PageHead>

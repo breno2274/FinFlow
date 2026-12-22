@@ -142,12 +142,6 @@ export function getRecentTransactions(limit = 5): Transaction[] {
     .slice(0, limit);
 }
 
-// Entre os meses informados, do mais antigo ao mais novo, devolve o ultimo que tem lancamentos
-export function getLatestActiveMonthKey(monthKeys: string[]): string | null {
-  const active = new Set(getTransactions().map(t => t.date.slice(0, 7)));
-  return [...monthKeys].reverse().find(key => active.has(key)) ?? null;
-}
-
 // Calcula o consolidado de saldo, receitas, despesas e variacao percentual contra o mes anterior
 export function calculateSummary(monthKey: string = 'todos'): FinancialSummary {
   const transactions = getTransactions();

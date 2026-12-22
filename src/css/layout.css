@@ -1,6 +1,6 @@
 /**
  * LAYOUT CSS — FINFLOW
- * Casca do aplicativo: menu à esquerda e conteúdo ao lado.
+ * Casca do aplicativo: menu à esquerda, régua vertical e conteúdo pendurado nela.
  */
 
 .app-shell {
@@ -13,68 +13,70 @@
   width: var(--axis);
   display: flex;
   flex-direction: column;
-  gap: 36px;
-  padding: 28px 14px 22px;
-  border-right: 1px solid var(--line);
-  background: var(--surface);
+  padding: 26px 0 24px;
+  border-right: 1px solid var(--ink);
   overflow-y: auto;
   z-index: var(--z-nav);
 }
 
+/* Os itens encostam na régua pelo lado direito, como a coluna esquerda de um razonete */
 .app-sidebar .brand {
-  align-self: flex-start;
-  margin-left: 12px;
+  align-self: flex-end;
+  margin-right: 20px;
 }
 
-.sidebar-nav ul {
-  display: grid;
-  gap: 4px;
+.sidebar-nav {
+  margin-top: auto;
 }
 
 .nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
+  position: relative;
+  display: block;
+  padding: 9px 20px 9px 12px;
+  text-align: right;
+  font-size: var(--text-md);
   font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--grey);
-  transition: color 0.2s, background-color 0.2s;
+  transition: color 0.2s;
 }
 
-.nav-link svg {
-  flex: none;
+.nav-link::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 12px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s var(--ease-cut);
 }
 
 .nav-link:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -3px;
 }
 
 .nav-link.active {
-  background: var(--mist);
   color: var(--ink);
-  font-weight: 600;
 }
 
-.nav-link.active svg {
-  color: var(--accent-ink);
+.nav-link.active::after {
+  transform: scaleX(1);
 }
 
 @media (hover: hover) {
   .nav-link:hover {
     color: var(--ink);
   }
-
-  .nav-link:not(.active):hover {
-    background: var(--paper);
-  }
 }
 
 .sidebar-user {
   margin-top: auto;
-  padding: 16px 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 0 20px 0 12px;
+  text-align: right;
   font-size: var(--text-xs);
 }
 
@@ -96,8 +98,7 @@
   flex: 1;
   width: 100%;
   max-width: 1360px;
-  margin: 0 auto;
-  padding: 28px var(--gutter) var(--s7);
+  padding: 22px var(--gutter) var(--s8) 20px;
 }
 
 .app-footer {
@@ -105,7 +106,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  margin: 0 var(--gutter);
+  margin: 0 var(--gutter) 0 20px;
   padding: var(--s4) 0;
   border-top: 1px solid var(--line);
   font-size: var(--text-xs);
@@ -138,22 +139,32 @@
 .page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s4) var(--s5);
-  margin-bottom: clamp(20px, 2.4vw, 32px);
+  gap: var(--s5);
+  margin-bottom: clamp(32px, 5vw, 64px);
 }
 
 .page-title {
-  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-size: var(--text-title);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  padding-bottom: 0.08em;
   overflow-wrap: anywhere;
 }
 
+.page-title .line {
+  display: block;
+}
+
+.page-title .line + .line {
+  padding-left: 0.95em;
+}
+
 .page-lead {
-  max-width: 64ch;
-  margin-top: 6px;
+  max-width: 44ch;
+  margin-top: var(--s4);
   color: var(--grey);
 }
 
@@ -162,6 +173,17 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s3) var(--s4);
+}
+
+/* A troca de tela é curta e só desloca o título: nada fica invisível nem segura o clique */
+@media (prefers-reduced-motion: no-preference) {
+  .page-title .line {
+    animation: from-rule 0.5s var(--ease-land) backwards;
+  }
+
+  .page-title .line + .line {
+    animation-delay: 0.05s;
+  }
 }
 
 @keyframes from-rule {

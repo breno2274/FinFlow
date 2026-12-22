@@ -86,7 +86,7 @@ export const TransactionsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead title="Registro de transações" lead="Encontre, filtre e gerencie suas movimentações financeiras.">
+      <PageHead lines={['Registro de', 'transações']} lead="Encontre, filtre e gerencie suas movimentações financeiras.">
         <button type="button" className="btn btn-secondary" onClick={handleExportCSV} title="Baixar extrato para Excel">
           Exportar CSV
         </button>

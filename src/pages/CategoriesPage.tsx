@@ -65,7 +65,7 @@ export const CategoriesPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead title="Suas categorias" lead="Organize os lançamentos para relatórios e filtros consistentes.">
+      <PageHead lines={['Suas', 'categorias']} lead="Organize os lançamentos para relatórios e filtros consistentes.">
         <label className="search">
           <Icon name="busca" />
           <input

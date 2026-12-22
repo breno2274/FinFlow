@@ -7,8 +7,7 @@ export const PALETTE = [
   { value: '#6E9BD9', name: 'Azul' },
   { value: '#A9DDBA', name: 'Verde-claro' },
   { value: '#E5A83B', name: 'Âmbar' },
-  { value: '#D96868', name: 'Coral' },
-  { value: '#9B51E0', name: 'Violeta' }
+  { value: '#D96868', name: 'Coral' }
 ];
 
 // Backups podem trazer registros sem cor ou com o codigo em letras minusculas

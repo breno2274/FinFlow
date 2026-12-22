@@ -77,7 +77,7 @@
   gap: var(--s2);
 }
 
-/* Contorno claro para os botoes nao sumirem sobre a faixa preta */
+/* Contorno claro para os botoes nao sumirem sobre a faixa verde-água */
 .public-header .btn {
   box-shadow: 0 0 0 1.5px var(--paper);
 }
@@ -176,7 +176,7 @@
   min-height: 88svh;
 }
 
-/* Faixa preta */
+/* Faixa verde-água */
 .slit-panel {
   min-height: 100svh;
   display: flex;
@@ -383,7 +383,7 @@
 }
 
 .is-on .month-day {
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 
 /* Esfera de lancamentos */
@@ -474,6 +474,7 @@
 }
 
 .steps-list li.inverted {
+  --accent: var(--ink);
   background: var(--paper);
 }
 

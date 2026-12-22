@@ -1,6 +1,6 @@
 // Grafico nativo em SVG para acompanhar o fluxo mensal de receitas e despesas
 
-import React, { useEffect, useId, useState } from 'react';
+import React, { useState } from 'react';
 import { CashFlowPoint } from '../../types';
 import { formatCurrency } from '../../utils/format';
 import { useElementWidth } from '../../hooks/useElementWidth';
@@ -26,22 +26,12 @@ function smoothPath(points: Point[]): string {
   }, '');
 }
 
-interface FlowChartProps {
-  data: CashFlowPoint[];
-  monthKey: string;
-}
-
-// O marcador comeca no mes filtrado na tela e os valores aparecem escritos acima do grafico
-export const FlowChart: React.FC<FlowChartProps> = ({ data, monthKey }) => {
-  const gradientId = useId();
+// O marcador escolhe o mes e os valores aparecem escritos acima do grafico
+export const FlowChart: React.FC<{ data: CashFlowPoint[] }> = ({ data }) => {
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const [selected, setSelected] = useState<number | null>(null);
 
-  // Trocar o periodo da tela leva o marcador junto
-  useEffect(() => setSelected(null), [monthKey]);
-
-  const filtered = data.findIndex(d => d.monthKey === monthKey);
-  const index = Math.min(selected ?? (filtered >= 0 ? filtered : data.length - 1), data.length - 1);
+  const index = Math.min(selected ?? data.length - 1, data.length - 1);
   const current = data[index];
   const maxVal = Math.max(1000, ...data.map(d => Math.max(d.income, d.expense)));
   const base = HEIGHT - BOTTOM;
@@ -126,21 +116,13 @@ export const FlowChart: React.FC<FlowChartProps> = ({ data, monthKey }) => {
               style={{ transform: `translateX(${income[index].x}px)`, transition: 'transform 0.25s var(--ease-land)' }}
             />
 
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--gain)" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="var(--gain)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
             <g className="chart-reveal" fill="none">
-              <path d={`${smoothPath(income)} V ${base} H ${SIDE} Z`} fill={`url(#${gradientId})`} />
               <path d={smoothPath(expense)} stroke="var(--red)" strokeWidth="2.5" />
               <path d={smoothPath(income)} stroke="var(--gain)" strokeWidth="2.5" />
             </g>
 
-            <circle cx={income[index].x} cy={income[index].y} r="5" fill="var(--gain)" stroke="var(--surface)" strokeWidth="2" />
-            <circle cx={expense[index].x} cy={expense[index].y} r="5" fill="var(--red)" stroke="var(--surface)" strokeWidth="2" />
+            <circle cx={income[index].x} cy={income[index].y} r="5" fill="var(--gain)" stroke="var(--paper)" strokeWidth="2" />
+            <circle cx={expense[index].x} cy={expense[index].y} r="5" fill="var(--red)" stroke="var(--paper)" strokeWidth="2" />
 
             {data.map((d, i) => (
               <text

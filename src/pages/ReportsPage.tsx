@@ -22,7 +22,7 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead title="Relatórios financeiros" lead="Transforme movimentações em tendências para entender seus hábitos.">
+      <PageHead lines={['Relatórios', 'financeiros']} lead="Transforme movimentações em tendências para entender seus hábitos.">
         <select
           className="input"
           aria-label="Período do relatório"

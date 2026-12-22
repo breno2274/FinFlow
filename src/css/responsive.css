@@ -4,30 +4,12 @@
 
 @media (max-width: 1180px) {
   :root {
-    --axis: 216px;
+    --axis: 196px;
   }
 
-  .app-sidebar {
-    padding-inline: 8px;
-  }
-
-  .nav-link {
-    gap: 10px;
-    padding: 0 10px;
-  }
-
-  .split-grid {
+  .split-grid,
+  .split-grid.is-wide-left {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Fluxo e transacoes ocupam a linha toda; orcamentos e metas dividem a mesma */
-  .board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
-  }
-
-  .board > .is-wide {
-    grid-column: 1 / -1;
   }
 
   .filters {
@@ -75,7 +57,7 @@
   }
 
   .app-content {
-    padding: 24px var(--gutter) var(--s7);
+    padding: 28px var(--gutter) var(--s7);
   }
 
   .app-footer {
@@ -89,8 +71,8 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--line);
-    background: var(--surface);
+    border-top: 1px solid var(--ink);
+    background: var(--paper);
   }
 
   .mobile-nav-item {
@@ -130,18 +112,10 @@
   }
 
   .page-actions,
-  .page-actions .search {
-    width: 100%;
-  }
-
-  .page-actions .btn {
-    flex: 1 0 auto;
-    padding: 0 14px;
-  }
-
+  .page-actions .btn,
+  .page-actions .search,
   .page-actions select.input {
-    flex: 1 1 172px;
-    min-width: 0;
+    width: 100%;
   }
 
   .filters {
@@ -177,37 +151,6 @@
 
   .btn-sm {
     min-height: 44px;
-  }
-
-  .board {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-flow: row;
-    gap: 12px;
-  }
-
-  .chart-readout .no-key {
-    width: 100%;
-  }
-
-  .overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .overview-note {
-    text-align: left;
-  }
-
-  /* Descricao e valor na primeira linha, categoria e data embaixo */
-  .recent-list li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .recent-amount {
-    grid-area: 1 / 2;
-  }
-
-  .recent-date {
-    text-align: right;
   }
 
   .kpis {
@@ -289,7 +232,6 @@
   .modal {
     max-width: none;
     border-width: 1px 0 0;
-    border-radius: var(--radius) var(--radius) 0 0;
   }
 
   .modal-head {

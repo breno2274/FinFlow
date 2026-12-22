@@ -1,10 +1,9 @@
-// Menu lateral fixo para telas largas, com a tela atual destacada em menta
+// Menu lateral fixo para telas largas, com os itens encostados na regua
 
 import React from 'react';
 import { getPreferences } from '../../services/storage';
 import { useFinflowData } from '../../hooks/useFinflowData';
 import { Brand } from '../brand/Brand';
-import { Icon } from '../common/Icon';
 import { APP_LINKS } from './navigation';
 
 export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
@@ -23,7 +22,6 @@ export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) =>
                 className={`nav-link ${currentRoute === link.route ? 'active' : ''}`}
                 aria-current={currentRoute === link.route ? 'page' : undefined}
               >
-                <Icon name={link.icon} size={20} />
                 {link.label}
               </a>
             </li>
