@@ -1,87 +1,68 @@
 /**
  * BASE CSS — FINFLOW
- * Definições tipográficas fundamentais, acessibilidade, foco e comportamento global.
  */
 
 body {
-  font-family: var(--font-family-base);
-  font-optical-sizing: auto;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-normal);
-  color: var(--color-text);
-  background-color: var(--color-bg);
-  overflow-x: hidden;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.playfair-display {
-  font-family: "Playfair Display", Georgia, serif;
-  font-optical-sizing: auto;
-  font-style: normal;
+/* Menu ou janela abertos: a página de trás não rola junto */
+body.is-locked {
+  overflow: hidden;
 }
 
-/* Tipografia de Cabeçalhos */
-h1, h2, h3, h4, h5, h6 {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  text-wrap: balance;
 }
 
-h1 { font-size: var(--font-size-3xl); letter-spacing: -0.02em; }
-h2 { font-size: var(--font-size-2xl); letter-spacing: -0.015em; }
-h3 { font-size: var(--font-size-xl); letter-spacing: -0.01em; }
-h4 { font-size: var(--font-size-lg); }
-
-p {
-  color: var(--color-text-secondary);
+strong {
+  font-weight: 600;
 }
 
-/* Acessibilidade: Estados de foco visíveis pelo teclado */
 :focus-visible {
-  outline: 2px solid var(--color-primary-dark);
-  outline-offset: 2px;
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
 }
 
-/* Redução de movimento para usuários que preferem menos estímulo visual */
+::selection {
+  background: var(--red-fill);
+  color: var(--on-red);
+}
+
+.muted {
+  color: var(--grey);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Quem pede menos movimento recebe tudo já no estado final */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Classe utilitária para leitores de tela */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-/* Barra de rolagem personalizada e sutil */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: var(--radius-full);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
 }

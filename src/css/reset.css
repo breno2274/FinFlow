@@ -1,7 +1,5 @@
 /**
  * RESET CSS — FINFLOW
- * Normalização visual limpa para garantir consistência entre navegadores
- * sem remover recursos de acessibilidade nativos.
  */
 
 *,
@@ -14,18 +12,10 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  tab-size: 4;
-}
-
-body {
-  min-height: 100vh;
-  text-rendering: optimizeSpeed;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
 }
 
 img,
-picture,
 svg {
   display: block;
   max-width: 100%;
@@ -36,12 +26,13 @@ button,
 textarea,
 select {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
 button {
   background: none;
-  border: none;
+  border: 0;
   cursor: pointer;
 }
 
@@ -53,6 +44,11 @@ a {
 ul,
 ol {
   list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
 }
 
 table {
