@@ -155,9 +155,11 @@ graph TD
     end
 
     subgraph Componentes ["src/components/ (Reutilizáveis)"]
-        Common["common/ (Modal, EmptyState)"]
+        Common["common/ (Modal, EmptyState, Scale, Icon, RowActions)"]
         Charts["charts/ (FlowChart, BarChart, GoalRing em SVG)"]
-        Layout["layout/ (Sidebar, Header, MobileNav)"]
+        Layout["layout/ (Sidebar, MobileNav, FullMenu, PageHead)"]
+        Landing["landing/ (cenas, cabeçalho e rodapé públicos)"]
+        Forms["forms/ (TypeSwitch, ColorPicker)"]
         Modals["modals/ (Transaction, Budget, Goal, Contribution, Category, Confirm)"]
     end
 

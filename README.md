@@ -12,7 +12,7 @@
 
 <div align="center">
   <img src="./docs/screenshots/dashboard.png" alt="Painel Geral do Finflow — Dashboard Executivo" width="100%" />
-  <p><i>Painel executivo com métricas em tempo real, fluxo financeiro mensal em gráfico SVG suave e navegação rápida.</i></p>
+  <p><i>Saldo do mês em destaque, despesas e receitas dos dois lados da régua e o fluxo dos últimos seis meses.</i></p>
 </div>
 
 ### Galeria de Recursos e Experiência do Usuário
@@ -21,12 +21,12 @@
   <br />
   <h4>Orçamentos por Categoria e Metas de Economia</h4>
   <img src="./docs/screenshots/orcamentos.png" alt="Orçamentos e Metas — Finflow" width="90%" />
-  <p><i>Acompanhamento visual de tetos de gastos e metas com anéis de progresso circulares.</i></p>
+  <p><i>Cada limite é medido em uma escala graduada; as metas avançam em anéis de progresso.</i></p>
 
   <br />
   <h4>Relatórios Analíticos e Tendências</h4>
   <img src="./docs/screenshots/relatorios.png" alt="Relatórios Financeiros com Gráficos SVG" width="90%" />
-  <p><i>Gráficos de barras mensais e consolidado financeiro desenvolvidos puramente com SVG vetorial.</i></p>
+  <p><i>Comparativo mensal com barras que saem do mesmo eixo, desenhado em SVG sem bibliotecas.</i></p>
 
   <br />
   <h4>Tema Escuro (Dark Mode) e Adaptação Fluida para Celulares</h4>
@@ -34,7 +34,7 @@
     <img src="./docs/screenshots/dashboard-dark.png" alt="Modo Escuro — Finflow" width="58%" />
     <img src="./docs/screenshots/mobile.png" alt="Visualização Mobile — Finflow" width="28%" />
   </div>
-  <p><i>Design responsivo com gaveta lateral retrátil no celular e alternância instantânea entre modo claro e escuro.</i></p>
+  <p><i>No celular a navegação vai para uma barra inferior, com menu de tela cheia para o restante.</i></p>
 </div>
 
 ---
@@ -43,16 +43,16 @@
 
 O **Finflow** nasceu da necessidade de transformar a complexidade da gestão financeira diária em uma experiência visual acolhedora, clara e rápida. 
 
-O projeto adota uma identidade visual original em tons de **verde-água (`#76B8B2`)**, **menta suave (`#DDF3EE`)** e **verde escuro (`#4D9690`)**, fundamentada em cartões brancos com bordas suaves, tipografia contemporânea e gráficos informativos nativos em SVG.
+A identidade visual usa preto, branco, cinza e **um único vermelho** (`#C9271B`), com a tipografia Host Grotesk em corpo grande. A tela se organiza em volta de uma régua vertical, que retoma o razonete da contabilidade: o que sai fica à esquerda, o que entra fica à direita. As regras completas estão em [`docs/ux-ui.md`](docs/ux-ui.md).
 
 ---
 
 ## 2. Funcionalidades Implementadas
 
-- **Landing Page Institucional (Tela 01):** Apresentação do produto, prévia visual vetorial do painel, cartões de benefícios e chamada para ação com acesso instantâneo ao aplicativo.
+- **Landing Page Institucional (Tela 01):** Apresentação do produto com cenas ligadas à rolagem (régua do mês, esfera de lançamentos e passos iniciais), perguntas frequentes e acesso direto ao painel. Com movimento reduzido no sistema, tudo aparece parado e completo.
 - **Painel Executivo / Dashboard (Tela 03):** 
-  - Cartões métricos com cálculo em tempo real de Saldo Atual, Receitas, Despesas e Metas ativas.
-  - Gráfico nativo em SVG de fluxo financeiro com curvas suaves de receitas e despesas nos últimos 6 meses.
+  - Saldo do período em destaque, com despesas e receitas comparadas na mesma escala e o avanço geral das metas.
+  - Gráfico nativo em SVG do fluxo dos últimos 6 meses, com marcador que responde ao mouse, ao toque e às setas do teclado.
   - Listagem de transações recentes com data relativa ("Hoje", "Ontem", "12 out.") e valores formatados em moeda brasileira (`R$`).
   - Seletor dinâmico de período e botão de acesso rápido para novo lançamento.
 - **Registro de Transações (Tela 05):** Modal acessível com alternância entre Receita e Despesa, validação em tempo real de campos obrigatórios, seleção dinâmica de categorias e campo de notas contextuais.
@@ -69,7 +69,7 @@ O projeto adota uma identidade visual original em tons de **verde-água (`#76B8B
 - **Gestão de Categorias (Tela 08):** Cadastro, edição, escolha de paleta de cores e proteção de integridade referencial: impede a exclusão de categorias que possuem lançamentos ativos e oferece fluxo assistido de reclassificação.
 - **Configurações e Gestão de Backup (Tela 09):** Preferências visuais (nome, moeda, chave toggle de tema claro/escuro), exportação de backup completo em `.json`, importação com validação de esquema, restauração de dados demo e limpeza total.
 - **Login e Cadastro Demonstrativo (Tela 02):** Interface elegante com extração inteligente de nome pelo e-mail e aviso sobre o modo demonstração com LocalStorage.
-- **Responsividade e Estados de Interface (Tela 10):** Menu lateral em gaveta retrátil (*off-canvas drawer*), barra de atalhos inferior em telas móveis (<768px), sistema de toasts acessíveis e ilustrações em estados vazios.
+- **Responsividade e Estados de Interface (Tela 10):** Barra de atalhos inferior e menu de tela cheia em telas móveis (até 768px), janelas que sobem da base no celular e estados vazios com a próxima ação indicada.
 
 ---
 
@@ -79,8 +79,8 @@ O projeto adota uma identidade visual original em tons de **verde-água (`#76B8B
 - **TypeScript (Modo Estrito):** Tipagem estática de ponta a ponta para transações, categorias, orçamentos, metas e preferências, prevenindo falhas de execução.
 - **Vite:** Ferramenta de build moderna de inicialização instantânea e compilação otimizada para produção.
 - **HTML5 Semântico:** Estruturação orientada a acessibilidade (`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`, `<dialog>`, `<table>`).
-- **CSS3 Puro com Tokens de Design e Sistema Neumórfico:** Centralização de cores, tipografia, espaçamentos, relevo com sombras duplas e efeitos de interação tátil em `src/css/tokens.css`.
-- **Recursos Gráficos Vetoriais (SVG):** Logotipo, ilustrações de hero, estados vazios e ícones desenvolvidos internamente em SVG.
+- **CSS3 Puro com Tokens de Design:** Cores, tipografia, espaçamentos e curvas de movimento centralizados em `src/css/tokens.css`, com os dois temas.
+- **Recursos Gráficos Vetoriais (SVG):** Logotipo, ícones e gráficos desenvolvidos internamente em SVG.
 - **LocalStorage API:** Persistência de dados segura com versionamento de esquema (`2.0.0`) e eventos customizados para reatividade.
 
 ---
@@ -97,7 +97,8 @@ finflow/
 ├── guide.md                     # Diretrizes permanentes de engenharia e sincronização
 │
 ├── public/                      # Recursos visuais estáticos entregues pelo Vite
-│   └── img/                     # Logotipos, símbolos e ícones SVG originais
+│   ├── fonts/                   # Host Grotesk (licença OFL) servida junto com o site
+│   └── img/                     # Símbolo da marca usado no ícone da aba
 │
 ├── src/
 │   ├── main.tsx                 # Ponto de entrada do React e importação dos estilos CSS
@@ -106,14 +107,15 @@ finflow/
 │   ├── types/                   # Modelos e contratos tipados (Transacao, Categoria, Meta, Orcamento)
 │   │   └── index.ts
 │   │
-│   ├── css/                     # Sistema de design modular em Vanilla CSS (100% preservado)
+│   ├── css/                     # Sistema de design modular em Vanilla CSS
 │   │   ├── tokens.css           # Variáveis de cor, tipografia e espaçamento
 │   │   ├── reset.css            # Normalização de estilo entre navegadores
 │   │   ├── base.css             # Estilos fundamentais e acessibilidade (:focus-visible)
-│   │   ├── layout.css           # Estrutura de casca (app-shell, sidebar e topbar)
-│   │   ├── components.css       # Botões, cartões, formulários, modais, toasts e badges
-│   │   ├── pages.css            # Estilos específicos de cada tela
-│   │   └── responsive.css       # Regras para tablets e celulares (drawer e mobile-nav)
+│   │   ├── layout.css           # Estrutura de casca (app-shell, sidebar, títulos e menu)
+│   │   ├── components.css       # Botões, formulários, janelas, escalas, etiquetas e gráficos
+│   │   ├── pages.css            # Estilos específicos de cada tela do aplicativo
+│   │   ├── public.css           # Página inicial, Sobre e cenas de rolagem
+│   │   └── responsive.css       # Regras para tablets e celulares (barra inferior e cenas em coluna)
 │   │
 │   ├── services/                # Camada de regras de negócio e persistência no LocalStorage
 │   │   ├── storage.ts           # Gestão do LocalStorage, dados demo, migração e backup JSON
@@ -129,12 +131,19 @@ finflow/
 │   │   └── csv.ts               # Exportação de extrato formatado para planilhas Excel/CSV
 │   │
 │   ├── hooks/                   # Custom Hooks do React
-│   │   └── useFinflowData.ts    # Reatividade automática perante mudanças no LocalStorage
+│   │   ├── useFinflowData.ts    # Reatividade automática perante mudanças no LocalStorage
+│   │   ├── useDialogFocus.ts    # Foco preso, Esc e retorno do foco em janelas e menus
+│   │   ├── useScrollScene.ts    # Cenas da página inicial ligadas à rolagem
+│   │   ├── useReveal.ts         # Entrada de textos e linhas quando chegam à tela
+│   │   └── useElementWidth.ts   # Largura real do gráfico para desenhar sem distorção
 │   │
 │   ├── components/              # Componentes React modulares e reutilizáveis
-│   │   ├── layout/              # Sidebar lateral, Header superior e MobileNav inferior
-│   │   ├── common/              # Modal acessível, Toast e EmptyState
+│   │   ├── layout/              # Sidebar, MobileNav, FullMenu e PageHead
+│   │   ├── common/              # Modal acessível, EmptyState, Scale, ícones e ações de linha
 │   │   ├── charts/              # Gráficos vetoriais SVG de fluxo, barras e anéis circulares
+│   │   ├── forms/               # Escolha de tipo e de cor com botões de opção nativos
+│   │   ├── brand/               # Marca e links de autoria
+│   │   ├── landing/             # Cenas, cabeçalho e rodapé das páginas públicas
 │   │   └── modals/              # Modais de formulário (transação, orçamento, meta, categoria)
 │   │
 │   └── pages/                   # Componentes dedicados para cada tela da aplicação
@@ -192,6 +201,7 @@ O projeto utiliza caminhos relativos configurados no `vite.config.ts` (`base: '.
 
 ## 7. Histórico Recente de Alterações
 
+- **22/12/2026:** Novo visual em todas as telas na branch `redesign-visual`: régua vertical como eixo, preto e branco com um único vermelho, Host Grotesk servida pelo próprio site e página inicial com cenas de rolagem. Regras de negócio, formato dos dados salvos, CSV e backup não mudaram.
 - **09/11/2026:** Adicionado o workflow de deploy em `.github/workflows/deploy.yml` para publicação automática da build Vite no GitHub Pages e concluído o merge da branch `refactor-estrutura` na `main`.
 - **01/11/2026:** Migração da arquitetura para React com TypeScript e Vite na branch `refactor-estrutura`, modularizando todas as telas em componentes dedicados, reduzindo o arquivo `index.html` de mais de 1.100 linhas para 25 linhas, adicionando suporte à exportação de extrato em `.csv` e edição direta de orçamentos e metas, mantendo 100% da identidade visual, estilos e persistência local intactos.
 
