@@ -45,23 +45,23 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
       onClose={onClose}
       title={`Adicionar aporte: ${goal.name}`}
       footer={
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)', justifyContent: 'flex-end', width: '100%' }}>
+        <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" form="contrib-form" className="btn btn-primary" onClick={handleSubmit}>
             Confirmar aporte
           </button>
-        </div>
+        </>
       }
     >
       <form id="contrib-form" onSubmit={handleSubmit} noValidate>
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--spacing-4)' }}>
+        <p style={{ marginBottom: 'var(--s5)' }}>
           Progresso atual: <strong>{formatCurrency(goal.currentAmount)}</strong> de {formatCurrency(goal.targetAmount)}
         </p>
 
-        <div className="form-group">
-          <label htmlFor="contrib-amount" className="form-label">
+        <div className="field">
+          <label htmlFor="contrib-amount" className="field-label">
             Valor do aporte (R$) <span className="required" aria-hidden="true">*</span>
           </label>
           <input
@@ -69,7 +69,7 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
             step="0.01"
             min="0.01"
             id="contrib-amount"
-            className="form-input"
+            className="input"
             placeholder="Ex.: 250,00"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
@@ -79,7 +79,7 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="form-error" style={{ display: 'block', marginBottom: 'var(--spacing-3)' }} role="alert">
+          <div className="form-error" role="alert">
             {errorMsg}
           </div>
         )}

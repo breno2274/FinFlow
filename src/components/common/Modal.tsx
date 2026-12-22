@@ -1,6 +1,9 @@
 // Componente modal acessivel para formularios e confirmacoes de tela
 
-import React, { useEffect } from 'react';
+import React, { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface ModalProps {
   isOpen: boolean;
@@ -10,70 +13,38 @@ interface ModalProps {
   footer?: React.ReactNode;
 }
 
-// Controla a exibicao de janelas de dialogo com suporte a fechamento por Escape e clique no fundo
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-  footer
-}) => {
-  // Fecha o modal ao pressionar a tecla Escape
-  useEffect(() => {
-    if (!isOpen) return;
+// Abre no primeiro campo do formulario ou, sem formulario, no primeiro botao do rodape
+const INITIAL_FOCUS = '.modal-body input:not([type="radio"]), .modal-body select, .modal-foot button';
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, footer }) => {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(boxRef, isOpen, onClose, INITIAL_FOCUS);
 
   if (!isOpen) return null;
 
-  return (
+  // Fecha apenas quando o clique comeca no fundo: selecionar texto e soltar o mouse fora nao perde o formulario.
+  // Enquanto a janela ainda se abre o clique e ignorado, para um clique duplo no botao nao abrir e fechar
+  return createPortal(
     <div
-      className={`modal-backdrop ${isOpen ? 'is-open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        if (!boxRef.current?.getAnimations().length) onClose();
       }}
     >
-      <div className="modal-container">
-        <div className="modal-header">
-          <h2 id="modal-title" className="modal-title">
-            {title}
-          </h2>
-          <button
-            type="button"
-            className="modal-close-btn"
-            aria-label="Fechar modal"
-            onClick={onClose}
-          >
-            &times;
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={boxRef}>
+        <div className="modal-head">
+          <h2 id={titleId} className="modal-title">{title}</h2>
+          <button type="button" className="icon-btn" aria-label="Fechar janela" onClick={onClose}>
+            <Icon name="excluir" size={16} />
           </button>
         </div>
-
-        <div className="modal-body">
-          {children}
-        </div>
-
-        {footer && (
-          <div className="modal-footer">
-            {footer}
-          </div>
-        )}
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
-

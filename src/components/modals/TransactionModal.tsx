@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { TypeSwitch } from '../forms/TypeSwitch';
 import { Transaction, TransactionType } from '../../types';
 import { listCategories } from '../../services/categoryService';
 import { createTransaction, updateTransaction } from '../../services/transactionService';
@@ -134,62 +135,40 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       onClose={onClose}
       title={transactionToEdit ? 'Editar transação' : 'Nova transação'}
       footer={
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)', justifyContent: 'flex-end', width: '100%' }}>
+        <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" form="transaction-form" className="btn btn-primary" onClick={handleSubmit}>
             {transactionToEdit ? 'Salvar alterações' : 'Salvar transação'}
           </button>
-        </div>
+        </>
       }
     >
       <form id="transaction-form" onSubmit={handleSubmit} noValidate>
-        <div className="form-group">
-          <label className="form-label">Tipo de movimentação</label>
-          <div className="segmented-control" role="radiogroup" aria-label="Tipo de transação">
-            <button
-              type="button"
-              className={`segmented-btn ${type === 'despesa' ? 'active type-expense' : ''}`}
-              role="radio"
-              aria-checked={type === 'despesa'}
-              onClick={() => handleTypeChange('despesa')}
-            >
-              Despesa
-            </button>
-            <button
-              type="button"
-              className={`segmented-btn ${type === 'receita' ? 'active type-income' : ''}`}
-              role="radio"
-              aria-checked={type === 'receita'}
-              onClick={() => handleTypeChange('receita')}
-            >
-              Receita
-            </button>
-          </div>
-        </div>
+        <TypeSwitch legend="Tipo de movimentação" value={type} onChange={handleTypeChange} />
 
-        <div className="form-group">
-          <label htmlFor="tx-description" className="form-label">
+        <div className="field">
+          <label htmlFor="tx-description" className="field-label">
             Descrição <span className="required" aria-hidden="true">*</span>
           </label>
           <input
             type="text"
             id="tx-description"
-            className="form-input"
+            className="input"
             placeholder="Ex.: Supermercado, Salário, Internet"
             value={description}
             onChange={(e) => handleDescriptionChange(e.target.value)}
             required
           />
-          <span style={{ display: 'block', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
+          <span className="field-hint">
             Apenas texto ou com no máximo 5 dígitos numéricos.
           </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-4)' }}>
-          <div className="form-group">
-            <label htmlFor="tx-amount" className="form-label">
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="tx-amount" className="field-label">
               Valor (R$) <span className="required" aria-hidden="true">*</span>
             </label>
             <input
@@ -197,7 +176,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               step="0.01"
               min="0.01"
               id="tx-amount"
-              className="form-input"
+              className="input"
               placeholder="0,00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -205,14 +184,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="tx-date" className="form-label">
+          <div className="field">
+            <label htmlFor="tx-date" className="field-label">
               Data <span className="required" aria-hidden="true">*</span>
             </label>
             <input
               type="date"
               id="tx-date"
-              className="form-input"
+              className="input"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
@@ -220,13 +199,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="tx-category" className="form-label">
+        <div className="field">
+          <label htmlFor="tx-category" className="field-label">
             Categoria <span className="required" aria-hidden="true">*</span>
           </label>
           <select
             id="tx-category"
-            className="form-select"
+            className="input"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             required
@@ -239,13 +218,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           </select>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="tx-notes" className="form-label">
+        <div className="field">
+          <label htmlFor="tx-notes" className="field-label">
             Observações (opcional)
           </label>
           <textarea
             id="tx-notes"
-            className="form-textarea"
+            className="input"
             rows={2}
             placeholder="Anotações contextuais sobre esta movimentação..."
             value={notes}
@@ -254,7 +233,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="form-error" style={{ display: 'block', marginBottom: 'var(--spacing-3)' }} role="alert">
+          <div className="form-error" role="alert">
             {errorMsg}
           </div>
         )}
