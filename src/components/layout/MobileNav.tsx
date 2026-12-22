@@ -1,37 +1,59 @@
-// Barra de navegacao inferior fixa para acesso rapido em dispositivos moveis
+// Barra superior e atalhos inferiores exibidos em telas estreitas
 
-import React from 'react';
+import React, { useState } from 'react';
+import { Brand } from '../brand/Brand';
+import { Icon, IconName } from '../common/Icon';
+import { FullMenu } from './FullMenu';
+import { APP_LINKS } from './navigation';
 
-interface MobileNavProps {
-  currentRoute: string;
-}
-
-const SHORTCUTS = [
-  { label: 'Início', route: '#/dashboard', iconSrc: 'img/icone-dashboard.svg' },
-  { label: 'Trans.', route: '#/transacoes', iconSrc: 'img/icone-receitas.svg' },
-  { label: 'Metas', route: '#/orcamentos', iconSrc: 'img/icone-metas.svg' },
-  { label: 'Relat.', route: '#/relatorios', iconSrc: 'img/icone-relatorios.svg' },
-  { label: 'Mais', route: '#/configuracoes', iconSrc: 'img/icone-configuracoes.svg' }
+const SHORTCUTS: Array<{ label: string; route: string; icon: IconName }> = [
+  { label: 'Início', route: '#/dashboard', icon: 'painel' },
+  { label: 'Transações', route: '#/transacoes', icon: 'transacoes' },
+  { label: 'Metas', route: '#/orcamentos', icon: 'metas' },
+  { label: 'Relatórios', route: '#/relatorios', icon: 'relatorios' }
 ];
 
-// Monta os botoes de atalho inferiores com identificacao visual do item ativo
-export const MobileNav: React.FC<MobileNavProps> = ({ currentRoute }) => {
+// Os quatro destinos do dia a dia ficam ao alcance do polegar; o resto abre pelo botao Mais
+export const MobileNav: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isShortcut = SHORTCUTS.some(item => item.route === currentRoute);
+
   return (
-    <nav className="mobile-nav" id="app-mobile-nav" aria-label="Navegação mobile">
-      {SHORTCUTS.map(item => {
-        const isActive = currentRoute === item.route;
-        return (
+    <>
+      <div className="app-topbar">
+        <Brand />
+      </div>
+
+      <nav className="mobile-nav" aria-label="Atalhos">
+        {SHORTCUTS.map(item => (
           <a
             key={item.route}
             href={item.route}
-            className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+            className={`mobile-nav-item ${currentRoute === item.route ? 'active' : ''}`}
+            aria-current={currentRoute === item.route ? 'page' : undefined}
           >
-            <img src={item.iconSrc} alt="" aria-hidden="true" />
+            <Icon name={item.icon} size={20} />
             <span>{item.label}</span>
           </a>
-        );
-      })}
-    </nav>
+        ))}
+        <button
+          type="button"
+          className={`mobile-nav-item ${isShortcut ? '' : 'active'}`}
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <Icon name="mais" size={20} />
+          <span>Mais</span>
+        </button>
+      </nav>
+
+      <FullMenu
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        links={APP_LINKS}
+        currentRoute={currentRoute}
+        note="Seus dados ficam só neste navegador."
+      />
+    </>
   );
 };
-
