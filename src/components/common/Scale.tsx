@@ -9,7 +9,7 @@ interface ScaleProps {
   isExceeded?: boolean;
 }
 
-// A marca vermelha acompanha a ponta do preenchimento quando o valor pede atencao
+// A marca em ambar acompanha a ponta do preenchimento quando o valor pede atencao
 export const Scale: React.FC<ScaleProps> = ({ percentage, label, hasMark = false, isExceeded = false }) => {
   const filled = Math.min(100, Math.max(0, percentage));
   return (

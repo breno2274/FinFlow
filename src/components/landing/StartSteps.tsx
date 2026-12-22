@@ -1,4 +1,4 @@
-// Tres passos iniciais: cada anel se completa com a rolagem e o quadro fica preto
+// Tres passos iniciais: cada anel se completa com a rolagem e o quadro escurece
 
 import React, { useRef, useState } from 'react';
 import { clamp01, pinnedProgress, useScrollScene } from '../../hooks/useScrollScene';
@@ -41,7 +41,7 @@ export const StartSteps: React.FC = () => {
                   cy="20"
                   r="18"
                   pathLength={1}
-                  stroke="var(--red)"
+                  stroke="var(--accent)"
                   strokeDasharray="1"
                 />
               </svg>

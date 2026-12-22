@@ -67,7 +67,7 @@ export const EntryGlobe: React.FC = () => {
                 style={{ '--lon': `${lon}deg`, '--lat': `${band.lat}deg` } as React.CSSProperties}
               >
                 <span>{item.slice(0, cut)}</span>
-                <strong className={isIncome ? '' : 'is-out'}>{item.slice(cut + 1)}</strong>
+                <strong className={isIncome ? 'is-gain' : 'is-out'}>{item.slice(cut + 1)}</strong>
               </div>
             );
           }))}

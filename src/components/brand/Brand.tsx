@@ -2,13 +2,13 @@
 
 import React from 'react';
 
-// As duas pilulas e o circulo do simbolo original, agora em preto com o circulo vermelho
+// As duas pilulas e o circulo do simbolo original, nas cores da marca
 export const Brand: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
   <a href="#/" className="brand" aria-label="Finflow, página inicial" onClick={onClick}>
     <svg className="brand-mark" viewBox="6 47 188 106" aria-hidden="true">
-      <rect x="6" y="47" width="140" height="48" rx="24" fill="currentColor" />
-      <circle cx="30" cy="129" r="24" fill="var(--red)" />
-      <rect x="54" y="105" width="140" height="48" rx="24" fill="currentColor" />
+      <rect x="6" y="47" width="140" height="48" rx="24" fill="#68B0A8" />
+      <circle cx="30" cy="129" r="24" fill="#438B84" />
+      <rect x="54" y="105" width="140" height="48" rx="24" fill="#A2DCBB" />
     </svg>
     <span>finflow</span>
   </a>

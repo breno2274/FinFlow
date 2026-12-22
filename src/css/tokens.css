@@ -1,7 +1,8 @@
 /**
  * TOKENS DE DESIGN — FINFLOW
- * Preto, branco, cinza e um único vermelho. O vermelho tem dois papéis e só dois:
- * marcar o que sai (despesa) e apontar onde está a ação (foco, item ativo, hover).
+ * Paleta original do Finflow: verde-água e menta na interface, verde no que entra,
+ * coral no que sai e âmbar no que pede atenção. Os tons "-ink" são versões mais
+ * escuras (ou claras, no tema escuro) usadas só em texto, para manter a leitura.
  */
 
 @font-face {
@@ -25,16 +26,24 @@
 :root {
   color-scheme: light;
 
-  --paper: #ffffff;
-  --ink: #0b0b0b;
-  --mist: #f2f2f2;
-  --grey: #636363;
-  --line: #dadada;
-  --red: #c9271b;
+  --paper: #f4f8f6;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --mist: #ddf3ee;
+  --grey: #52625f;
+  --line: #cbdad6;
+  --accent: #4d9690;
+  --accent-ink: #2f6f6a;
+  --gain: #329b76;
+  --gain-ink: #1f7353;
+  --red: #d96868;
+  --red-ink: #b03f3f;
+  --amber: #e5a83b;
+  --amber-ink: #85570a;
 
-  /* Fundo vermelho sempre recebe texto branco, nos dois temas */
-  --red-fill: #c9271b;
-  --on-red: #ffffff;
+  /* Verde-água dos botões. Texto sobre ele, coral ou âmbar é sempre escuro */
+  --teal: #76b8b2;
+  --on-color: #17212b;
 
   --font: 'Host Grotesk', 'Host Grotesk Reserva', Arial, sans-serif;
   --text-xs: 0.8125rem;
@@ -53,6 +62,7 @@
   --s7: 48px;
   --s8: 72px;
 
+  --radius: 14px;
   --pill: 999px;
 
   /* "Corte": acelera e freia firme, usada em preenchimentos. "Chegada": usada em textos */
@@ -70,31 +80,55 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0b0b0b;
-  --ink: #ffffff;
-  --mist: #1b1b1b;
-  --grey: #a8a8a8;
-  --line: #383838;
-  --red: #ff6a5c;
+  --paper: #111817;
+  --surface: #182221;
+  --ink: #f1f6f5;
+  --mist: #22322f;
+  --grey: #9db3af;
+  --line: #344a46;
+  --accent: #76b8b2;
+  --accent-ink: #76b8b2;
+  --gain: #329b76;
+  --gain-ink: #a9ddba;
+  --red: #d96868;
+  --red-ink: #ee9292;
+  --amber: #e5a83b;
+  --amber-ink: #e5a83b;
 }
 
-/* Bloco com as cores trocadas: preto no tema claro, branco no tema escuro */
+/* Bloco de destaque: azul-petróleo escuro no tema claro, menta no tema escuro */
 .inverted {
-  --paper: #0b0b0b;
-  --ink: #ffffff;
-  --mist: #1b1b1b;
-  --grey: #a8a8a8;
-  --line: #4a4a4a;
-  --red: #ff6a5c;
+  --paper: #17212b;
+  --surface: #17212b;
+  --ink: #f1f6f5;
+  --mist: #263a40;
+  --grey: #9db3af;
+  --line: #41565a;
+  --accent: #76b8b2;
+  --accent-ink: #76b8b2;
+  --gain: #329b76;
+  --gain-ink: #a9ddba;
+  --red: #d96868;
+  --red-ink: #ee9292;
+  --amber: #e5a83b;
+  --amber-ink: #e5a83b;
   background: var(--paper);
   color: var(--ink);
 }
 
 [data-theme='dark'] .inverted {
-  --paper: #ffffff;
-  --ink: #0b0b0b;
-  --mist: #f2f2f2;
-  --grey: #636363;
-  --line: #c9c9c9;
-  --red: #c9271b;
+  --paper: #ddf3ee;
+  --surface: #ddf3ee;
+  --ink: #17212b;
+  --mist: #c5e6de;
+  --grey: #47605b;
+  --line: #a5cbc3;
+  --accent: #3f827c;
+  --accent-ink: #28625d;
+  --gain: #329b76;
+  --gain-ink: #1b6a4c;
+  --red: #d96868;
+  --red-ink: #a23636;
+  --amber: #e5a83b;
+  --amber-ink: #724a06;
 }

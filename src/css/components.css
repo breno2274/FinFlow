@@ -34,9 +34,10 @@
 }
 
 .btn-primary {
-  --btn-wipe: var(--red-fill);
-  background: var(--ink);
-  color: var(--paper);
+  --btn-wipe: var(--ink);
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-color);
 }
 
 .btn-secondary {
@@ -45,10 +46,10 @@
 }
 
 .btn-danger {
-  --btn-wipe: var(--red-fill);
+  --btn-wipe: var(--red);
   background: var(--paper);
   border-color: var(--red);
-  color: var(--red);
+  color: var(--red-ink);
 }
 
 .btn-sm {
@@ -72,10 +73,14 @@
     transform: scaleX(1);
   }
 
-  .btn-primary:hover,
+  .btn-primary:not(:disabled):hover {
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
   .btn-danger:hover {
-    border-color: var(--red-fill);
-    color: var(--on-red);
+    border-color: var(--red);
+    color: var(--on-color);
   }
 
   .btn-secondary:not(:disabled):hover {
@@ -85,7 +90,7 @@
 
 /* O campo de arquivo fica escondido dentro do rótulo; o foco aparece no botão */
 .btn:focus-within:has(input:focus-visible) {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -132,7 +137,7 @@
 }
 
 .icon-btn.is-danger::before {
-  background: var(--red-fill);
+  background: var(--red);
 }
 
 @media (hover: hover) {
@@ -142,8 +147,8 @@
   }
 
   .icon-btn.is-danger:hover {
-    color: var(--on-red);
-    border-color: var(--red-fill);
+    color: var(--on-color);
+    border-color: var(--red);
   }
 
   .icon-btn:hover::before {
@@ -200,7 +205,11 @@
 }
 
 .is-out {
-  color: var(--red);
+  color: var(--red-ink);
+}
+
+.is-gain {
+  color: var(--gain-ink);
 }
 
 /* Etiquetas */
@@ -217,14 +226,14 @@
 }
 
 .badge-warning {
-  border-color: var(--red);
-  color: var(--red);
+  border-color: var(--amber);
+  color: var(--amber-ink);
 }
 
 .badge-exceeded {
-  border-color: var(--red-fill);
-  background: var(--red-fill);
-  color: var(--on-red);
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-color);
 }
 
 .category-dot {
@@ -257,7 +266,7 @@
   right: 0;
   bottom: -1px;
   height: 5px;
-  background: var(--ink);
+  background: var(--accent);
   transform-origin: 0 50%;
   transition: transform 0.6s var(--ease-cut);
 }
@@ -268,7 +277,7 @@
   bottom: -4px;
   width: 2px;
   margin-left: -2px;
-  background: var(--red);
+  background: var(--amber);
 }
 
 .scale.is-exceeded .scale-fill {
@@ -288,7 +297,7 @@
 }
 
 .field-label .required {
-  color: var(--red);
+  color: var(--red-ink);
 }
 
 .input {
@@ -310,8 +319,8 @@
 
 .input:focus-visible {
   outline: 0;
-  border-bottom-color: var(--red);
-  box-shadow: 0 2px 0 var(--red);
+  border-bottom-color: var(--accent);
+  box-shadow: 0 2px 0 var(--accent);
 }
 
 select.input {
@@ -386,13 +395,13 @@ textarea.input {
 }
 
 .type-switch label.is-out:has(:checked) {
-  background: var(--red-fill);
-  color: var(--on-red);
+  background: var(--red);
+  color: var(--on-color);
 }
 
 .type-switch label:has(:focus-visible),
 .swatch:has(:focus-visible) {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   z-index: 1;
 }
@@ -455,7 +464,7 @@ textarea.input {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--red);
+  background: var(--accent);
   transition: transform 0.4s var(--ease-cut);
 }
 
@@ -464,7 +473,7 @@ textarea.input {
 }
 
 .toggle input:focus-visible + .toggle-track {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -476,15 +485,16 @@ textarea.input {
   display: grid;
   place-items: center;
   padding: var(--s4);
-  background: rgb(0 0 0 / 0.55);
+  background: rgb(17 24 23 / 0.6);
   overflow-y: auto;
 }
 
 .modal {
   width: 100%;
   max-width: 560px;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .modal-head {
@@ -542,6 +552,7 @@ textarea.input {
   justify-items: start;
   gap: var(--s3);
   padding: clamp(28px, 5vw, 56px);
+  border-radius: var(--radius);
   background: var(--mist);
 }
 
@@ -581,7 +592,7 @@ textarea.input {
 }
 
 .chart text.is-out {
-  fill: var(--red);
+  fill: var(--red-ink);
 }
 
 .chart-readout {

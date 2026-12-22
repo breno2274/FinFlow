@@ -8,7 +8,7 @@ interface GoalRingProps {
   size?: number;
 }
 
-export const GoalRing: React.FC<GoalRingProps> = ({ percentage, color = 'var(--red)', size = 92 }) => {
+export const GoalRing: React.FC<GoalRingProps> = ({ percentage, color = 'var(--accent)', size = 92 }) => {
   const strokeWidth = 4;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;

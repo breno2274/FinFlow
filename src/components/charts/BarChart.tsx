@@ -52,7 +52,7 @@ export const BarChart: React.FC<{ data: CashFlowPoint[] }> = ({ data }) => {
                     y={middle - 7}
                     width={size(d.income)}
                     height={14}
-                    fill="var(--ink)"
+                    fill="var(--gain)"
                   />
                   <text x={axis - size(d.expense) - 10} y={middle + 4} textAnchor="end">{compact.format(d.expense)}</text>
                   <text x={axis + size(d.income) + 10} y={middle + 4}>{compact.format(d.income)}</text>

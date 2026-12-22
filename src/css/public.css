@@ -169,7 +169,7 @@
   top: auto;
   bottom: 0;
   width: calc((var(--axis) - var(--in)) * 0.4);
-  background: var(--ink);
+  background: var(--gain);
 }
 
 .hero.is-short {
@@ -341,7 +341,7 @@
   position: absolute;
   inset: auto 0 -1px;
   height: 3px;
-  background: var(--red);
+  background: var(--accent);
   transform-origin: 0 50%;
 }
 
@@ -352,7 +352,7 @@
   left: -1px;
   height: 46px;
   width: 2px;
-  background: var(--red);
+  background: var(--accent);
 }
 
 .is-live .month-marker {
@@ -383,7 +383,7 @@
 }
 
 .is-on .month-day {
-  color: var(--red);
+  color: var(--accent-ink);
 }
 
 /* Esfera de lancamentos */

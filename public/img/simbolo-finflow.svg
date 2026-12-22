@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <!-- O preto vira branco quando o navegador usa tema escuro na barra de abas -->
-  <style>
-    .traco { fill: #0b0b0b }
-    @media (prefers-color-scheme: dark) { .traco { fill: #fff } }
-  </style>
-  <rect class="traco" x="6" y="47" width="140" height="48" rx="24" />
-  <circle cx="30" cy="129" r="24" fill="#d8372a" />
-  <rect class="traco" x="54" y="105" width="140" height="48" rx="24" />
+  <rect x="6" y="47" width="140" height="48" rx="24" fill="#68B0A8" />
+  <circle cx="30" cy="129" r="24" fill="#438B84" />
+  <rect x="54" y="105" width="140" height="48" rx="24" fill="#A2DCBB" />
 </svg>
