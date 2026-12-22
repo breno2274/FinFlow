@@ -1,93 +1,71 @@
-// Grafico comparativo de barras mensais entre receitas e despesas em SVG nativo
+// Comparativo mensal em SVG: despesas saem para a esquerda da regua e receitas para a direita
 
 import React from 'react';
 import { CashFlowPoint } from '../../types';
-import { formatCurrency } from '../../utils/format';
+import { useElementWidth } from '../../hooks/useElementWidth';
+import { FlowTable } from './FlowTable';
 
-interface BarChartProps {
-  data: CashFlowPoint[];
-}
+const ROW = 40;
+const HEAD = 28;
+const MONTH_COL = 44;
 
-// Renderiza barras verticais emparelhadas comparando receitas e despesas por mes
-export const BarChart: React.FC<BarChartProps> = ({ data }) => {
-  if (!data || data.length === 0) {
-    return (
-      <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', padding: '40px 0' }}>
-        Sem dados suficientes para gerar o gráfico.
-      </p>
-    );
-  }
+const compact = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
-  const width = 500;
-  const height = 220;
-  const paddingX = 40;
-  const paddingY = 30;
+// Os dois lados usam a mesma escala, entao os comprimentos podem ser comparados diretamente
+export const BarChart: React.FC<{ data: CashFlowPoint[] }> = ({ data }) => {
+  const [ref, width] = useElementWidth<HTMLDivElement>();
 
-  const maxVal = Math.max(...data.map(d => Math.max(d.income, d.expense, 500)), 5000);
-  const chartWidth = width - paddingX * 2;
-  const chartHeight = height - paddingY * 2;
-  const groupWidth = chartWidth / data.length;
-  const barWidth = Math.min(18, groupWidth * 0.32);
+  const height = HEAD + data.length * ROW;
+  const axis = MONTH_COL + (width - MONTH_COL) / 2;
+  const maxVal = Math.max(1, ...data.map(d => Math.max(d.income, d.expense)));
+  // Espaco para o maior valor escrito caber ao lado da barra
+  const valueRoom = Math.max(66, compact.format(maxVal).length * 7 + 14);
+  const reach = Math.max(12, (width - MONTH_COL) / 2 - valueRoom);
+  const size = (value: number) => (value / maxVal) * reach;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Comparativo mensal de receitas e despesas">
-      <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="var(--color-border-subtle)" strokeDasharray="3,3" />
-      <line x1={paddingX} y1={paddingY + chartHeight / 2} x2={width - paddingX} y2={paddingY + chartHeight / 2} stroke="var(--color-border-subtle)" strokeDasharray="3,3" />
-      <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="var(--color-border)" />
+    <div>
+      <div className="chart" ref={ref} style={{ height }}>
+        {width > 0 && (
+          <svg width={width} height={height} aria-hidden="true">
+            <text x={axis - 12} y={12} textAnchor="end">Despesas</text>
+            <text x={axis + 12} y={12}>Receitas</text>
 
-      {data.map((d, i) => {
-        const groupX = paddingX + (i * groupWidth);
-        const incomeHeight = (d.income / maxVal) * chartHeight;
-        const incomeY = height - paddingY - incomeHeight;
+            {data.map((d, i) => {
+              const y = HEAD + i * ROW;
+              const middle = y + ROW / 2;
+              return (
+                <g key={d.monthKey}>
+                  <line x1={0} x2={width} y1={y} y2={y} stroke="var(--line)" />
+                  <text x={0} y={middle + 4} className="is-on">{d.short}</text>
+                  <rect
+                    className="bar bar-out"
+                    x={axis - size(d.expense)}
+                    y={middle - 7}
+                    width={size(d.expense)}
+                    height={14}
+                    fill="var(--red)"
+                  />
+                  <rect
+                    className="bar bar-in"
+                    x={axis}
+                    y={middle - 7}
+                    width={size(d.income)}
+                    height={14}
+                    fill="var(--ink)"
+                  />
+                  <text x={axis - size(d.expense) - 10} y={middle + 4} textAnchor="end">{compact.format(d.expense)}</text>
+                  <text x={axis + size(d.income) + 10} y={middle + 4}>{compact.format(d.income)}</text>
+                </g>
+              );
+            })}
 
-        const expenseHeight = (d.expense / maxVal) * chartHeight;
-        const expenseY = height - paddingY - expenseHeight;
+            <line x1={axis} x2={axis} y1={0} y2={height} stroke="var(--ink)" />
+          </svg>
+        )}
+      </div>
 
-        return (
-          <g key={d.monthKey}>
-            <rect
-              x={groupX + (groupWidth / 2) - barWidth - 2}
-              y={incomeY}
-              width={barWidth}
-              height={Math.max(2, incomeHeight)}
-              rx="3"
-              fill="#76B8B2"
-            >
-              <title>{`Receitas (${d.short}): ${formatCurrency(d.income)}`}</title>
-            </rect>
-
-            <rect
-              x={groupX + (groupWidth / 2) + 2}
-              y={expenseY}
-              width={barWidth}
-              height={Math.max(2, expenseHeight)}
-              rx="3"
-              fill="#D96868"
-            >
-              <title>{`Despesas (${d.short}): ${formatCurrency(d.expense)}`}</title>
-            </rect>
-
-            <text
-              x={groupX + (groupWidth / 2)}
-              y={height - 10}
-              fontSize="11"
-              fill="var(--color-text-secondary)"
-              textAnchor="middle"
-              fontFamily="'Playfair Display', serif"
-            >
-              {d.short}
-            </text>
-          </g>
-        );
-      })}
-
-      <g transform={`translate(${width - 180}, 10)`}>
-        <rect x="0" y="0" width="10" height="10" rx="2" fill="#76B8B2" />
-        <text x="14" y="9" fontSize="11" fill="var(--color-text-secondary)" fontFamily="'Playfair Display', serif">Receitas</text>
-        <rect x="75" y="0" width="10" height="10" rx="2" fill="#D96868" />
-        <text x="90" y="9" fontSize="11" fill="var(--color-text-secondary)" fontFamily="'Playfair Display', serif">Despesas</text>
-      </g>
-    </svg>
+      <FlowTable data={data} caption="Comparativo mensal de receitas e despesas" />
+    </div>
   );
 };
-
