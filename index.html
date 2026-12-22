@@ -3,20 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Finflow &mdash; Seu Controle Financeiro</title>
+    <title>Finflow &mdash; Seu controle financeiro</title>
     <meta name="description" content="Finflow é uma aplicação web moderna de controle financeiro pessoal desenvolvida por Breno dos Santos Santana." />
     <meta name="author" content="Breno dos Santos Santana" />
-    <meta name="theme-color" content="#76B8B2" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
 
     <!-- Ícone Favicon -->
-    <link rel="icon" type="image/svg+xml" href="img/simbolo-finflow.svg" />
-    <link rel="shortcut icon" type="image/svg+xml" href="img/simbolo-finflow.svg" />
-    <link rel="apple-touch-icon" href="img/simbolo-finflow.svg" />
+    <link rel="icon" type="image/svg+xml" href="/img/simbolo-finflow.svg" />
+    <link rel="shortcut icon" type="image/svg+xml" href="/img/simbolo-finflow.svg" />
+    <link rel="apple-touch-icon" href="/img/simbolo-finflow.svg" />
 
-    <!-- Tipografia Playfair Display -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+    <!-- Host Grotesk servida junto com o site, sem depender do Google Fonts -->
+    <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <!-- Ponto de montagem da aplicação React -->
