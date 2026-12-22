@@ -12,6 +12,7 @@ import {
   getCategories
 } from '../services/storage';
 import { exportTransactionsToCSV } from '../utils/csv';
+import { PageHead } from '../components/layout/PageHead';
 import { ConfirmModal } from '../components/modals/ConfirmModal';
 import { Modal } from '../components/common/Modal';
 import { useFinflowData } from '../hooks/useFinflowData';
@@ -109,150 +110,98 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="settings-view">
-      <div className="dashboard-toolbar">
-        <div>
-          <p className="card-subtitle">Ajuste suas preferências e proteja seus dados contra perda acidental.</p>
-        </div>
-      </div>
+    <div>
+      <PageHead lines={['Configurações', 'e backup']} lead="Ajuste suas preferências e proteja seus dados contra perda acidental." />
 
-      <div className="settings-grid">
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Preferências</h3>
+      <div className="split-grid">
+        <section>
+          <div className="panel-head">
+            <h2 className="panel-title">Preferências</h2>
           </div>
 
-          <form id="form-preferences" onSubmit={handleSavePreferences}>
-            <div className="form-group">
-              <label htmlFor="pref-username" className="form-label">Nome de exibição</label>
+          <form onSubmit={handleSavePreferences}>
+            <div className="field">
+              <label htmlFor="pref-username" className="field-label">Nome de exibição</label>
               <input
                 type="text"
                 id="pref-username"
-                className="form-input"
+                className="input"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
                 required
               />
-              <span className="form-hint">Usado na saudação e cabeçalho do painel.</span>
+              <span className="field-hint">Aparece na saudação do painel.</span>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="pref-currency" className="form-label">Moeda padrão</label>
-              <select
-                id="pref-currency"
-                className="form-select"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
+            <div className="field">
+              <label htmlFor="pref-currency" className="field-label">Moeda padrão</label>
+              <select id="pref-currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 <option value="BRL">Real brasileiro (BRL)</option>
               </select>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="pref-dateformat" className="form-label">Formato de data</label>
-              <select
-                id="pref-dateformat"
-                className="form-select"
-                value={dateFormat}
-                onChange={(e) => setDateFormat(e.target.value)}
-              >
+            <div className="field">
+              <label htmlFor="pref-dateformat" className="field-label">Formato de data</label>
+              <select id="pref-dateformat" className="input" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
                 <option value="DD/MM/AAAA">DD/MM/AAAA</option>
               </select>
             </div>
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="theme-toggle-switch">Tema visual da interface</label>
-              <div className="theme-switch-container" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
-                <label className="toggle-switch" htmlFor="theme-toggle-switch">
-                  <input
-                    type="checkbox"
-                    id="theme-toggle-switch"
-                    role="switch"
-                    aria-label="Alternar entre modo claro e modo escuro"
-                    checked={isDark}
-                    onChange={handleToggleTheme}
-                  />
-                  <span className="toggle-switch-track">
-                    <span className="toggle-switch-thumb"></span>
-                  </span>
-                </label>
-                <span className="theme-switch-text" id="theme-switch-text">
-                  {isDark ? 'Modo Escuro' : 'Modo Claro'}
-                </span>
-              </div>
+            <div className="field">
+              <span className="field-label">Tema visual da interface</span>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label="Alternar entre modo claro e modo escuro"
+                  checked={isDark}
+                  onChange={handleToggleTheme}
+                />
+                <span className="toggle-track" />
+                <span>{isDark ? 'Modo escuro' : 'Modo claro'}</span>
+              </label>
             </div>
 
-            <div style={{ marginTop: 'var(--spacing-6)' }}>
-              <button type="submit" className="btn btn-primary" id="btn-save-preferences">
-                Salvar preferências
-              </button>
-            </div>
+            <button type="submit" className="btn btn-primary">Salvar preferências</button>
           </form>
-        </div>
+        </section>
 
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Gerenciamento de dados</h3>
+        <section>
+          <div className="panel-head">
+            <h2 className="panel-title">Seus dados</h2>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
-            <div className="backup-actions">
-              <h4>Backup e Restauração</h4>
-              <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--spacing-3)' }}>
-                Seus dados ficam gravados com segurança apenas no seu navegador. Exporte cópias em JSON ou planilhas em CSV regularmente.
-              </p>
-
-              <div style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
-                <button type="button" className="btn btn-secondary" id="btn-export-backup" onClick={handleExportBackup}>
-                  Exportar backup (.json)
-                </button>
-
-                <label className="btn btn-secondary" style={{ cursor: 'pointer', margin: 0 }}>
-                  Restaurar backup (.json)
-                  <input type="file" id="file-import-backup" accept=".json" style={{ display: 'none' }} onChange={handleImportFile} />
-                </label>
-
-                <button type="button" className="btn btn-secondary" onClick={handleExportCSV}>
-                  Baixar extrato (.csv)
-                </button>
-              </div>
-            </div>
-
-            <hr style={{ border: 0, borderTop: '1px solid var(--color-border-subtle)', margin: 0 }} />
-
-            <div>
-              <h4>Dados de Demonstração</h4>
-              <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--spacing-3)' }}>
-                Deseja redefinir os dados para o conjunto inicial de testes do Finflow com transações e metas realistas?
-              </p>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                id="btn-reset-demo"
-                onClick={() => setIsResetModalOpen(true)}
-              >
-                Restaurar dados de demonstração
-              </button>
-            </div>
-
-            <hr style={{ border: 0, borderTop: '1px solid var(--color-border-subtle)', margin: 0 }} />
-
-            <div style={{ backgroundColor: 'var(--color-negative-bg)', padding: 'var(--spacing-4)', borderRadius: 'var(--radius-md)', border: '1px solid #F1B2B2' }}>
-              <h4 style={{ color: 'var(--color-negative)', marginBottom: 'var(--spacing-1)' }}>Zona de Perigo</h4>
-              <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--spacing-3)' }}>
-                Esta ação apagará permanentemente todas as suas transações, orçamentos e metas do navegador.
-              </p>
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                id="btn-clear-all"
-                onClick={() => setIsClearModalOpen(true)}
-              >
-                Limpar todos os dados
-              </button>
+          <div className="data-block">
+            <h3>Backup e restauração</h3>
+            <p className="muted">
+              Seus dados ficam gravados apenas neste navegador. Exporte cópias em JSON ou planilhas em CSV regularmente.
+            </p>
+            <div className="page-actions">
+              <button type="button" className="btn btn-secondary" onClick={handleExportBackup}>Exportar backup (.json)</button>
+              <label className="btn btn-secondary">
+                Restaurar backup (.json)
+                <input type="file" className="sr-only" accept=".json" onChange={handleImportFile} />
+              </label>
+              <button type="button" className="btn btn-secondary" onClick={handleExportCSV}>Baixar extrato (.csv)</button>
             </div>
           </div>
-        </div>
+
+          <div className="data-block">
+            <h3>Dados de demonstração</h3>
+            <p className="muted">Troca seus registros pelo conjunto inicial de exemplo, com transações e metas de teste.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => setIsResetModalOpen(true)}>
+              Restaurar dados de demonstração
+            </button>
+          </div>
+
+          <div className="data-block is-danger">
+            <h3>Apagar tudo</h3>
+            <p className="muted">Remove de vez todas as suas transações, orçamentos e metas deste navegador.</p>
+            <button type="button" className="btn btn-danger" onClick={() => setIsClearModalOpen(true)}>
+              Limpar todos os dados
+            </button>
+          </div>
+        </section>
       </div>
 
       <ConfirmModal
@@ -277,14 +226,14 @@ export const SettingsPage: React.FC = () => {
       <Modal
         isOpen={Boolean(feedbackMessage)}
         onClose={() => setFeedbackMessage(null)}
-        title="Notificação"
+        title="Aviso"
         footer={
           <button type="button" className="btn btn-primary" onClick={() => setFeedbackMessage(null)}>
             OK
           </button>
         }
       >
-        <p style={{ fontSize: 'var(--font-size-sm)' }}>{feedbackMessage}</p>
+        <p>{feedbackMessage}</p>
       </Modal>
     </div>
   );

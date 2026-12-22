@@ -3,6 +3,10 @@
 import React, { useState } from 'react';
 import { listCategories, deleteCategory, canDeleteCategory } from '../services/categoryService';
 import { Category, TransactionType } from '../types';
+import { displayColor } from '../utils/colors';
+import { Icon } from '../components/common/Icon';
+import { RowActions } from '../components/common/RowActions';
+import { PageHead } from '../components/layout/PageHead';
 import { CategoryModal } from '../components/modals/CategoryModal';
 import { ConfirmModal } from '../components/modals/ConfirmModal';
 import { Modal } from '../components/common/Modal';
@@ -26,8 +30,10 @@ export const CategoriesPage: React.FC = () => {
     ? allCategories.filter((c: Category) => c.name.toLowerCase().includes(search.toLowerCase()))
     : allCategories;
 
-  const incomeCats = filtered.filter((c: Category) => c.type === 'receita');
-  const expenseCats = filtered.filter((c: Category) => c.type === 'despesa');
+  const columns: Array<{ type: TransactionType; title: string; empty: string }> = [
+    { type: 'despesa', title: 'Despesas', empty: 'Nenhuma categoria de despesa encontrada.' },
+    { type: 'receita', title: 'Receitas', empty: 'Nenhuma categoria de receita encontrada.' }
+  ];
 
   const handleNew = (type: TransactionType = 'despesa') => {
     setDefaultType(type);
@@ -58,124 +64,52 @@ export const CategoriesPage: React.FC = () => {
   };
 
   return (
-    <div className="categories-view">
-      <div className="dashboard-toolbar">
-        <div>
-          <p className="card-subtitle">Organize os lançamentos para relatórios e filtros consistentes.</p>
-        </div>
+    <div>
+      <PageHead lines={['Suas', 'categorias']} lead="Organize os lançamentos para relatórios e filtros consistentes.">
+        <label className="search">
+          <Icon name="busca" />
+          <input
+            type="search"
+            className="input"
+            placeholder="Buscar categoria"
+            aria-label="Buscar categoria"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <button type="button" className="btn btn-primary" onClick={() => handleNew('despesa')}>
+          Nova categoria
+        </button>
+      </PageHead>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
-          <div className="search-input-wrap">
-            <span className="search-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </span>
-            <input
-              type="text"
-              id="search-category"
-              className="form-input"
-              placeholder="Buscar categoria..."
-              aria-label="Buscar categoria"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            id="btn-new-category"
-            onClick={() => handleNew('despesa')}
-          >
-            + Nova categoria
-          </button>
-        </div>
-      </div>
-
-      <div className="categories-columns">
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Receitas</h3>
-            <span className="badge badge-income" id="badge-count-income">
-              {incomeCats.length} categorias
-            </span>
-          </div>
-          <div className="category-list-card" id="categories-income-list">
-            {incomeCats.length === 0 ? (
-              <p style={{ color: 'var(--color-text-secondary)', padding: '16px' }}>Nenhuma categoria de receita encontrada.</p>
-            ) : (
-              incomeCats.map((cat: Category) => (
-                <div key={cat.id} className="category-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--color-border-subtle)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className="category-dot" style={{ backgroundColor: cat.color, width: '12px', height: '12px', borderRadius: '50%' }} />
-                    <span style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)' }}>{cat.name}</span>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 'var(--spacing-2)' }}>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => handleEdit(cat)}
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      style={{ color: 'var(--color-negative)' }}
-                      onClick={() => handleDeleteClick(cat)}
-                    >
-                      Excluir
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Despesas</h3>
-            <span className="badge badge-expense" id="badge-count-expense">
-              {expenseCats.length} categorias
-            </span>
-          </div>
-          <div className="category-list-card" id="categories-expense-list">
-            {expenseCats.length === 0 ? (
-              <p style={{ color: 'var(--color-text-secondary)', padding: '16px' }}>Nenhuma categoria de despesa encontrada.</p>
-            ) : (
-              expenseCats.map((cat: Category) => (
-                <div key={cat.id} className="category-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--color-border-subtle)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className="category-dot" style={{ backgroundColor: cat.color, width: '12px', height: '12px', borderRadius: '50%' }} />
-                    <span style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)' }}>{cat.name}</span>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 'var(--spacing-2)' }}>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => handleEdit(cat)}
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      style={{ color: 'var(--color-negative)' }}
-                      onClick={() => handleDeleteClick(cat)}
-                    >
-                      Excluir
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+      {/* Despesas a esquerda e receitas a direita da regua, como no razonete do painel */}
+      <div className="category-columns">
+        {columns.map(column => {
+          const list = filtered.filter((c: Category) => c.type === column.type);
+          return (
+            <section key={column.type} aria-labelledby={`heading-${column.type}`}>
+              <div className="category-head">
+                <h2 id={`heading-${column.type}`} className="panel-title">{column.title}</h2>
+                <span className="panel-note">{list.length} {list.length === 1 ? 'categoria' : 'categorias'}</span>
+              </div>
+              {list.length === 0 ? (
+                <p className="muted">{column.empty}</p>
+              ) : (
+                <ul>
+                  {list.map((cat: Category) => (
+                    <li key={cat.id} className="category-row">
+                      <span className="category-name">
+                        <span className="category-dot" style={{ backgroundColor: displayColor(cat.color) }} />
+                        <strong>{cat.name}</strong>
+                      </span>
+                      <RowActions itemName={cat.name} onEdit={() => handleEdit(cat)} onDelete={() => handleDeleteClick(cat)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
       </div>
 
       <CategoryModal
@@ -206,11 +140,11 @@ export const CategoriesPage: React.FC = () => {
           </button>
         }
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
+        <p>
           A categoria <strong>{integrityWarning?.category.name}</strong> não pode ser excluída diretamente pois possui{' '}
           <strong>{integrityWarning?.count} movimentação(ões) vinculada(s)</strong>.
         </p>
-        <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--spacing-2)' }}>
+        <p className="muted">
           Para proteger a consistência dos seus relatórios, reclassifique essas transações para outra categoria antes de removê-la.
         </p>
       </Modal>
