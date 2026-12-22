@@ -29,7 +29,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       onClose={onClose}
       title={title}
       footer={
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)', justifyContent: 'flex-end', width: '100%' }}>
+        <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
@@ -43,10 +43,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           >
             {confirmText}
           </button>
-        </div>
+        </>
       }
     >
-      <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text)', lineHeight: 1.6 }}>
+      <p>
         {message}
       </p>
     </Modal>

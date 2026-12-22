@@ -1,332 +1,300 @@
 /**
  * LAYOUT CSS — FINFLOW
- * Estrutura geral do aplicativo, sidebar de navegação, cabeçalho e rodapé.
+ * Casca do aplicativo: menu à esquerda, régua vertical e conteúdo pendurado nela.
  */
 
-/* Container mestre do aplicativo */
-#app, #root {
+.app-shell {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
-/* Layout do Painel Interno (App Shell) */
-.app-shell, #view-app-shell {
-  min-height: 100vh;
-  background-color: var(--color-bg);
-  display: flex;
-  flex: 1;
-}
-
-/* Sidebar de Navegação Lateral */
 .app-sidebar {
-  width: var(--sidebar-width);
-  background-color: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--axis);
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  transition: width var(--transition-normal), transform var(--transition-normal);
-  z-index: var(--z-sidebar);
-}
-
-.sidebar-header {
-  padding: var(--spacing-5) var(--spacing-6);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
-}
-
-.sidebar-brand:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-
-.sidebar-brand img {
-  height: 32px;
-  width: auto;
-}
-
-.sidebar-toggle-btn {
-  padding: var(--spacing-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-surface);
-  box-shadow: var(--neu-raised-sm);
-  transition: transform var(--transition-spring), box-shadow var(--transition-spring), color var(--transition-spring);
-}
-
-.sidebar-toggle-btn:hover {
-  color: var(--color-primary-dark);
-  transform: translateY(-2px);
-}
-
-.sidebar-toggle-btn:active {
-  transform: none;
-  box-shadow: var(--neu-pressed);
-}
-
-/* Lista de Navegação da Sidebar */
-.sidebar-nav {
-  flex: 1;
-  padding: var(--spacing-4) var(--spacing-3);
+  padding: 26px 0 24px;
+  border-right: 1px solid var(--ink);
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
+  z-index: var(--z-nav);
+}
+
+/* Os itens encostam na régua pelo lado direito, como a coluna esquerda de um razonete */
+.app-sidebar .brand {
+  align-self: flex-end;
+  margin-right: 20px;
+}
+
+.sidebar-nav {
+  margin-top: auto;
 }
 
 .nav-link {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-4);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
   position: relative;
+  display: block;
+  padding: 9px 20px 9px 12px;
+  text-align: right;
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--grey);
+  transition: color 0.2s;
 }
 
-.nav-link svg,
-.nav-link img {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  transition: transform var(--transition-fast);
+.nav-link::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 12px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s var(--ease-cut);
 }
 
-.nav-link:hover {
-  background-color: var(--color-mint);
-  color: var(--color-primary-dark);
+.nav-link:focus-visible {
+  outline-offset: -3px;
 }
 
 .nav-link.active {
-  background-color: var(--color-mint);
-  color: var(--color-primary-dark);
-  font-weight: var(--font-weight-semibold);
+  color: var(--ink);
 }
 
-.nav-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 15%;
-  bottom: 15%;
-  width: 4px;
-  background-color: var(--color-primary-dark);
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+.nav-link.active::after {
+  transform: scaleX(1);
 }
 
-.sidebar-footer {
-  padding: var(--spacing-4) var(--spacing-5);
-  border-top: 1px solid var(--color-border-subtle);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--ink);
+  }
 }
 
-.user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-mint);
-  color: var(--color-primary-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-sm);
-  flex-shrink: 0;
+.sidebar-user {
+  margin-top: auto;
+  padding: 0 20px 0 12px;
+  text-align: right;
+  font-size: var(--text-xs);
 }
 
-.user-info {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.user-name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
-  white-space: nowrap;
+.sidebar-user strong {
+  display: block;
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.user-role {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-/* Área Principal de Conteúdo */
 .app-main {
-  flex: 1;
+  min-height: 100vh;
+  margin-left: var(--axis);
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  overflow-y: auto;
 }
 
-/* Barra Superior (Topbar) */
-.app-header {
-  height: var(--header-height);
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--spacing-8);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-header);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-4);
-}
-
-.mobile-menu-btn {
-  display: none;
-  padding: var(--spacing-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  box-shadow: var(--neu-raised-sm);
-  transition: box-shadow var(--transition-spring);
-}
-
-.mobile-menu-btn:active {
-  box-shadow: var(--neu-pressed);
-}
-
-.page-title-wrap h1 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.page-subtitle {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-4);
-}
-
-/* Área de Visualização da Página */
 .app-content {
   flex: 1;
-  padding: var(--spacing-8);
-  max-width: var(--max-content-width);
   width: 100%;
-  margin: 0 auto;
+  max-width: 1360px;
+  padding: 22px var(--gutter) var(--s8) 20px;
 }
 
-/* Rodapé Profissional */
 .app-footer {
-  padding: var(--spacing-6) var(--spacing-8);
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-4);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  gap: var(--s4);
+  margin: 0 var(--gutter) 0 20px;
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--grey);
 }
 
-.footer-author-links {
+.author-links {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--s2);
 }
 
-.footer-link {
-  color: var(--color-primary-dark);
-  transition: color var(--transition-fast), transform var(--transition-fast);
+/* Marca */
+.brand {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: var(--radius-sm);
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 
-.footer-link:hover {
-  color: var(--color-primary);
-  transform: translateY(-2px);
+.brand-mark {
+  width: 34px;
+  height: auto;
+  flex: none;
 }
 
-/* Barra de Navegação Inferior para Dispositivos Móveis */
+/* Cabeçalho de cada tela */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s5);
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+
+.page-title {
+  font-size: var(--text-title);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  padding-bottom: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.page-title .line {
+  display: block;
+}
+
+.page-title .line + .line {
+  padding-left: 0.95em;
+}
+
+.page-lead {
+  max-width: 44ch;
+  margin-top: var(--s4);
+  color: var(--grey);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+
+/* A troca de tela é curta e só desloca o título: nada fica invisível nem segura o clique */
+@media (prefers-reduced-motion: no-preference) {
+  .page-title .line {
+    animation: from-rule 0.5s var(--ease-land) backwards;
+  }
+
+  .page-title .line + .line {
+    animation-delay: 0.05s;
+  }
+}
+
+@keyframes from-rule {
+  from {
+    transform: translateX(-32px);
+  }
+}
+
+/* Barra superior e atalhos do celular */
+.app-topbar,
 .mobile-nav {
   display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--mobile-nav-height);
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  z-index: var(--z-sticky);
-  justify-content: space-around;
-  align-items: center;
-  padding: 0 var(--spacing-2);
 }
 
-.mobile-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-fast);
-}
-
-.mobile-nav-item svg,
-.mobile-nav-item img {
-  width: 20px;
-  height: 20px;
-}
-
-.mobile-nav-item.active {
-  color: var(--color-primary-dark);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* Overlay para fechar menu mobile quando aberto */
-.sidebar-backdrop {
-  display: none;
+/* Menu de tela cheia, usado no celular e nas páginas públicas */
+.full-menu {
   position: fixed;
   inset: 0;
-  background-color: rgba(23, 33, 43, 0.4);
-  z-index: calc(var(--z-sidebar) - 1);
-  backdrop-filter: blur(2px);
+  z-index: var(--z-menu);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 16px var(--gutter) 24px 0;
+  background: var(--paper);
+  overflow-y: auto;
+  --m-in: max(var(--gutter), 31vw - 110px);
+  --m-axis: max(112px, 40vw - 40px);
 }
 
-.sidebar-backdrop.active,
-.sidebar-backdrop.sidebar-open {
-  display: block;
+.full-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--m-axis);
+  width: 1px;
+  background: var(--ink);
+}
+
+.full-menu-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.full-menu-list {
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.6vh, 16px);
+  padding: 32px 0;
+}
+
+.full-menu-list li {
+  position: relative;
+  margin-left: calc(var(--m-axis) + 14px);
+}
+
+.full-menu-list li:nth-child(odd) {
+  margin-left: var(--m-in);
+  background: var(--paper);
+}
+
+.full-menu-link {
+  display: inline-block;
+  padding-bottom: 0.08em;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.45s var(--ease-cut);
+}
+
+.full-menu-link.active {
+  background-size: 100% 2px;
+}
+
+@media (hover: hover) {
+  .full-menu-link:hover {
+    background-size: 100% 2px;
+  }
+}
+
+.full-menu-foot {
+  margin-left: calc(var(--m-axis) + 14px);
+  font-size: var(--text-xs);
+  color: var(--grey);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .full-menu::before {
+    animation: draw-y 0.5s var(--ease-cut) backwards;
+    transform-origin: 50% 0;
+  }
+
+  .full-menu-list li {
+    animation: from-rule 0.45s var(--ease-land) backwards;
+  }
+
+  .full-menu-list li:nth-child(odd) {
+    animation-name: from-rule-left;
+  }
+}
+
+@keyframes from-rule-left {
+  from {
+    transform: translateX(32px);
+  }
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
 }

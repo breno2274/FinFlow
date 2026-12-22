@@ -7,6 +7,10 @@ import { Transaction, TransactionType, Category } from '../types';
 import { formatCurrency } from '../utils/format';
 import { formatDate, getLastNMonths } from '../utils/dates';
 import { exportTransactionsToCSV } from '../utils/csv';
+import { displayColor } from '../utils/colors';
+import { Icon } from '../components/common/Icon';
+import { RowActions } from '../components/common/RowActions';
+import { PageHead } from '../components/layout/PageHead';
 import { EmptyState } from '../components/common/EmptyState';
 import { TransactionModal } from '../components/modals/TransactionModal';
 import { ConfirmModal } from '../components/modals/ConfirmModal';
@@ -49,6 +53,8 @@ export const TransactionsPage: React.FC = () => {
     setPage(1);
   };
 
+  const hasFilters = Boolean(search) || type !== 'todos' || categoryId !== 'todos' || monthKey !== 'todos';
+
   const handleEdit = (tx: Transaction) => {
     setTxToEdit(tx);
     setIsModalOpen(true);
@@ -79,116 +85,77 @@ export const TransactionsPage: React.FC = () => {
   };
 
   return (
-    <div className="transactions-view">
-      <div className="dashboard-toolbar">
-        <div>
-          <p className="card-subtitle">Encontre, filtre e gerencie suas movimentações financeiras.</p>
-        </div>
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleExportCSV}
-            title="Baixar extrato para Excel"
-          >
-            Exportar CSV
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            id="btn-add-transaction"
-            onClick={handleNew}
-          >
-            + Nova transação
-          </button>
-        </div>
-      </div>
+    <div>
+      <PageHead lines={['Registro de', 'transações']} lead="Encontre, filtre e gerencie suas movimentações financeiras.">
+        <button type="button" className="btn btn-secondary" onClick={handleExportCSV} title="Baixar extrato para Excel">
+          Exportar CSV
+        </button>
+        <button type="button" className="btn btn-primary" onClick={handleNew}>
+          Nova transação
+        </button>
+      </PageHead>
 
-      <div className="transactions-filter-bar">
-        <div className="filter-group-left">
-          <div className="search-input-wrap">
-            <span className="search-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </span>
-            <input
-              type="text"
-              id="filter-search"
-              className="form-input"
-              placeholder="Buscar transação..."
-              aria-label="Buscar movimentações"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </div>
-
-          <select
-            id="filter-month"
-            className="form-select"
-            style={{ width: 'auto', minWidth: '150px' }}
-            aria-label="Filtrar por data"
-            value={monthKey}
+      <div className="filters">
+        <label className="search">
+          <Icon name="busca" />
+          <input
+            type="search"
+            className="input"
+            placeholder="Buscar transação"
+            aria-label="Buscar movimentações"
+            value={search}
             onChange={(e) => {
-              setMonthKey(e.target.value);
+              setSearch(e.target.value);
               setPage(1);
             }}
-          >
-            <option value="todos">Todas as datas</option>
-            {monthOptions.map((m: { key: string; label: string }) => (
-              <option key={m.key} value={m.key}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+          />
+        </label>
 
-          <select
-            id="filter-type"
-            className="form-select"
-            style={{ width: 'auto' }}
-            aria-label="Filtrar por tipo"
-            value={type}
-            onChange={(e) => {
-              setType(e.target.value as any);
-              setPage(1);
-            }}
-          >
-            <option value="todos">Todos os tipos</option>
-            <option value="receita">Receitas</option>
-            <option value="despesa">Despesas</option>
-          </select>
-
-          <select
-            id="filter-category"
-            className="form-select"
-            style={{ width: 'auto' }}
-            aria-label="Filtrar por categoria"
-            value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="todos">Todas as categorias</option>
-            {categories.map((c: Category) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          id="btn-clear-filters"
-          title="Limpar todos os filtros"
-          onClick={handleClearFilters}
+        <select
+          className="input"
+          aria-label="Filtrar por data"
+          value={monthKey}
+          onChange={(e) => {
+            setMonthKey(e.target.value);
+            setPage(1);
+          }}
         >
+          <option value="todos">Todas as datas</option>
+          {monthOptions.map((m: { key: string; label: string }) => (
+            <option key={m.key} value={m.key}>{m.label}</option>
+          ))}
+        </select>
+
+        <select
+          className="input"
+          aria-label="Filtrar por tipo"
+          value={type}
+          onChange={(e) => {
+            setType(e.target.value as 'todos' | TransactionType);
+            setPage(1);
+          }}
+        >
+          <option value="todos">Todos os tipos</option>
+          <option value="receita">Receitas</option>
+          <option value="despesa">Despesas</option>
+        </select>
+
+        <select
+          className="input"
+          aria-label="Filtrar por categoria"
+          value={categoryId}
+          onChange={(e) => {
+            setCategoryId(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="todos">Todas as categorias</option>
+          {categories.map((c: Category) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+
+        <button type="button" className="btn btn-secondary btn-sm" disabled={!hasFilters} onClick={handleClearFilters}>
           Limpar filtros
         </button>
       </div>
@@ -196,112 +163,76 @@ export const TransactionsPage: React.FC = () => {
       {items.length === 0 ? (
         <EmptyState
           title="Nenhuma movimentação encontrada"
-          description="Tente ajustar ou limpar os filtros de busca para visualizar suas transações."
+          description={hasFilters
+            ? 'Ajuste ou limpe os filtros para ver suas transações.'
+            : 'Registre a primeira receita ou despesa para começar o seu extrato.'}
           actionText="Nova transação"
           onAction={handleNew}
         />
       ) : (
         <>
-          <div className="table-responsive" id="transactions-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Descrição</th>
-                  <th scope="col">Categoria</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Valor</th>
-                  <th scope="col" style={{ textAlign: 'right' }}>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="transactions-tbody">
-                {items.map((t: Transaction) => {
-                  const category = catMap.get(t.categoryId);
-                  const isIncome = t.type === 'receita';
-                  return (
-                    <tr key={t.id}>
-                      <td>
-                        <span style={{ fontWeight: 600 }}>{t.description}</span>
-                        {t.notes && (
-                          <span style={{ display: 'block', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                            {t.notes}
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        {category ? (
-                          <span className="category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <span className="category-dot" style={{ backgroundColor: category.color, width: '8px', height: '8px', borderRadius: '50%' }}></span>
-                            {category.name}
-                          </span>
-                        ) : (
-                          'Outras'
-                        )}
-                      </td>
-                      <td>{formatDate(t.date, 'full')}</td>
-                      <td>
-                        <span className={`badge ${isIncome ? 'badge-income' : 'badge-expense'}`}>
-                          {isIncome ? 'Receita' : 'Despesa'}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 600, color: isIncome ? 'var(--color-positive)' : 'var(--color-negative)' }}>
-                        {isIncome ? `+${formatCurrency(t.amount)}` : `-${formatCurrency(t.amount)}`}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: 'var(--spacing-2)' }}>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => handleEdit(t)}
-                            title="Editar transação"
-                          >
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            style={{ color: 'var(--color-negative)' }}
-                            onClick={() => setTxToDelete(t)}
-                            title="Excluir transação"
-                          >
-                            Excluir
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <table className="ledger">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" className="is-right">Valor</th>
+                <th scope="col"><span className="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((t: Transaction) => {
+                const category = catMap.get(t.categoryId);
+                const isIncome = t.type === 'receita';
+                return (
+                  <tr key={t.id}>
+                    <td className="cell-date">{formatDate(t.date, 'full')}</td>
+                    <td className="cell-desc">
+                      <strong>{t.description}</strong>
+                      {t.notes && <span className="panel-note">{t.notes}</span>}
+                    </td>
+                    <td className="cell-category">
+                      <span className="category-name">
+                        {category && <span className="category-dot" style={{ backgroundColor: displayColor(category.color) }} />}
+                        {category?.name || 'Outras'}
+                      </span>
+                    </td>
+                    <td className="cell-type">{isIncome ? 'Receita' : 'Despesa'}</td>
+                    <td className={`cell-amount money ${isIncome ? 'is-gain' : 'is-out'}`}>
+                      {isIncome ? '+' : '−'}{formatCurrency(t.amount)}
+                    </td>
+                    <td className="cell-actions">
+                      <RowActions itemName={t.description} onEdit={() => handleEdit(t)} onDelete={() => setTxToDelete(t)} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
 
           {totalPages > 1 && (
-            <div className="pagination-container" id="transactions-pagination-wrap" style={{ marginTop: 'var(--spacing-4)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-                Mostrando {items.length} de {totalItems} movimentações
-              </span>
-              <div style={{ display: 'flex', gap: 'var(--spacing-2)' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                >
-                  Anterior
-                </button>
-                <span style={{ display: 'inline-flex', alignItems: 'center', padding: '0 8px', fontSize: 'var(--font-size-sm)' }}>
-                  Página {currentPage} de {totalPages}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                >
-                  Próxima
-                </button>
-              </div>
-            </div>
+            <nav className="pagination" aria-label="Páginas do extrato">
+              <span className="muted">Mostrando {items.length} de {totalItems} movimentações</span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Anterior
+              </button>
+              <span>Página {currentPage} de {totalPages}</span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Próxima
+              </button>
+            </nav>
           )}
         </>
       )}

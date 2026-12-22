@@ -1,93 +1,145 @@
-// Grafico nativo em SVG com curvas suaves para acompanhamento do fluxo de receitas e despesas
+// Grafico nativo em SVG para acompanhar o fluxo mensal de receitas e despesas
 
-import React from 'react';
+import React, { useState } from 'react';
 import { CashFlowPoint } from '../../types';
 import { formatCurrency } from '../../utils/format';
+import { useElementWidth } from '../../hooks/useElementWidth';
+import { FlowTable } from './FlowTable';
 
-interface FlowChartProps {
-  data: CashFlowPoint[];
+const HEIGHT = 280;
+const TOP = 14;
+const BOTTOM = 34;
+const SIDE = 18;
+
+interface Point {
+  x: number;
+  y: number;
 }
 
-// Renderiza o grafico vetorial de fluxo financeiro com preenchimento gradiente e linhas suaves
-export const FlowChart: React.FC<FlowChartProps> = ({ data }) => {
-  if (!data || data.length === 0) {
-    return (
-      <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', padding: '40px 0' }}>
-        Sem dados de fluxo para o período.
-      </p>
-    );
-  }
+// Gera uma curva Bezier continua unindo os pontos
+function smoothPath(points: Point[]): string {
+  return points.reduce((path, p, i) => {
+    if (i === 0) return `M ${p.x} ${p.y}`;
+    const prev = points[i - 1];
+    const middle = (prev.x + p.x) / 2;
+    return `${path} C ${middle} ${prev.y}, ${middle} ${p.y}, ${p.x} ${p.y}`;
+  }, '');
+}
 
-  const width = 560;
-  const height = 200;
-  const paddingX = 40;
-  const paddingY = 30;
+// O marcador escolhe o mes e os valores aparecem escritos acima do grafico
+export const FlowChart: React.FC<{ data: CashFlowPoint[] }> = ({ data }) => {
+  const [ref, width] = useElementWidth<HTMLDivElement>();
+  const [selected, setSelected] = useState<number | null>(null);
 
-  const maxVal = Math.max(...data.map(d => Math.max(d.income, d.expense, 1000)), 7000);
-
-  // Mapeia as coordenadas dos pontos da curva de receitas
-  const pointsIncome = data.map((d, i) => {
-    const x = paddingX + (i * ((width - paddingX * 2) / (data.length - 1 || 1)));
-    const y = height - paddingY - (d.income / maxVal) * (height - paddingY * 2);
-    return { x, y, val: d.income, label: d.short };
+  const index = Math.min(selected ?? data.length - 1, data.length - 1);
+  const current = data[index];
+  const maxVal = Math.max(1000, ...data.map(d => Math.max(d.income, d.expense)));
+  const base = HEIGHT - BOTTOM;
+  const step = (width - SIDE * 2) / Math.max(1, data.length - 1);
+  const place = (value: number, i: number): Point => ({
+    x: SIDE + i * step,
+    y: base - (value / maxVal) * (base - TOP)
   });
 
-  // Mapeia as coordenadas dos pontos da curva de despesas
-  const pointsExpense = data.map((d, i) => {
-    const x = paddingX + (i * ((width - paddingX * 2) / (data.length - 1 || 1)));
-    const y = height - paddingY - (d.expense / maxVal) * (height - paddingY * 2);
-    return { x, y, val: d.expense, label: d.short };
-  });
+  const income = data.map((d, i) => place(d.income, i));
+  const expense = data.map((d, i) => place(d.expense, i));
 
-  // Gera o caminho de curva Bezier continua unindo os pontos
-  const createSmoothPath = (pts: Array<{ x: number; y: number }>) => {
-    if (pts.length === 0) return '';
-    let path = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i];
-      const p1 = pts[i + 1];
-      const cx = (p0.x + p1.x) / 2;
-      path += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-    }
-    return path;
+  // Quatro riscos curtos entre um mes e outro, como numa regua
+  const ticks = Array.from({ length: (data.length - 1) * 4 + 1 }, (_, i) => i);
+
+  const handlePointer = (e: React.PointerEvent<SVGSVGElement>) => {
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    setSelected(Math.min(data.length - 1, Math.max(0, Math.round((x - SIDE) / step))));
   };
 
-  const incomePath = createSmoothPath(pointsIncome);
-  const expensePath = createSmoothPath(pointsExpense);
-
-  const areaPath = pointsIncome.length > 0
-    ? `${incomePath} L ${pointsIncome[pointsIncome.length - 1].x} ${height - paddingY} L ${pointsIncome[0].x} ${height - paddingY} Z`
-    : '';
+  const handleKey = (e: React.KeyboardEvent) => {
+    const move = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    setSelected(Math.min(data.length - 1, Math.max(0, index + move)));
+  };
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Gráfico de fluxo financeiro dos últimos meses">
-      <defs>
-        <linearGradient id="chartGradientTeal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#76B8B2" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#76B8B2" stopOpacity="0.0" />
-        </linearGradient>
-      </defs>
+    <div>
+      <dl className="chart-readout">
+        <div className="no-key"><dt>Mês</dt><dd>{current.label}</dd></div>
+        <div style={{ '--key': 'var(--gain)' } as React.CSSProperties}>
+          <dt>Receitas</dt><dd className="money">{formatCurrency(current.income)}</dd>
+        </div>
+        <div style={{ '--key': 'var(--red)' } as React.CSSProperties}>
+          <dt>Despesas</dt><dd className="money">{formatCurrency(current.expense)}</dd>
+        </div>
+      </dl>
 
-      <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="var(--color-border-subtle)" strokeDasharray="3,3" />
-      <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="var(--color-border-subtle)" strokeDasharray="3,3" />
-      <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="var(--color-border)" />
+      <div
+        className="chart"
+        ref={ref}
+        style={{ height: HEIGHT }}
+        role="slider"
+        tabIndex={0}
+        aria-label="Mês em destaque no gráfico"
+        aria-valuemin={1}
+        aria-valuemax={data.length}
+        aria-valuenow={index + 1}
+        aria-valuetext={`${current.label}: receitas ${formatCurrency(current.income)}, despesas ${formatCurrency(current.expense)}`}
+        onKeyDown={handleKey}
+      >
+        {width > 0 && (
+          <svg
+            width={width}
+            height={HEIGHT}
+            aria-hidden="true"
+            style={{ touchAction: 'pan-y' }}
+            onPointerMove={handlePointer}
+            onPointerDown={handlePointer}
+          >
+            <rect width={width} height={HEIGHT} fill="transparent" />
+            <line x1={SIDE} x2={width - SIDE} y1={base} y2={base} stroke="var(--ink)" />
+            {ticks.map(i => (
+              <line
+                key={i}
+                x1={SIDE + (i * step) / 4}
+                x2={SIDE + (i * step) / 4}
+                y1={base}
+                y2={base - (i % 4 === 0 ? 12 : 5)}
+                stroke="var(--ink)"
+              />
+            ))}
 
-      {areaPath && <path d={areaPath} fill="url(#chartGradientTeal)" />}
+            <line
+              x1={0}
+              x2={0}
+              y1={0}
+              y2={base}
+              stroke="var(--accent)"
+              strokeWidth="2"
+              style={{ transform: `translateX(${income[index].x}px)`, transition: 'transform 0.25s var(--ease-land)' }}
+            />
 
-      <path d={expensePath} fill="none" stroke="#D96868" strokeWidth="2" strokeLinecap="round" strokeDasharray="4,4" />
-      <path d={incomePath} fill="none" stroke="#76B8B2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <g className="chart-reveal" fill="none">
+              <path d={smoothPath(expense)} stroke="var(--red)" strokeWidth="2.5" />
+              <path d={smoothPath(income)} stroke="var(--gain)" strokeWidth="2.5" />
+            </g>
 
-      {pointsIncome.map((p, idx) => (
-        <g key={`point-${idx}`}>
-          <circle cx={p.x} cy={p.y} r="4" fill="#FFFFFF" stroke="#4D9690" strokeWidth="2">
-            <title>{`Receitas (${p.label}): ${formatCurrency(p.val)}`}</title>
-          </circle>
-          <text x={p.x} y={height - 10} fontSize="11" fill="var(--color-text-secondary)" textAnchor="middle" fontFamily="'Playfair Display', serif">
-            {p.label}
-          </text>
-        </g>
-      ))}
-    </svg>
+            <circle cx={income[index].x} cy={income[index].y} r="5" fill="var(--gain)" stroke="var(--paper)" strokeWidth="2" />
+            <circle cx={expense[index].x} cy={expense[index].y} r="5" fill="var(--red)" stroke="var(--paper)" strokeWidth="2" />
+
+            {data.map((d, i) => (
+              <text
+                key={d.monthKey}
+                x={income[i].x}
+                y={HEIGHT - 10}
+                textAnchor="middle"
+                className={i === index ? 'is-on' : undefined}
+              >
+                {d.short}
+              </text>
+            ))}
+          </svg>
+        )}
+      </div>
+
+      <FlowTable data={data} caption="Receitas e despesas por mês" />
+    </div>
   );
 };
-

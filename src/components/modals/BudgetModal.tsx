@@ -83,24 +83,24 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       onClose={onClose}
       title={budgetToEdit ? 'Editar orçamento' : 'Criar orçamento mensal'}
       footer={
-        <div style={{ display: 'flex', gap: 'var(--spacing-3)', justifyContent: 'flex-end', width: '100%' }}>
+        <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" form="budget-form" className="btn btn-primary" onClick={handleSubmit}>
             Salvar orçamento
           </button>
-        </div>
+        </>
       }
     >
       <form id="budget-form" onSubmit={handleSubmit} noValidate>
-        <div className="form-group">
-          <label htmlFor="budget-cat" className="form-label">
+        <div className="field">
+          <label htmlFor="budget-cat" className="field-label">
             Categoria de despesa <span className="required" aria-hidden="true">*</span>
           </label>
           <select
             id="budget-cat"
-            className="form-select"
+            className="input"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             required
@@ -113,8 +113,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           </select>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="budget-limit" className="form-label">
+        <div className="field">
+          <label htmlFor="budget-limit" className="field-label">
             Limite mensal (R$) <span className="required" aria-hidden="true">*</span>
           </label>
           <input
@@ -122,7 +122,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
             step="0.01"
             min="0.01"
             id="budget-limit"
-            className="form-input"
+            className="input"
             placeholder="Ex.: 900,00"
             value={limitAmount}
             onChange={(e) => setLimitAmount(e.target.value)}
@@ -131,7 +131,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="form-error" style={{ display: 'block', marginBottom: 'var(--spacing-3)' }} role="alert">
+          <div className="form-error" role="alert">
             {errorMsg}
           </div>
         )}

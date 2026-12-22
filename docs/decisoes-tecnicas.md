@@ -45,7 +45,7 @@
 ---
 
 ## ADR 06: Tipografia Editorial Playfair Display, Novo Logotipo sem Fundo e Feedback Fluido sem Toasts
-- **Status:** Aprovado e Implementado
+- **Status:** Substituído em parte pelo ADR 10 (tipografia e logotipo). A decisão de não usar toasts continua valendo
 - **Contexto:** A interface demandava uma assinatura visual com maior personalidade e elegância gráfica (tipografia serifada editorial), com eliminação completa de caracteres emoji em botões e eliminação de popups flutuantes de verificação de ação que poluíam a experiência do usuário.
 - **Decisão:** Adotar a fonte `Playfair Display` carregada via Google Fonts, atualizar o símbolo vetorial transparente da marca (`img/simbolo-finflow.svg` e `img/logo-finflow.svg`), substituir todos os emojis de botões por SVGs e desativar toasts flutuantes para que as ações ocorram diretamente na tela sem interrupções.
 - **Consequências:**
@@ -63,7 +63,7 @@
 ---
 
 ## ADR 08: Sistema de Botões com Relevo 3D Neumórfico e Ações Circulares
-- **Status:** Aprovado e Implementado
+- **Status:** Substituído pelo ADR 10
 - **Contexto:** A interface utilizava botões retangulares simples com texto ("Editar" e "Excluir") nas linhas de tabelas e listas de categorias, que ocupavam espaço horizontal excessivo e possuíam apelo visual plano. O usuário solicitou a evolução visual para botões com relevo 3D / neumorfismo e botões circulares minimalistas focados em ícones.
 - **Decisão:** Adotar um design system de botões baseado em relevo 3D suave (Neumorfismo adaptado à paleta verde-água/menta e com suporte total ao tema escuro via variáveis CSS). As ações de linha (tabela de transações, listas de categorias e orçamentos/metas) tornaram-se botões circulares de 42px contendo exclusivamente ícones vetoriais SVG (caneta em caixa para edição e X para exclusão). No hover, o botão flutua com leve escala e os ícones rotacionam (-15° na caneta e 90° no X) com brilho difuso nas cores verde-água e vermelho. No clique (`:active`), as sombras invertem para `inset`, gerando efeito tátil de afundamento físico na tela.
 - **Consequências:**
@@ -81,3 +81,18 @@
 - **Consequências:**
   - *Positivas:* Código limpo, componentizado, com tipagem estrita que previne erros de digitação e incompatibilidade de dados antes da execução. O arquivo `index.html` caiu de 1.105 linhas para 25 linhas limpas. Redução drástica na complexidade para leitura humana. Facilidade para conectar a uma API remota no futuro.
   - *Compensações:* Introdução de etapa de execução com Vite (`npm run dev` e `npm run build`), com saída estática otimizada na pasta `dist/` compatível com GitHub Pages.
+
+---
+
+## ADR 10: Novo Visual com Régua Vertical e a Paleta Original
+- **Status:** Implementado na branch `redesign-visual`
+- **Contexto:** O relevo neumórfico usava sombras em quase todos os elementos, com pouca separação entre o que é dado e o que é enfeite. As cores já faziam parte da marca.
+- **Decisão:**
+  - Manter a paleta da primeira versão, sem criar tons: verde-água na interface, verde no que entra, coral no que sai e âmbar em orçamentos perto do limite.
+  - Organizar as telas em volta de uma régua vertical inspirada no razonete: despesas à esquerda, receitas à direita, na mesma escala.
+  - Servir a Host Grotesk (licença OFL) junto com o site e retirar o Google Fonts.
+  - Fazer as cenas da página inicial com um hook próprio (`useScrollScene`) que altera apenas `transform`, `clip-path` e opacidade, sem biblioteca de animação.
+  - Guardar a posição da rolagem no histórico do navegador, porque a restauração automática do Chrome errava o ponto nas cenas presas.
+- **Consequências:**
+  - *Positivas:* Nenhuma dependência nova; nenhum pedido a servidores de terceiros; dados, CSV e backup continuam iguais; a página inicial roda em Firefox e Chrome sem recursos exclusivos de um deles.
+  - *Compensações:* Verde, coral e âmbar em textos pequenos ficam abaixo de 4,5:1 no tema claro, como já era na primeira versão. A posição das cenas é calculada em JavaScript, então seções novas com rolagem presa precisam usar o mesmo hook.

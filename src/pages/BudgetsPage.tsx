@@ -6,12 +6,24 @@ import { listGoals, deleteGoal } from '../services/goalService';
 import { Budget, Goal, BudgetUsage } from '../types';
 import { formatCurrency } from '../utils/format';
 import { getCurrentMonthKey, getLastNMonths, formatDate } from '../utils/dates';
+import { displayColor } from '../utils/colors';
+import { RowActions } from '../components/common/RowActions';
+import { Scale } from '../components/common/Scale';
+import { EmptyState } from '../components/common/EmptyState';
+import { PageHead } from '../components/layout/PageHead';
 import { GoalRing } from '../components/charts/GoalRing';
 import { BudgetModal } from '../components/modals/BudgetModal';
 import { GoalModal } from '../components/modals/GoalModal';
 import { ContributionModal } from '../components/modals/ContributionModal';
 import { ConfirmModal } from '../components/modals/ConfirmModal';
 import { useFinflowData } from '../hooks/useFinflowData';
+
+// Traduz a situacao do orcamento em etiqueta
+function describeStatus(b: BudgetUsage): { text: string; badge: string } {
+  if (b.status === 'exceeded') return { text: `Excedido (${b.percentage}%)`, badge: 'badge-exceeded' };
+  if (b.status === 'warning') return { text: `Atenção (${b.percentage}%)`, badge: 'badge-warning' };
+  return { text: `${b.percentage}% utilizado`, badge: '' };
+}
 
 // Exibe a tela dividida entre limites orcamentarios do mes e acompanhamento de objetivos
 export const BudgetsPage: React.FC = () => {
@@ -34,6 +46,16 @@ export const BudgetsPage: React.FC = () => {
   const budgetsUsage = getBudgetsWithUsage(activeMonthKey);
   const goals = listGoals();
 
+  const openNewBudget = () => {
+    setBudgetToEdit(null);
+    setIsBudgetModalOpen(true);
+  };
+
+  const openNewGoal = () => {
+    setGoalToEdit(null);
+    setIsGoalModalOpen(true);
+  };
+
   const handleDeleteBudget = () => {
     if (budgetToDelete) {
       deleteBudget(budgetToDelete.id);
@@ -49,204 +71,132 @@ export const BudgetsPage: React.FC = () => {
   };
 
   return (
-    <div className="budgets-goals-view">
-      <div className="dashboard-toolbar">
-        <div>
-          <p className="card-subtitle">Controle limites mensais por categoria e alcance seus objetivos.</p>
-        </div>
+    <div>
+      <PageHead lines={['Orçamentos', 'e metas']} lead="Controle limites mensais por categoria e alcance seus objetivos.">
+        <button type="button" className="btn btn-secondary" onClick={openNewBudget}>Criar orçamento</button>
+        <button type="button" className="btn btn-primary" onClick={openNewGoal}>Nova meta</button>
+      </PageHead>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
+      <section className="page-section" aria-labelledby="heading-orcamentos">
+        <div className="panel-head">
+          <h2 id="heading-orcamentos" className="panel-title">Orçamentos por categoria</h2>
           <select
-            id="budget-month-select"
-            className="form-select"
-            style={{ width: 'auto' }}
+            className="input is-inline"
             aria-label="Mês do orçamento"
             value={activeMonthKey}
             onChange={(e) => setActiveMonthKey(e.target.value)}
           >
             {monthOptions.map((m: { key: string; label: string }) => (
-              <option key={m.key} value={m.key}>
-                {m.label}
-              </option>
+              <option key={m.key} value={m.key}>{m.label}</option>
             ))}
           </select>
-
-          <button
-            type="button"
-            className="btn btn-secondary"
-            id="btn-open-create-budget"
-            onClick={() => {
-              setBudgetToEdit(null);
-              setIsBudgetModalOpen(true);
-            }}
-          >
-            + Criar orçamento
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            id="btn-open-create-goal"
-            onClick={() => {
-              setGoalToEdit(null);
-              setIsGoalModalOpen(true);
-            }}
-          >
-            + Nova meta
-          </button>
         </div>
-      </div>
 
-      <div className="budgets-goals-grid">
-        <section aria-labelledby="heading-orcamentos">
-          <h3 id="heading-orcamentos" className="card-title">Orçamentos por categoria</h3>
-          <p className="card-subtitle">Limites de gastos estipulados para o mês selecionado</p>
-
-          <div className="budget-cards-list" id="budget-cards-container" style={{ marginTop: 'var(--spacing-4)' }}>
-            {budgetsUsage.length === 0 ? (
-              <p style={{ color: 'var(--color-text-secondary)', padding: '24px 0' }}>
-                Nenhum orçamento configurado para este mês. Clique em "+ Criar orçamento" para definir limites.
-              </p>
-            ) : (
-              budgetsUsage.map((b: BudgetUsage) => {
-                let badgeClass = 'badge-neutral';
-                let badgeText = `${b.percentage}% utilizado`;
-                let fillClass = 'success';
-
-                if (b.status === 'exceeded') {
-                  badgeClass = 'badge-expense';
-                  badgeText = `Excedido (${b.percentage}%)`;
-                  fillClass = 'danger';
-                } else if (b.status === 'warning') {
-                  badgeClass = 'badge-warning';
-                  badgeText = `Atenção (${b.percentage}%)`;
-                  fillClass = 'warning';
-                }
-
-                return (
-                  <div key={b.budget.id} className="budget-card">
-                    <div className="budget-card-header">
-                      <span className="budget-category-title">
-                        <span
-                          className="category-dot"
-                          style={{ backgroundColor: b.category?.color || '#76B8B2', width: '10px', height: '10px', borderRadius: '50%' }}
-                        />
-                        {b.category?.name || 'Despesas gerais'}
-                      </span>
-                      <span className={`badge ${badgeClass}`}>{badgeText}</span>
-                    </div>
-
-                    <div className="progress-track" style={{ height: '8px', margin: 'var(--spacing-3) 0' }}>
-                      <div
-                        className={`progress-fill ${fillClass}`}
-                        style={{ width: `${Math.min(100, b.percentage)}%` }}
-                      />
-                    </div>
-
-                    <div className="budget-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                        Gasto: <strong>{formatCurrency(b.spent)}</strong> de {formatCurrency(b.budget.limitAmount)}
-                        {b.status !== 'exceeded' && (
-                          <span style={{ display: 'block', color: 'var(--color-positive)', marginTop: '2px' }}>
-                            Restam {formatCurrency(b.remaining)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 'var(--spacing-2)' }}>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => {
-                            setBudgetToEdit(b.budget);
-                            setIsBudgetModalOpen(true);
-                          }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          style={{ color: 'var(--color-negative)' }}
-                          onClick={() => setBudgetToDelete(b.budget)}
-                        >
-                          Excluir
-                        </button>
-                      </div>
-                    </div>
+        {budgetsUsage.length === 0 ? (
+          <EmptyState
+            title="Nenhum limite neste mês"
+            description="Defina quanto quer gastar em uma categoria e o Finflow avisa quando você chegar a 80%."
+            actionText="Criar orçamento"
+            onAction={openNewBudget}
+          />
+        ) : (
+          <ul className="budget-list">
+            {budgetsUsage.map((b: BudgetUsage) => {
+              const name = b.category?.name || 'Despesas gerais';
+              const status = describeStatus(b);
+              return (
+                <li key={b.budget.id}>
+                  <div className="budget-name">
+                    <span className="category-name">
+                      <span className="category-dot" style={{ backgroundColor: displayColor(b.category?.color) }} />
+                      <strong className="panel-title">{name}</strong>
+                    </span>
+                    <span className={`badge ${status.badge}`}>{status.text}</span>
                   </div>
-                );
-              })
-            )}
-          </div>
-        </section>
 
-        <section aria-labelledby="heading-metas">
-          <h3 id="heading-metas" className="card-title">Metas de economia</h3>
-          <p className="card-subtitle">Progresso dos seus objetivos de médio e longo prazo</p>
-
-          <div className="goals-list" id="goals-cards-container" style={{ marginTop: 'var(--spacing-4)' }}>
-            {goals.length === 0 ? (
-              <p style={{ color: 'var(--color-text-secondary)', padding: '24px 0' }}>
-                Nenhuma meta cadastrada. Clique em "+ Nova meta" para planejar seus sonhos.
-              </p>
-            ) : (
-              goals.map((goal: Goal) => {
-                const pct = goal.targetAmount > 0
-                  ? Math.round((goal.currentAmount / goal.targetAmount) * 100)
-                  : 0;
-
-                return (
-                  <div key={goal.id} className="goal-card" style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-5)', padding: 'var(--spacing-5)' }}>
-                    <GoalRing percentage={pct} color={goal.color} size={110} />
-
-                    <div style={{ flex: 1 }}>
-                      <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 600, marginBottom: 'var(--spacing-1)' }}>
-                        {goal.name}
-                      </h4>
-                      <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--spacing-3)' }}>
-                        Acumulado: <strong>{formatCurrency(goal.currentAmount)}</strong> de {formatCurrency(goal.targetAmount)}
-                        {goal.targetDate && (
-                          <span style={{ display: 'block', marginTop: '2px' }}>
-                            Prazo: {formatDate(goal.targetDate, 'full')}
-                          </span>
-                        )}
-                      </p>
-
-                      <div style={{ display: 'flex', gap: 'var(--spacing-2)', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => setContribGoal(goal)}
-                        >
-                          + Aportar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => {
-                            setGoalToEdit(goal);
-                            setIsGoalModalOpen(true);
-                          }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          style={{ color: 'var(--color-negative)' }}
-                          onClick={() => setGoalToDelete(goal)}
-                        >
-                          Excluir
-                        </button>
-                      </div>
-                    </div>
+                  <div className="budget-measure">
+                    <Scale
+                      percentage={b.percentage}
+                      label={`Orçamento de ${name}`}
+                      hasMark={b.status !== 'normal'}
+                      isExceeded={b.status === 'exceeded'}
+                    />
+                    <p className="budget-amounts">
+                      <span>Gasto: <strong className="money">{formatCurrency(b.spent)}</strong> de <span className="money">{formatCurrency(b.budget.limitAmount)}</span></span>
+                      {b.status === 'exceeded'
+                        ? <span className="is-out">Passou <span className="money">{formatCurrency(Math.max(0, b.spent - b.budget.limitAmount))}</span></span>
+                        : <span>Restam <span className="money">{formatCurrency(b.remaining)}</span></span>}
+                    </p>
                   </div>
-                );
-              })
-            )}
-          </div>
-        </section>
-      </div>
+
+                  <RowActions
+                    itemName={`orçamento de ${name}`}
+                    onEdit={() => {
+                      setBudgetToEdit(b.budget);
+                      setIsBudgetModalOpen(true);
+                    }}
+                    onDelete={() => setBudgetToDelete(b.budget)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="heading-metas">
+        <div className="panel-head">
+          <h2 id="heading-metas" className="panel-title">Metas de economia</h2>
+          <span className="panel-note">Objetivos de médio e longo prazo</span>
+        </div>
+
+        {goals.length === 0 ? (
+          <EmptyState
+            title="Nenhuma meta cadastrada"
+            description="Dê um nome, um valor e um prazo ao que você quer conquistar."
+            actionText="Nova meta"
+            onAction={openNewGoal}
+          />
+        ) : (
+          <ul className="goal-list">
+            {goals.map((goal: Goal) => {
+              const pct = goal.targetAmount > 0
+                ? Math.round((goal.currentAmount / goal.targetAmount) * 100)
+                : 0;
+
+              return (
+                <li key={goal.id} className={`goal ${pct >= 100 ? 'inverted' : ''}`}>
+                  <div className="goal-top">
+                    <GoalRing percentage={pct} color={pct >= 100 ? 'var(--accent)' : displayColor(goal.color)} />
+                    <RowActions
+                      itemName={`meta ${goal.name}`}
+                      onEdit={() => {
+                        setGoalToEdit(goal);
+                        setIsGoalModalOpen(true);
+                      }}
+                      onDelete={() => setGoalToDelete(goal)}
+                    />
+                  </div>
+                  <h3 className="goal-name">{goal.name}</h3>
+                  <p>
+                    <strong className="money">{formatCurrency(goal.currentAmount)}</strong> de{' '}
+                    <span className="money">{formatCurrency(goal.targetAmount)}</span>
+                  </p>
+                  {goal.targetDate && <p className="panel-note">Prazo: {formatDate(goal.targetDate, 'full')}</p>}
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    aria-label={`Adicionar aporte em ${goal.name}`}
+                    onClick={() => setContribGoal(goal)}
+                  >
+                    Adicionar aporte
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <BudgetModal
         isOpen={isBudgetModalOpen}
