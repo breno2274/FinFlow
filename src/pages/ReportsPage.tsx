@@ -22,7 +22,7 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Relatórios', 'financeiros']} lead="Transforme movimentações em tendências para entender seus hábitos.">
+      <PageHead title="Relatórios financeiros" lead="Transforme movimentações em tendências para entender seus hábitos.">
         <select
           className="input"
           aria-label="Período do relatório"
@@ -38,7 +38,7 @@ export const ReportsPage: React.FC = () => {
       <section className="kpis" aria-label="Totais do período analisado">
         <div>
           <h2 className="field-label">Receitas</h2>
-          <p className="tee-value money">{formatCurrency(kpis.totalIncome)}</p>
+          <p className="tee-value money is-gain">{formatCurrency(kpis.totalIncome)}</p>
           <p className="panel-note">Entradas no período</p>
         </div>
         <div>

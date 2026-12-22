@@ -86,7 +86,7 @@ export const TransactionsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Registro de', 'transações']} lead="Encontre, filtre e gerencie suas movimentações financeiras.">
+      <PageHead title="Registro de transações" lead="Encontre, filtre e gerencie suas movimentações financeiras.">
         <button type="button" className="btn btn-secondary" onClick={handleExportCSV} title="Baixar extrato para Excel">
           Exportar CSV
         </button>
@@ -200,7 +200,7 @@ export const TransactionsPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="cell-type">{isIncome ? 'Receita' : 'Despesa'}</td>
-                    <td className={`cell-amount money ${isIncome ? '' : 'is-out'}`}>
+                    <td className={`cell-amount money ${isIncome ? 'is-gain' : 'is-out'}`}>
                       {isIncome ? '+' : '−'}{formatCurrency(t.amount)}
                     </td>
                     <td className="cell-actions">

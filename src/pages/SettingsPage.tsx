@@ -111,7 +111,7 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Configurações', 'e backup']} lead="Ajuste suas preferências e proteja seus dados contra perda acidental." />
+      <PageHead title="Configurações e backup" lead="Ajuste suas preferências e proteja seus dados contra perda acidental." />
 
       <div className="split-grid">
         <section>

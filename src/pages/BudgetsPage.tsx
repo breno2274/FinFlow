@@ -72,7 +72,7 @@ export const BudgetsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Orçamentos', 'e metas']} lead="Controle limites mensais por categoria e alcance seus objetivos.">
+      <PageHead title="Orçamentos e metas" lead="Controle limites mensais por categoria e alcance seus objetivos.">
         <button type="button" className="btn btn-secondary" onClick={openNewBudget}>Criar orçamento</button>
         <button type="button" className="btn btn-primary" onClick={openNewGoal}>Nova meta</button>
       </PageHead>
@@ -167,7 +167,7 @@ export const BudgetsPage: React.FC = () => {
               return (
                 <li key={goal.id} className={`goal ${pct >= 100 ? 'inverted' : ''}`}>
                   <div className="goal-top">
-                    <GoalRing percentage={pct} color={pct >= 100 ? 'var(--red)' : displayColor(goal.color)} />
+                    <GoalRing percentage={pct} color={pct >= 100 ? 'var(--accent)' : displayColor(goal.color)} />
                     <RowActions
                       itemName={`meta ${goal.name}`}
                       onEdit={() => {
