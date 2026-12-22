@@ -11,7 +11,7 @@
 
 | ID | Cenário de Teste | Procedimento de Verificação | Resultado Esperado | Status da Validação |
 |---|---|---|---|---|
-| **CT-01** | **Abertura da Landing Page** | Acessar a raiz da aplicação (`#/`) e rolar até o fim. | Abertura, faixa preta, recursos, régua do mês, esfera, passos, perguntas e rodapé aparecem completos, com links funcionais. | **Aprovado** |
+| **CT-01** | **Abertura da Landing Page** | Acessar a raiz da aplicação (`#/`) e rolar até o fim. | Abertura, faixa verde-água, recursos, régua do mês, esfera, passos, perguntas e rodapé aparecem completos, com links funcionais. | **Aprovado** |
 | **CT-02** | **Navegação SPA sem recarga** | Clicar nos itens da barra lateral (Dashboard, Transações, Orçamentos, Relatórios, Categorias, Configurações). | A tela ativa atualiza instantaneamente, alterando o hash da URL e o estado visual ativo no menu. | **Aprovado** |
 | **CT-03** | **Criação de Transação (Receita/Despesa)** | Clicar em "+ Nova transação", preencher descrição, valor, data e categoria e submeter. | A transação aparece na lista de transações recentes e os cards de saldo e totais recalculam fluidamente sem interrupções de toast. | **Aprovado** |
 | **CT-04** | **Validação de Formulário** | Tentar salvar transação sem descrição ou com valor 0. | O formulário bloqueia o envio e exibe mensagens de erro em vermelho nos campos obrigatórios. | **Aprovado** |
@@ -40,5 +40,3 @@
 | **CT-27** | **Movimento Reduzido** | Ativar a preferência no sistema e abrir a Landing Page. | Nenhuma animação roda e todas as seções aparecem completas. | **Aprovado** |
 | **CT-28** | **Dados de Versões Anteriores** | Gravar dados na versão antiga e abrir a nova com o mesmo armazenamento. | Lançamentos, metas, orçamentos e preferências iguais; CSV e backup JSON idênticos aos da versão antiga. | **Aprovado** |
 | **CT-29** | **Clique Duplo ao Abrir Janela** | Dar um clique duplo em "Nova transação". | A janela abre e permanece aberta. | **Aprovado** |
-| **CT-30** | **Mês de Abertura do Painel** | Abrir o painel em um mês sem lançamentos e depois registrar um lançamento nele. | O painel abre no último mês com dados e avisa abaixo da saudação; após o registro passa para o mês atual. | **Aprovado** |
-| **CT-31** | **Período do Painel** | Trocar o mês no seletor, incluindo um mês vazio e "Todas as transações". | Saldo, comparação, orçamentos e marcador do gráfico acompanham o período. | **Aprovado** |

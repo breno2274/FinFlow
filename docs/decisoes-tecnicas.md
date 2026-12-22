@@ -86,15 +86,13 @@
 
 ## ADR 10: Novo Visual com Régua Vertical e a Paleta Original
 - **Status:** Implementado na branch `redesign-visual`
-- **Contexto:** O relevo neumórfico usava sombras em quase todos os elementos, com pouco contraste entre o que é dado e o que é enfeite. A primeira versão do novo visual usou só preto, branco e um vermelho; ao avaliar, a escolha foi manter o desenho e voltar às cores da marca.
+- **Contexto:** O relevo neumórfico usava sombras em quase todos os elementos, com pouca separação entre o que é dado e o que é enfeite. As cores já faziam parte da marca.
 - **Decisão:**
-  - Manter a paleta original com um papel para cada cor: verde-água na interface, verde no que entra, coral no que sai e âmbar em orçamentos perto do limite. Textos pequenos usam tons mais escuros das mesmas cores para chegar a 4,5:1.
-  - Abrir o painel no mês mais recente com lançamentos, porque o mês atual vazio mostrava a tela inteira zerada.
-  - Trocar a variação percentual do saldo pela diferença em reais, que continua correta quando o mês anterior fechou negativo ou zerado.
+  - Manter a paleta da primeira versão, sem criar tons: verde-água na interface, verde no que entra, coral no que sai e âmbar em orçamentos perto do limite.
   - Organizar as telas em volta de uma régua vertical inspirada no razonete: despesas à esquerda, receitas à direita, na mesma escala.
   - Servir a Host Grotesk (licença OFL) junto com o site e retirar o Google Fonts.
   - Fazer as cenas da página inicial com um hook próprio (`useScrollScene`) que altera apenas `transform`, `clip-path` e opacidade, sem biblioteca de animação.
   - Guardar a posição da rolagem no histórico do navegador, porque a restauração automática do Chrome errava o ponto nas cenas presas.
 - **Consequências:**
   - *Positivas:* Nenhuma dependência nova; nenhum pedido a servidores de terceiros; dados, CSV e backup continuam iguais; a página inicial roda em Firefox e Chrome sem recursos exclusivos de um deles.
-  - *Compensações:* A posição das cenas é calculada em JavaScript, então seções novas com rolagem presa precisam usar o mesmo hook.
+  - *Compensações:* Verde, coral e âmbar em textos pequenos ficam abaixo de 4,5:1 no tema claro, como já era na primeira versão. A posição das cenas é calculada em JavaScript, então seções novas com rolagem presa precisam usar o mesmo hook.

@@ -43,7 +43,7 @@
 
 O **Finflow** nasceu da necessidade de transformar a complexidade da gestão financeira diária em uma experiência visual acolhedora, clara e rápida. 
 
-A identidade visual usa o **verde-água e a menta** da marca (`#76B8B2` e `#DDF3EE`), verde para receitas e coral para despesas, com a tipografia Host Grotesk. Receitas e despesas são comparadas dos dois lados de uma régua vertical, que retoma o razonete da contabilidade: o que sai fica à esquerda, o que entra fica à direita. As regras completas estão em [`docs/ux-ui.md`](docs/ux-ui.md).
+A identidade visual usa a **paleta da primeira versão** (verde-água `#76B8B2`, menta `#DDF3EE`, verde `#329B76` para receitas e coral `#D96868` para despesas), com a tipografia Host Grotesk em corpo grande. A tela se organiza em volta de uma régua vertical, que retoma o razonete da contabilidade: o que sai fica à esquerda, o que entra fica à direita. As regras completas estão em [`docs/ux-ui.md`](docs/ux-ui.md).
 
 ---
 
@@ -51,9 +51,7 @@ A identidade visual usa o **verde-água e a menta** da marca (`#76B8B2` e `#DDF3
 
 - **Landing Page Institucional (Tela 01):** Apresentação do produto com cenas ligadas à rolagem (régua do mês, esfera de lançamentos e passos iniciais), perguntas frequentes e acesso direto ao painel. Com movimento reduzido no sistema, tudo aparece parado e completo.
 - **Painel Executivo / Dashboard (Tela 03):** 
-  - Saldo do período em destaque, com a diferença para o mês anterior e despesas e receitas comparadas na mesma escala.
-  - Orçamentos mais usados do mês e avanço das metas ao lado do gráfico.
-  - Abertura no mês mais recente com lançamentos, com aviso quando não é o mês atual.
+  - Saldo do período em destaque, com despesas e receitas comparadas na mesma escala e o avanço geral das metas.
   - Gráfico nativo em SVG do fluxo dos últimos 6 meses, com marcador que responde ao mouse, ao toque e às setas do teclado.
   - Listagem de transações recentes com data relativa ("Hoje", "Ontem", "12 out.") e valores formatados em moeda brasileira (`R$`).
   - Seletor dinâmico de período e botão de acesso rápido para novo lançamento.
@@ -203,7 +201,7 @@ O projeto utiliza caminhos relativos configurados no `vite.config.ts` (`base: '.
 
 ## 7. Histórico Recente de Alterações
 
-- **22/12/2026:** Novo visual em todas as telas na branch `redesign-visual`: paleta original em verde-água e menta, painel reorganizado com orçamentos e metas à vista, régua vertical como eixo, Host Grotesk servida pelo próprio site e página inicial com cenas de rolagem. Regras de negócio, formato dos dados salvos, CSV e backup não mudaram.
+- **22/12/2026:** Novo visual em todas as telas na branch `redesign-visual`: régua vertical como eixo, paleta da primeira versão do projeto, Host Grotesk servida pelo próprio site e página inicial com cenas de rolagem. Regras de negócio, formato dos dados salvos, CSV e backup não mudaram.
 - **09/11/2026:** Adicionado o workflow de deploy em `.github/workflows/deploy.yml` para publicação automática da build Vite no GitHub Pages e concluído o merge da branch `refactor-estrutura` na `main`.
 - **01/11/2026:** Migração da arquitetura para React com TypeScript e Vite na branch `refactor-estrutura`, modularizando todas as telas em componentes dedicados, reduzindo o arquivo `index.html` de mais de 1.100 linhas para 25 linhas, adicionando suporte à exportação de extrato em `.csv` e edição direta de orçamentos e metas, mantendo 100% da identidade visual, estilos e persistência local intactos.
 
