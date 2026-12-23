@@ -21,6 +21,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # A mesma imagem que o Render monta, com os arquivos como estao no repositorio: a verificacao
+      # abaixo regrava as versoes travadas e esconderia um erro que so apareceria na publicacao
+      - run: docker build server
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -30,5 +33,3 @@ jobs:
           global-json-file: server/global.json
       - run: npm ci
       - run: npm run verificar
-      # A mesma imagem que o Render monta: um erro aqui aparece antes da publicacao
-      - run: docker build server
