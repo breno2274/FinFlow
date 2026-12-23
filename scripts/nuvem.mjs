@@ -53,7 +53,7 @@ const render = (args, options) => run(renderProgram(), [...args, '--output', 'js
 
 function requireSignIns() {
   const missing = [
-    [wrangler(['whoami', '--json'], { canFail: true }), 'Cloudflare: npx wrangler login'],
+    [wrangler(['whoami', '--json'], { canFail: true }), 'Cloudflare: npx wrangler login --scopes account:read user:read workers:write workers_scripts:write'],
     [neon(['me', '--output', 'json'], { canFail: true }), `Neon: npx ${NEON} auth`],
     [render(['whoami'], { canFail: true }), 'Render: render login']
   ].filter(([answer]) => !answer).map(([, how]) => how);

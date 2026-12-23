@@ -23,7 +23,7 @@ winget install render.cli
 ```
 
 ```powershell
-npx wrangler login
+npx wrangler login --scopes account:read user:read workers:write workers_scripts:write
 ```
 
 ```powershell
@@ -34,7 +34,7 @@ npx neonctl@9.23.0 auth
 render login
 ```
 
-Cada um abre o navegador para você autorizar.
+Cada um abre o navegador para você autorizar. O do Cloudflare pede só o necessário para publicar: o padrão dele inclui até cobrança.
 
 ### 1.3. Criar
 
