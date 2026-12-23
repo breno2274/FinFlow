@@ -3,6 +3,7 @@
 import { CashFlowPoint, CategoryDistribution } from '../types';
 import { getTransactions, getCategories } from './storage';
 import { getLastNMonths, isDateInMonth } from '../utils/dates';
+import { roundMoney } from '../utils/format';
 
 // Consolida entradas e saidas mensais para o grafico de fluxo em curvas suaves
 export function getMonthlyCashFlow(monthsCount = 6): CashFlowPoint[] {
@@ -24,8 +25,8 @@ export function getMonthlyCashFlow(monthsCount = 6): CashFlowPoint[] {
       monthKey: m.key,
       label: m.label,
       short: m.short,
-      income,
-      expense
+      income: roundMoney(income),
+      expense: roundMoney(expense)
     };
   });
 }
@@ -59,7 +60,7 @@ export function getCategoryExpenseDistribution(monthsCount = 6): CategoryDistrib
       categoryId: catId,
       categoryName,
       color,
-      amount,
+      amount: roundMoney(amount),
       percentage
     });
   }
@@ -80,9 +81,9 @@ export function getReportKPIs(monthsCount = 6): { totalIncome: number; totalExpe
   }
 
   return {
-    totalIncome,
-    totalExpense,
-    netSavings: totalIncome - totalExpense
+    totalIncome: roundMoney(totalIncome),
+    totalExpense: roundMoney(totalExpense),
+    netSavings: roundMoney(totalIncome - totalExpense)
   };
 }
 

@@ -27,5 +27,5 @@ public sealed class DomainException(string code, string message, DomainErrorKind
     public DomainErrorKind Kind { get; } = kind;
 
     public static DomainException NotFound() =>
-        new("not_found", "Este registro não existe mais. Atualize a página.", DomainErrorKind.NotFound);
+        new("not_found", "Este item não existe mais. Atualize a página.", DomainErrorKind.NotFound);
 }

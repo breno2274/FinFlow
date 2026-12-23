@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { getBudgetsWithUsage, deleteBudget } from '../services/budgetService';
-import { listGoals, deleteGoal } from '../services/goalService';
+import { listGoals, deleteGoal, getGoalProgress } from '../services/goalService';
 import { Budget, Goal, BudgetUsage } from '../types';
 import { formatCurrency } from '../utils/format';
 import { getCurrentMonthKey, getLastNMonths, formatDate } from '../utils/dates';
@@ -154,14 +154,12 @@ export const BudgetsPage: React.FC = () => {
         ) : (
           <ul className="goal-list">
             {goals.map((goal: Goal) => {
-              const pct = goal.targetAmount > 0
-                ? Math.round((goal.currentAmount / goal.targetAmount) * 100)
-                : 0;
+              const { percentage, isDone } = getGoalProgress(goal);
 
               return (
-                <li key={goal.id} className={`goal ${pct >= 100 ? 'inverted' : ''}`}>
+                <li key={goal.id} className={`goal ${isDone ? 'inverted' : ''}`}>
                   <div className="goal-top">
-                    <GoalRing percentage={pct} color={pct >= 100 ? 'var(--accent)' : displayColor(goal.color)} />
+                    <GoalRing percentage={percentage} color={isDone ? 'var(--accent)' : displayColor(goal.color)} />
                     <RowActions
                       itemName={`meta ${goal.name}`}
                       onEdit={() => {

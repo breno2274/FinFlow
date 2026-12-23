@@ -4,6 +4,7 @@ import { Budget, BudgetUsage, BudgetStatus } from '../types';
 import { UserError } from './errors';
 import { createRecord, getBudgets, getCategories, getTransactions, removeRecord, updateRecord } from './storage';
 import { isDateInMonth } from '../utils/dates';
+import { percentOf, roundMoney } from '../utils/format';
 
 // Retorna todos os orcamentos cadastrados
 export function listBudgets(monthKey?: string): Budget[] {
@@ -52,15 +53,12 @@ export function getBudgetsWithUsage(monthKey: string): BudgetUsage[] {
 
   return budgets.map(budget => {
     const category = catMap.get(budget.categoryId) || null;
-    const spent = spentByCat.get(budget.categoryId) || 0;
-    const remaining = Math.max(0, budget.limitAmount - spent);
-    const percentage = budget.limitAmount > 0
-      ? Math.round((spent / budget.limitAmount) * 100)
-      : 0;
+    const spent = roundMoney(spentByCat.get(budget.categoryId) || 0);
+    const remaining = Math.max(0, roundMoney(budget.limitAmount - spent));
+    const percentage = percentOf(spent, budget.limitAmount);
 
-    // Compara em centavos: a porcentagem arredondada diria que 99,6% ja passou do limite
     let status: BudgetStatus = 'normal';
-    if (Math.round(spent * 100) > Math.round(budget.limitAmount * 100)) {
+    if (percentage > 100) {
       status = 'exceeded';
     } else if (percentage >= 80) {
       status = 'warning';

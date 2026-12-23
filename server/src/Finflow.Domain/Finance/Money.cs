@@ -19,5 +19,5 @@ public static class Money
     private static long RequireWithinLimit(long cents, string field) =>
         cents <= MaxCents
             ? cents
-            : throw new DomainException("amount_too_high", $"O campo {field} passa do valor máximo aceito.");
+            : throw new DomainException("amount_too_high", $"O campo {field} aceita no máximo R$ 1 bilhão.");
 }

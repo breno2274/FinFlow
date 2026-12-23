@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { listCategories, deleteCategory, canDeleteCategory } from '../services/categoryService';
+import { toSearchText } from '../utils/format';
 import { Category, TransactionType } from '../types';
 import { displayColor } from '../utils/colors';
 import { Icon } from '../components/common/Icon';
@@ -26,9 +27,7 @@ export const CategoriesPage: React.FC = () => {
   const [integrityWarning, setIntegrityWarning] = useState<{ category: Category; count: number } | null>(null);
 
   const allCategories = listCategories();
-  const filtered = search.trim()
-    ? allCategories.filter((c: Category) => c.name.toLowerCase().includes(search.toLowerCase()))
-    : allCategories;
+  const filtered = allCategories.filter((c: Category) => toSearchText(c.name).includes(toSearchText(search)));
 
   const columns: Array<{ type: TransactionType; title: string; empty: string }> = [
     { type: 'despesa', title: 'Despesas', empty: 'Nenhuma categoria de despesa encontrada.' },

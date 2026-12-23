@@ -33,3 +33,22 @@ export function parseAmount(text: string): number | null {
 export function toAmountInput(value: number): string {
   return value.toFixed(2).replace('.', ',');
 }
+
+// Somar centavos com virgula deixa sobras (0,1 + 0,2 da 0,30000000000000004). O "+ 0" evita o zero negativo, que apareceria como -R$ 0,00
+export function roundMoney(value: number): number {
+  return Math.round(value * 100) / 100 + 0;
+}
+
+// Porcentagem para mostrar na tela. So diz 100% quando os valores sao iguais: 99,6% nao e o total, e 100,4% ja passou dele
+export function percentOf(part: number, total: number): number {
+  if (total <= 0) return 0;
+  const percentage = Math.round((part / total) * 100);
+  const difference = roundMoney(part - total);
+  if (difference < 0) return Math.min(99, percentage);
+  return difference > 0 ? Math.max(101, percentage) : 100;
+}
+
+// Para comparar textos sem ligar para acentos, maiusculas e espacos nas pontas
+export function toSearchText(text: string): string {
+  return text.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}

@@ -245,4 +245,96 @@ describe('contas do painel', () => {
     add(site, spent, '2026-12-05');
     expect(site.budgets.getBudgetsWithUsage('2026-12')[0].status).toBe(status);
   });
+
+  // 0,1 + 0,2 no computador da 0,30000000000000004, e o painel mostrava "-R$ 0,00" em vermelho
+  it('entrou e saiu o mesmo valor: o saldo e zero, sem sobra de arredondamento', async () => {
+    const site = await load();
+    add(site, 0.3, '2026-12-01', 'receita');
+    add(site, 0.1, '2026-12-02');
+    add(site, 0.2, '2026-12-03');
+
+    const summary = site.transactions.calculateSummary('todos');
+    expect(summary).toMatchObject({ income: 0.3, expense: 0.3 });
+    expect(Object.is(summary.balance, 0)).toBe(true);
+
+    vi.useFakeTimers({ now: new Date(2026, 11, 23) });
+    try {
+      const reports = await import('./reportService');
+      expect(Object.is(reports.getReportKPIs(6).netSavings, 0)).toBe(true);
+      expect(reports.getCategoryExpenseDistribution(6)[0].amount).toBe(0.3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    [99.6, 99],
+    [100, 100],
+    [100.01, 101]
+  ])('gasto de %d em um limite de 100 mostra %d por cento', async (spent, percentage) => {
+    const site = await load();
+    add(site, spent, '2026-12-05');
+    expect(site.budgets.getBudgetsWithUsage('2026-12')[0].percentage).toBe(percentage);
+  });
+});
+
+describe('metas', () => {
+  const goal = (currentAmount: number, targetAmount = 1000) => ({ id: `${currentAmount}`, name: 'x', currentAmount, targetAmount, targetDate: '', color: '#112233' });
+
+  it.each([
+    [0, 0, false],
+    [996, 99, false],
+    [999.99, 99, false],
+    [1000, 100, true],
+    [1500, 100, true]
+  ])('com %d de 1000 guardados mostra %d por cento, concluida: %s', async (current, percentage, isDone) => {
+    const { goals } = await load();
+    expect(goals.getGoalProgress(goal(current))).toEqual({ percentage, isDone });
+  });
+
+  it('o que sobra em uma meta nao completa a outra', async () => {
+    const site = await load();
+    site.storage.openData({ ...accountDataInSite, goals: [goal(2000), goal(0)] });
+    expect(site.transactions.calculateSummary('todos').goalsPercent).toBe(50);
+  });
+});
+
+describe('lista de transacoes', () => {
+  const withMany = async () => {
+    const site = await load();
+    const transactions = Array.from({ length: 25 }, (_, i) => ({
+      id: `tx-${i}`, description: i === 0 ? 'Farmácia São João' : `Compra ${i}`, amount: 1, type: 'despesa' as const, categoryId: 'cat-1', date: i < 5 ? '2026-11-01' : '2026-12-01'
+    }));
+    site.storage.openData({ ...accountDataInSite, transactions });
+    return site;
+  };
+
+  it('a planilha recebe todas as paginas do que esta filtrado', async () => {
+    const { transactions } = await withMany();
+    expect(transactions.listTransactions({}).items).toHaveLength(10);
+    expect(transactions.filterTransactions({})).toHaveLength(25);
+    expect(transactions.filterTransactions({ monthKey: '2026-12' })).toHaveLength(20);
+  });
+
+  it.each(['farmácia', 'farmacia', 'FARMACIA SAO', ' joao '])('a busca por %j ignora acentos, maiusculas e espacos', async search => {
+    const { transactions } = await withMany();
+    expect(transactions.listTransactions({ search }).items.map(t => t.id)).toEqual(['tx-0']);
+  });
+});
+
+describe('item apagado em outro aparelho', () => {
+  const gone = { status: 404, body: { title: 'Este item não existe mais. Atualize a página.', code: 'not_found' } };
+
+  it('excluir de novo so o tira da tela', async () => {
+    const { storage, transactions } = await signedIn();
+    answer('DELETE', '/transactions/tx-1', gone);
+    await transactions.deleteTransaction('tx-1');
+    expect(storage.getTransactions()).toEqual([]);
+  });
+
+  it('editar avisa a pessoa', async () => {
+    const { transactions } = await signedIn();
+    answer('PUT', '/transactions/tx-1', gone);
+    await expect(transactions.updateTransaction('tx-1', { amount: 5 })).rejects.toThrow('não existe mais');
+  });
 });

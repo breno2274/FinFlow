@@ -1,11 +1,25 @@
 // Regras de negocio para metas de economia, aportes financeiros e acompanhamento de progresso
 
 import { Goal } from '../types';
+import { percentOf } from '../utils/format';
 import { contributeToGoal, createRecord, getGoals, removeRecord, updateRecord } from './storage';
 
 // Lista todas as metas de economia cadastradas
 export function listGoals(): Goal[] {
   return getGoals();
+}
+
+// Quanto da meta ja foi guardado. So esta concluida quando nao falta nenhum centavo
+export function getGoalProgress(goal: Goal): { percentage: number; isDone: boolean } {
+  const percentage = Math.min(100, percentOf(goal.currentAmount, goal.targetAmount));
+  return { percentage, isDone: percentage === 100 };
+}
+
+// Quanto falta somando todas as metas. O que sobra em uma nao completa a outra
+export function getGoalsProgress(): number {
+  const goals = getGoals();
+  const saved = goals.reduce((sum, goal) => sum + Math.min(goal.currentAmount, goal.targetAmount), 0);
+  return percentOf(saved, goals.reduce((sum, goal) => sum + goal.targetAmount, 0));
 }
 
 // Cria uma nova meta de economia com prazo e valor pretendido

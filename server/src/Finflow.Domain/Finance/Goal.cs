@@ -47,7 +47,7 @@ public sealed class Goal : IOwned
 
     public void Contribute(long amountCents)
     {
-        Money.RequirePositive(amountCents, "aporte");
+        Money.RequirePositive(amountCents, "valor");
         CurrentCents = Money.RequireNotNegative(CurrentCents + amountCents, "valor guardado");
     }
 }

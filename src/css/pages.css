@@ -427,6 +427,8 @@
   right: 0;
   top: 50%;
   transform: translateY(-50%);
+  /* Alvo de toque de pelo menos 24px */
+  padding-top: 4px;
   font-size: var(--text-xs);
 }
 

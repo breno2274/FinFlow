@@ -1,7 +1,7 @@
 // Lista de transacoes com busca, filtros, paginas e planilha
 
 import React, { useState } from 'react';
-import { listTransactions, deleteTransaction } from '../services/transactionService';
+import { filterTransactions, listTransactions, deleteTransaction } from '../services/transactionService';
 import { getCategories } from '../services/storage';
 import { Transaction, TransactionType, Category } from '../types';
 import { formatCurrency } from '../utils/format';
@@ -71,8 +71,7 @@ export const TransactionsPage: React.FC = () => {
 
   // Leva todas as paginas do que esta filtrado
   const handleDownload = () => {
-    const filtered = listTransactions({ search, type, categoryId, monthKey, pageSize: Infinity }).items;
-    downloadSpreadsheet(filtered, categories);
+    downloadSpreadsheet(filterTransactions({ search, type, categoryId, monthKey }), categories);
   };
 
   return (

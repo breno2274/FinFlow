@@ -2,7 +2,7 @@
 
 import { Budget, Category, FinflowData, Goal, Profile, Records, Transaction } from '../types';
 import { Collection, Values, sendChange, sendClear, sendContribution, sendNew, sendProfile, sendRemoval } from './accountApi';
-import { UserError } from './errors';
+import { ApiError, UserError } from './errors';
 
 const EMPTY: FinflowData = {
   profile: { name: '', email: '', theme: 'light', hasRecoveryCode: false },
@@ -80,9 +80,18 @@ export async function updateRecord<K extends Collection>(collection: K, id: stri
   );
 }
 
+// Se o item ja foi apagado em outro aparelho, o resultado e o que a pessoa queria
+async function sendRemovalOnce(collection: Collection, id: string): Promise<void> {
+  try {
+    await sendRemoval(collection, id);
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === 'not_found')) throw error;
+  }
+}
+
 export function removeRecord(collection: Collection, id: string): Promise<void> {
   return save(
-    () => sendRemoval(collection, id),
+    () => sendRemovalOnce(collection, id),
     current => {
       const next = { ...current, [collection]: listOf(current, collection).filter(record => record.id !== id) };
       // Um orcamento nao existe sem a categoria dele
