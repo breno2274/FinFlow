@@ -42,8 +42,8 @@ function run(command, args, { input, env, cwd = ROOT, show = false, canFail = fa
 const wrangler = (args, options) => run(process.execPath, [join('node_modules', 'wrangler', 'bin', 'wrangler.js'), ...args], options);
 
 const neon = (args, options) => (process.platform === 'win32'
-  ? run(process.env.ComSpec, ['/d', '/s', '/c', 'npx', '--yes', NEON, ...args], options)
-  : run('npx', ['--yes', NEON, ...args], options));
+  ? run(process.env.ComSpec, ['/d', '/s', '/c', 'npx', '--yes', NEON, ...args, '--no-analytics'], options)
+  : run('npx', ['--yes', NEON, ...args, '--no-analytics'], options));
 
 function renderProgram() {
   const links = join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links', 'render.exe');

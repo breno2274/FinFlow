@@ -5,7 +5,7 @@ name: Endereco antigo
 on:
   push:
     branches: [main]
-    paths: [pages/**, .github/workflows/deploy.yml]
+    paths: [pages/**]
   workflow_dispatch:
 
 permissions:

@@ -52,6 +52,9 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 | A21 | Fórmula escondida em descrição executa no Excel | Texto que começa com `=`, `+`, `-` ou `@` é neutralizado no CSV | `src/utils/csv.test.ts` |
 | A22 | Dados da conta esquecidos em computador compartilhado | Nada da conta vai para o LocalStorage; respostas com `no-store`; sair limpa a memória | `src/services/storage.test.ts` |
 | A23 | Site copiado dentro de outro (clickjacking) | `frame-ancestors 'none'` | `edge/headers.test.ts` |
+| A24 | Conexão do banco dividida entre pessoas mistura os dados | A API recusa o endereço `-pooler` do Neon | `DatabaseCopyTests` |
+| A25 | Cópia do banco cai em mãos erradas | Textos continuam cifrados, sessões ficam de fora e a pasta `copias/` não entra no repositório | `DatabaseCopyTests` |
+| A26 | A hospedagem devolve página ou cookie estranho | A borda só repassa respostas em JSON, com uma lista fechada de cabeçalhos e só o cookie do Finflow | `edge/worker.test.ts` |
 
 ---
 
@@ -63,6 +66,8 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 | O e-mail do cadastro não é confirmado | Mesmo motivo | O e-mail serve só para entrar; nada é enviado a ele |
 | Valores e datas ficam legíveis no banco | O banco valida valor positivo e ordena por data | Sem nome, e-mail ou descrição, não apontam para ninguém |
 | Quem controlar o Render lê os dados | A API precisa da chave para funcionar | Conta com verificação em duas etapas |
+| Quem esquece a senha perde o acesso | Sem enviar e-mail não há como provar quem é o dono | Aviso no cadastro e backup em arquivo |
+| Perder as chaves de cifra perde os textos | É o que protege o banco se ele vazar | Cópia das chaves em um gerenciador de senhas |
 | Os limites de ritmo zeram quando a API reinicia | Ficam na memória de uma única instância | O teto de contas fica no banco |
 
 ---
@@ -72,5 +77,5 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 1. **Suspeita de sessão roubada:** Configurações, "Sair de todos os aparelhos", e trocar a senha.
 2. **Segredo da borda exposto:** gerar outro, trocar no Render e no Cloudflare.
 3. **Senha do banco exposta:** trocar no Neon e no Render; conferir as conexões recentes.
-4. **Chave de cifra exposta:** acrescentar uma chave nova como atual e manter a antiga só para leitura (`Encryption__Keys`), regravar os dados e remover a antiga.
+4. **Chave de cifra exposta:** acrescentar uma chave nova como atual e manter a antiga só para leitura (`Encryption__Keys`), regravar os dados e remover a antiga. Ainda não há comando pronto para regravar.
 5. **Todas as sessões:** `DELETE FROM sessions;` derruba todo mundo.
