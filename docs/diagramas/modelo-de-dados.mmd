@@ -1,43 +1,60 @@
 erDiagram
-    CATEGORY ||--o{ TRANSACTION : "classifica"
-    CATEGORY ||--o{ BUDGET : "possui limite em"
+    USERS ||--o{ SESSIONS : "abre"
+    USERS ||--|| PREFERENCES : "tem"
+    USERS ||--o{ CATEGORIES : "organiza"
+    USERS ||--o{ GOALS : "planeja"
+    CATEGORIES ||--o{ TRANSACTIONS : "classifica"
+    CATEGORIES ||--o{ BUDGETS : "limita"
 
-    CATEGORY {
-        string id PK "Identificador único (ex: cat-desp-1)"
-        string name "Nome legível (ex: Alimentação)"
-        string type "Tipo: 'receita' ou 'despesa'"
-        string color "Código hexadecimal (ex: #76B8B2)"
+    USERS {
+        uuid id PK
+        bytea email_hash "HMAC do e-mail, único"
+        bytea email_cipher "cifrado"
+        bytea name_cipher "cifrado"
+        text password_hash "PBKDF2"
+        timestamptz created_at
     }
-
-    TRANSACTION {
-        string id PK "Identificador único (ex: tx-001)"
-        string description "Descrição da movimentação"
-        number amount "Valor em ponto flutuante positivo"
-        string type "Tipo: 'receita' ou 'despesa'"
-        string categoryId FK "Vínculo com a Categoria"
-        string date "Data ISO (YYYY-MM-DD)"
-        string notes "Observações adicionais opcionais"
+    SESSIONS {
+        bytea token_hash PK "SHA-256 do cookie"
+        uuid user_id FK
+        timestamptz created_at
+        timestamptz last_seen_at
+        timestamptz expires_at
     }
-
-    BUDGET {
-        string id PK "Identificador único (ex: bg-01)"
-        string categoryId FK "Categoria de despesa limitada"
-        number limitAmount "Valor limite estipulado em R$"
-        string monthKey "Mês do orçamento (YYYY-MM)"
-    }
-
-    GOAL {
-        string id PK "Identificador único (ex: goal-01)"
-        string name "Título do objetivo (ex: Viagem)"
-        number targetAmount "Valor total desejado em R$"
-        number currentAmount "Valor acumulado guardado em R$"
-        string targetDate "Data-alvo opcional (YYYY-MM-DD)"
-        string color "Cor do anel de progresso"
-    }
-
     PREFERENCES {
-        string userName "Nome de exibição (ex: Breno)"
-        string currency "Código de moeda (BRL)"
-        string dateFormat "Formato de data (DD/MM/AAAA)"
-        string theme "Tema visual: 'light' ou 'dark'"
+        uuid user_id PK
+        text theme "light ou dark"
+    }
+    CATEGORIES {
+        uuid id PK
+        uuid user_id FK
+        bytea name_cipher "cifrado"
+        text type "receita ou despesa"
+        text color
+    }
+    TRANSACTIONS {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK
+        bytea description_cipher "cifrado"
+        bytea notes_cipher "cifrado, opcional"
+        bigint amount_cents "maior que zero"
+        text type
+        date date
+    }
+    BUDGETS {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK
+        bigint limit_cents
+        date month "primeiro dia do mês"
+    }
+    GOALS {
+        uuid id PK
+        uuid user_id FK
+        bytea name_cipher "cifrado"
+        bigint target_cents
+        bigint current_cents
+        date target_date "opcional"
+        text color
     }

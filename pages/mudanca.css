@@ -1,0 +1,78 @@
+/* Pagina de mudanca de endereco, com as cores do Finflow */
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  background: #f4f8f6;
+  color: #16202a;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid #16202a;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button {
+  border-color: #76b8b2;
+  background: #76b8b2;
+}
+
+[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: 3px solid #16202a;
+  outline-offset: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #111817;
+    color: #f4f8f6;
+  }
+
+  a {
+    border-color: #f4f8f6;
+  }
+
+  button {
+    color: #16202a;
+  }
+
+  :focus-visible {
+    outline-color: #f4f8f6;
+  }
+}

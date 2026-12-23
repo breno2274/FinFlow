@@ -1,48 +1,52 @@
 # Especificação de Requisitos — Finflow
 
-**Projeto:** Finflow — Aplicação Web de Controle Financeiro Pessoal  
-**Autor:** Breno dos Santos Santana  
-**Status da Versão:** MVP 1.0 (Front-end Autônomo com LocalStorage)
+**Autor:** Breno dos Santos Santana
+**Versão:** 3.0
 
 ---
 
-## 1. Visão Geral do Produto
-O Finflow é uma plataforma digital focada no controle financeiro pessoal, projetada para proporcionar clareza sobre receitas, despesas, limites de orçamento e objetivos de economia através de uma interface leve, limpa e responsiva.
+## 1. Produto
+
+Controle financeiro pessoal: receitas, despesas, limites de orçamento e metas de economia em um painel só, com conta para usar em qualquer aparelho e uma demonstração que dispensa cadastro.
 
 ---
 
-## 2. Requisitos Funcionais (RF)
+## 2. Requisitos funcionais
 
-| ID | Descrição do Requisito | Status | Implementação |
-|---|---|---|---|
-| **RF01** | **Landing Page Institucional:** Apresentar a proposta de valor, prévia visual do painel, benefícios principais e chamada para ação (*CTA*). | **Implementado** | `src/js/views/landing.js` |
-| **RF02** | **Painel Executivo (Dashboard):** Exibir saldo consolidado, total de receitas, total de despesas e percentual de metas calculados a partir dos dados reais do período. | **Implementado** | `src/js/views/dashboard.js` |
-| **RF03** | **Gráfico de Fluxo Financeiro:** Apresentar evolução comparativa entre entradas e saídas ao longo dos últimos meses em SVG vetorial. | **Implementado** | Gráfico SVG nativo em `dashboard.js` |
-| **RF04** | **Transações Recentes:** Listar os últimos lançamentos com distinção visual de tipo, categoria e data relativa. | **Implementado** | `src/js/services/transaction-service.js` |
-| **RF05** | **Registro e Edição de Transações:** Formulário modal com alternância entre receita/despesa, validação de campos obrigatórios e categorias dinâmicas. | **Implementado** | `src/js/views/transaction-form.js` |
-| **RF06** | **Filtros e Pesquisa de Transações:** Permitir busca por texto, filtro por período (mês), tipo e categoria com resposta em tempo real. | **Implementado** | `src/js/views/transactions.js` |
-| **RF07** | **Paginação de Lançamentos:** Dividir registros em páginas navegáveis com contadores claros. | **Implementado** | `src/js/services/transaction-service.js` |
-| **RF08** | **Orçamentos Mensais:** Definir limites de gastos por categoria e exibir barras de progresso dinâmicas com alerta visual de atenção (>=80%) e estouro (>100%). | **Implementado** | `src/js/views/budgets.js` |
-| **RF09** | **Metas de Economia:** Criar objetivos com valor acumulado, valor desejado, anel circular de progresso e funcionalidade de registro de aportes. | **Implementado** | `src/js/services/goal-service.js` |
-| **RF10** | **Relatórios Analíticos:** Comparativo mensal de receitas versus despesas e distribuição percentual de despesas por categoria. | **Implementado** | `src/js/views/reports.js` |
-| **RF11** | **Gestão de Categorias:** Cadastrar, editar e excluir categorias personalizadas com paleta de cores. | **Implementado** | `src/js/views/categories.js` |
-| **RF12** | **Integridade de Categorias:** Impedir exclusão direta de categorias em uso e oferecer reclassificação orientada para evitar dados órfãos. | **Implementado** | `src/js/services/category-service.js` |
-| **RF13** | **Exportação de Dados:** Gerar arquivo JSON estruturado com todos os dados locais para download. | **Implementado** | `src/js/core/storage.js` |
-| **RF14** | **Importação com Validação:** Validar arquivo JSON de backup antes de substituir os dados do navegador. | **Implementado** | `src/js/utils/validators.js` |
-| **RF15** | **Restauração e Limpeza de Dados:** Permitir retorno aos dados de demonstração ou zerar o armazenamento mediante confirmação explícita. | **Implementado** | `src/js/views/settings.js` |
-| **RF16** | **Autenticação Online em Nuvem:** Criação de contas reais de usuário com sincronização entre dispositivos. | *Planejado (Fase 2)* | Documentado em `decisoes-tecnicas.md` |
-| **RF17** | **Página Institucional Sobre e Funcionalidades:** Apresentar em detalhes a arquitetura, propósito do Finflow, 8 pilares funcionais e autoria de Breno dos Santos Santana. | **Implementado** | `src/js/views/about.js` |
+| ID | Requisito | Onde está |
+|---|---|---|
+| **RF01** | **Página inicial:** proposta, recursos, perguntas e chamada para criar conta ou ver a demonstração | `src/pages/LandingPage.tsx` |
+| **RF02** | **Painel:** saldo, receitas, despesas e metas do período escolhido | `src/pages/DashboardPage.tsx` |
+| **RF03** | **Fluxo financeiro:** evolução de entradas e saídas dos últimos meses em SVG | `src/components/charts/FlowChart.tsx` |
+| **RF04** | **Transações recentes:** últimos lançamentos com tipo, categoria e data relativa | `src/services/transactionService.ts` |
+| **RF05** | **Cadastro e edição de transações** com validação e categorias por tipo | `src/components/modals/TransactionModal.tsx` |
+| **RF06** | **Busca e filtros** por texto, mês, tipo e categoria | `src/pages/TransactionsPage.tsx` |
+| **RF07** | **Paginação** dos lançamentos | `src/services/transactionService.ts` |
+| **RF08** | **Orçamentos mensais** por categoria, com aviso a partir de 80% e de 100% | `src/services/budgetService.ts` |
+| **RF09** | **Metas de economia** com aportes | `src/services/goalService.ts` |
+| **RF10** | **Relatórios:** comparativo mensal e distribuição por categoria | `src/pages/ReportsPage.tsx` |
+| **RF11** | **Categorias** com cor e tipo | `src/pages/CategoriesPage.tsx` |
+| **RF12** | **Categoria em uso não pode ser excluída** | `src/services/categoryService.ts` e servidor |
+| **RF13** | **Exportação** em JSON e em CSV | `src/services/backup.ts` e `src/utils/csv.ts` |
+| **RF14** | **Restauração de backup** com conferência e conserto de arquivos antigos | `src/services/backup.ts` |
+| **RF15** | **Limpeza dos registros** e, na demonstração, volta aos exemplos | `src/pages/SettingsPage.tsx` |
+| **RF16** | **Contas:** cadastro, entrada, saída, troca de senha, saída de todos os aparelhos e exclusão | `server/src/Finflow.Api/Endpoints/` |
+| **RF17** | **Página Sobre** | `src/pages/AboutPage.tsx` |
+| **RF18** | **Demonstração sem conta**, com exemplos do mês atual e sem falar com o servidor | `src/services/localRepository.ts` |
+| **RF19** | **Levar a demonstração para a conta** no cadastro | `src/services/session.ts` |
+
+**Planejado:** recuperação de senha por e-mail.
 
 ---
 
-## 3. Requisitos Não Funcionais (RNF)
+## 3. Requisitos não funcionais
 
-| ID | Categoria | Descrição | Status |
-|---|---|---|---|
-| **RNF01** | **Arquitetura Estática** | Executar 100% no navegador sem necessidade de servidor ou banco de dados backend, compatível com GitHub Pages. | **Atendido** |
-| **RNF02** | **Desempenho** | Tempo de carregamento quase instantâneo, utilizando HTML, CSS e JavaScript puros sem ferramentas pesadas de compilação. | **Atendido** |
-| **RNF03** | **Persistência Local** | Armazenar dados no `LocalStorage` sob chave versionada (`finflow_v1_`) com população automática de dados de teste caso vazio. | **Atendido** |
-| **RNF04** | **Acessibilidade (a11y)** | Suporte à navegação por teclado (`:focus-visible`), contraste de cores conforme diretrizes WCAG AA, atributos ARIA e tags semânticas. | **Atendido** |
-| **RNF05** | **Responsividade** | Interface fluida adaptada para telas de celulares (<768px), tablets e monitores desktop grandes. | **Atendido** |
-| **RNF06** | **Segurança no Front-end** | Higienização de strings para prevenção de XSS e proibição de armazenamento de senhas em LocalStorage. | **Atendido** |
-| **RNF07** | **Manutenibilidade** | Código modular com separação de responsabilidades (Serviços, Views, Utilitários e Componentes) e comentários explicativos em português. | **Atendido** |
+| ID | Categoria | Requisito |
+|---|---|---|
+| **RNF01** | **Custo** | Funcionar só com planos gratuitos, sem cartão cadastrado |
+| **RNF02** | **Disponibilidade** | Site e servidor no ar o tempo todo; a demonstração não depende do servidor |
+| **RNF03** | **Isolamento** | Uma pessoa nunca alcança os dados de outra, mesmo que uma camada falhe |
+| **RNF04** | **Sigilo** | Textos cifrados no banco; nada pessoal em logs, erros ou no LocalStorage |
+| **RNF05** | **Acessibilidade** | Teclado, foco visível, leitores de tela e movimento reduzido |
+| **RNF06** | **Responsividade** | De 320px a telas grandes, sem rolagem horizontal |
+| **RNF07** | **Verificação** | `npm run verificar` cobre tipos, testes, build, dependências vulneráveis e segredos |

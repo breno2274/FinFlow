@@ -1,190 +1,88 @@
 # Arquitetura do Sistema — Finflow
 
-**Autor:** Breno dos Santos Santana  
-**Projeto:** Finflow  
-**Versão:** 1.0.0
+**Autor:** Breno dos Santos Santana
+**Versão:** 3.0.0
 
 ---
 
-## 1. Princípios Arquiteturais
-O Finflow foi projetado com uma arquitetura **Single Page Application (SPA) nativa**, modular e desacoplada, utilizando exclusivamente recursos padronizados da Web (HTML5, CSS3, JavaScript ES Modules).
+## 1. Visão geral
 
-Os pilares fundamentais são:
-1. **Zero Compiladores / Zero Dependências:** Não há Webpack, Vite, Babel ou React. O código é executado diretamente pelos navegadores modernos.
-2. **Separação de Responsabilidades (SoC):** Cada módulo possui um escopo bem delimitado (armazenamento, regras de negócio, renderização de tela e utilitários).
-3. **Reatividade Orientada a Eventos:** O `core/storage.js` dispara eventos globais (`finflow-data-changed`), permitindo que as views atualizem seus dados sem recarregar a página.
-4. **Resiliência de Dados:** Versionamento de esquema (`1.0.0`) e validações estritas em tempo de execução para evitar corrupção do `LocalStorage`.
+O Finflow tem três partes, cada uma em um provedor gratuito:
 
----
+| Parte | Pasta | Onde roda | Papel |
+|---|---|---|---|
+| Site | `src/` | Cloudflare (arquivos estáticos) | Telas, regras de exibição e demonstração |
+| Borda | `edge/` | Cloudflare (Worker) | Confere e repassa `/api`; mantém o servidor acordado |
+| Servidor | `server/` | Render (container) | Contas, regras, cifra e acesso ao banco |
+| Banco | migrações em `server/src/Finflow.Data/` | Neon (PostgreSQL) | Guarda os dados, isolados por pessoa |
 
-## 2. Visão Geral da Arquitetura
+Diagramas:
 
-```mermaid
-graph TD
-    subgraph Apresentacao ["Camada de Apresentação (UI)"]
-        Index["index.html"] --> App["app.js (Entry Point)"]
-        App --> Router["router.js (Hash Router)"]
-        
-        Router --> ViewLanding["views/landing.js"]
-        Router --> ViewAuth["views/auth.js"]
-        Router --> ViewDash["views/dashboard.js"]
-        Router --> ViewTx["views/transactions.js"]
-        Router --> ViewBudgets["views/budgets.js"]
-        Router --> ViewReports["views/reports.js"]
-        Router --> ViewCats["views/categories.js"]
-        Router --> ViewSettings["views/settings.js"]
+- [Partes e ligações](diagramas/arquitetura.mmd)
+- [Caminho de um lançamento](diagramas/fluxo-de-dados.mmd)
+- [Navegação](diagramas/fluxo-de-navegacao.mmd)
+- [Banco de dados](diagramas/modelo-de-dados.mmd)
 
-        ViewTx -.-> FormTx["views/transaction-form.js"]
-        ViewDash -.-> FormTx
-        
-        Router --> CompSidebar["components/sidebar.js"]
-        Router --> CompModal["components/modal.js"]
-        Router --> CompToast["components/toast.js"]
-        Router --> CompEmpty["components/empty-state.js"]
-    end
-
-    subgraph Servicos ["Camada de Serviços e Negócio"]
-        TxService["services/transaction-service.js"]
-        BudgetService["services/budget-service.js"]
-        GoalService["services/goal-service.js"]
-        CatService["services/category-service.js"]
-        ReportService["services/report-service.js"]
-    end
-
-    subgraph Utilitarios ["Utilitários e Validações"]
-        FormatUtil["utils/format.js"]
-        DateUtil["utils/dates.js"]
-        ValidUtil["utils/validators.js"]
-    end
-
-    subgraph Persistencia ["Camada de Persistência"]
-        StorageCore["core/storage.js"]
-        LocalStorage[("Navegador: LocalStorage (finflow_v1_*)")]
-    end
-
-    %% Conexões da Apresentação com Serviços
-    ViewDash --> TxService
-    ViewDash --> GoalService
-    ViewDash --> ReportService
-    ViewTx --> TxService
-    FormTx --> TxService
-    FormTx --> CatService
-    ViewBudgets --> BudgetService
-    ViewBudgets --> GoalService
-    ViewReports --> ReportService
-    ViewCats --> CatService
-    ViewSettings --> StorageCore
-
-    %% Conexões dos Serviços com Core e Validações
-    TxService --> StorageCore
-    TxService --> ValidUtil
-    BudgetService --> StorageCore
-    BudgetService --> ValidUtil
-    GoalService --> StorageCore
-    GoalService --> ValidUtil
-    CatService --> StorageCore
-    CatService --> ValidUtil
-    ReportService --> StorageCore
-
-    %% Persistência Real
-    StorageCore <--> LocalStorage
-    StorageCore --> ValidUtil
-
-    %% Formatações
-    ViewDash --> FormatUtil
-    ViewDash --> DateUtil
-    ViewTx --> FormatUtil
-    ViewTx --> DateUtil
-    ViewBudgets --> FormatUtil
-    ViewReports --> FormatUtil
-```
+O porquê das escolhas do servidor está em [`backend/desenho.md`](backend/desenho.md), e as ameaças consideradas, em [`seguranca/ameacas.md`](seguranca/ameacas.md).
 
 ---
 
-## 3. Divisão de Camadas e Módulos
+## 2. Site (`src/`)
 
-### 3.1. Núcleo de Armazenamento (`src/js/core/storage.js`)
-- Responsável pelo acesso de leitura e escrita ao `LocalStorage`.
-- Previne dados corrompidos através de blocos `try/catch`.
-- Realiza a carga inicial dos dados de demonstração caso o usuário acesse a aplicação pela primeira vez.
-- Provê mecanismos de exportação e importação de backups no formato JSON.
+- **`pages/`**: uma tela por arquivo.
+- **`components/`**: janelas, gráficos em SVG, menus e campos.
+- **`services/`**: regras e dados.
+- **`hooks/`** e **`utils/`**: comportamento de tela e funções puras.
 
-### 3.2. Camada de Serviços (`src/js/services/`)
-- **`transaction-service.js`:** Executa criação, atualização, exclusão, filtragem multifatorial (texto, tipo, categoria, data), ordenação, paginação e consolidação de receitas e despesas.
-- **`budget-service.js`:** Avalia o consumo dos limites estipulados confrontando as despesas reais do mês com os tetos cadastrados, categorizando os status em `normal`, `warning` e `exceeded`.
-- **`goal-service.js`:** Controla metas financeiras, aportes incrementais e percentuais de conclusão.
-- **`category-service.js`:** Valida unicidade de categorias e garante integridade referencial, impedindo remoção de categorias que contenham movimentações ativas.
-- **`report-service.js`:** Agrega dados históricos para gráficos e distribuições percentuais de despesas.
+### 2.1. De onde vêm os dados
 
-### 3.3. Roteamento e Apresentação (`src/js/router.js`, `src/js/views/` e `index.html`)
-- **Arquitetura Declarativa (Semantic HTML-First):** Todo o esqueleto da aplicação, títulos (`<h1>`, `<h2>`), parágrafos descritivos, seções semânticas (`<section>`), barra lateral e formulários estão declarados diretamente no arquivo raiz `index.html`.
-- **Roteador SPA por Classes:** O roteador baseado em hash (`router.js`) controla a visibilidade das telas chaveando classes `.active` nos nós `.view-screen` (telas públicas) e `.subpage-view` (dentro de `#view-app-shell`), evitando a destruição e recriação do DOM e facilitando a edição de textos no HTML.
-- **Views Reativas:** Os controladores em `src/js/views/` atuam atualizando exclusivamente os contêineres dinâmicos de dados (tabelas, contadores de saldo, gráficos em SVG e badges) e escutando eventos de interação do usuário.
+As telas leem tudo de `storage.ts`, que guarda os dados **em memória**. Quem grava é o repositório aberto:
 
+| Modo | Repositório | Onde fica gravado |
+|---|---|---|
+| Demonstração | `localRepository.ts` | LocalStorage deste navegador. Nenhum pedido ao servidor |
+| Conta | `remoteRepository.ts` | Servidor. Nada da conta vai para o LocalStorage |
 
-### 3.4. Componentes Compartilhados (`src/js/components/`)
-- **`modal.js`:** Gerenciamento de caixas de diálogo acessíveis com armadilha de foco, fechamento por tecla `Escape` e suporte a diálogos de confirmação de ações de perigo.
-- **`toast.js`:** Notificações não intrusivas com cores semânticas e suporte a leitores de tela (`aria-live="polite"`).
-- **`sidebar.js`:** Menu de navegação lateral para desktop e gaveta retrátil com overlay para celulares.
-- **`empty-state.js`:** Ilustrações acolhedoras quando listas não contêm itens.
+A memória só muda **depois** que o repositório confirma. Se a gravação falha, a janela continua aberta com o motivo e as telas seguem mostrando o que está de fato gravado.
 
+`session.ts` escolhe o modo, abre e fecha a conta. `SessionGate.tsx` segura as telas internas até os dados chegarem e avisa quando o servidor está acordando.
+
+### 2.2. Regras repetidas de propósito
+
+Nome único de categoria, um orçamento por categoria e mês e categoria em uso valem no site e no servidor. No site elas dão resposta imediata e cobrem a demonstração; no servidor elas são a garantia.
 
 ---
 
-## 4. Arquitetura Modular v2 em React e TypeScript (Branch refactor-estrutura)
+## 3. Borda (`edge/`)
 
-Na branch `refactor-estrutura`, o sistema foi reorganizado para máxima legibilidade humana e facilidade de manutenção:
+`worker.ts` só recebe `/api/*`. Os arquivos do site saem direto do Cloudflare. Para cada pedido, ele:
 
-```mermaid
-graph TD
-    subgraph Entrada ["Ponto de Entrada"]
-        IndexHtml["index.html (25 linhas limpas)"] --> MainTsx["src/main.tsx"]
-        MainTsx --> AppTsx["src/App.tsx (Roteador Hash)"]
-    end
+1. recusa caminho, método, origem ou tamanho fora do esperado;
+2. limita o ritmo por endereço, com limite menor para entrar e cadastrar;
+3. monta os cabeçalhos do zero, com o segredo da borda e o IP visto pelo Cloudflare;
+4. repassa ao servidor e devolve só os cabeçalhos conhecidos.
 
-    subgraph Telas ["src/pages/ (Páginas Independentes)"]
-        AppTsx --> DashPage["DashboardPage.tsx"]
-        AppTsx --> TxPage["TransactionsPage.tsx"]
-        AppTsx --> BudgetsPage["BudgetsPage.tsx"]
-        AppTsx --> ReportsPage["ReportsPage.tsx"]
-        AppTsx --> CategoriesPage["CategoriesPage.tsx"]
-        AppTsx --> SettingsPage["SettingsPage.tsx"]
-        AppTsx --> LandingPage["LandingPage.tsx"]
-        AppTsx --> LoginPage["LoginPage.tsx"]
-        AppTsx --> AboutPage["AboutPage.tsx"]
-    end
+A cada 10 minutos ele chama `/health`, porque a hospedagem gratuita dorme depois de 15 minutos parada. Os cabeçalhos dos arquivos do site ficam em `public/_headers`.
 
-    subgraph Componentes ["src/components/ (Reutilizáveis)"]
-        Common["common/ (Modal, EmptyState, Scale, Icon, RowActions)"]
-        Charts["charts/ (FlowChart, BarChart, GoalRing em SVG)"]
-        Layout["layout/ (Sidebar, MobileNav, FullMenu, PageHead)"]
-        Landing["landing/ (cenas, cabeçalho e rodapé públicos)"]
-        Forms["forms/ (TypeSwitch, ColorPicker)"]
-        Modals["modals/ (Transaction, Budget, Goal, Contribution, Category, Confirm)"]
-    end
+---
 
-    subgraph Regras ["src/services/ (Regras de Negócio Puras)"]
-        TxService["transactionService.ts"]
-        BudgetService["budgetService.ts"]
-        GoalService["goalService.ts"]
-        CatService["categoryService.ts"]
-        ReportService["reportService.ts"]
-        StorageCore["storage.ts (LocalStorage v2.0.0)"]
-    end
+## 4. Servidor (`server/`)
 
-    subgraph Tipagem ["src/types/"]
-        Types["index.ts (Interfaces e Modelos Estritos)"]
-    end
+`Finflow.Api → Finflow.Data → Finflow.Domain`. O domínio não conhece banco nem HTTP.
 
-    Telas --> Componentes
-    Telas --> Regras
-    Regras --> StorageCore
-    Telas --> Tipagem
-    Regras --> Tipagem
-```
+- **`Finflow.Domain`**: entidades que não existem em estado inválido.
+- **`Finflow.Data`**: EF Core, migrações, cifra dos textos e isolamento por linha. Também prepara, copia e restaura o banco.
+- **`Finflow.Api`**: rotas, sessão, limites e erros.
+- **`tools/Finflow.DbSetup`**: comando que usa a credencial de dono do banco. A API nunca a recebe.
 
-### 4.1. Benefícios da Estrutura v2
-1. **Leitura Direta:** Cada tela possui seu próprio arquivo em `src/pages/`, eliminando a necessidade de buscar trechos dentro de um arquivo HTML gigante.
-2. **Componentes Isolados:** Gráficos, modais e barra de navegação são blocos independentes em `src/components/`, facilitando correções sem efeitos colaterais.
-3. **Serviços Tipados:** Qualquer operação financeira (calcular saldo, validar limite, filtrar transação) fica em funções puras e testáveis em `src/services/`.
-4. **Sem Efeitos Colaterais no DOM:** O React cuida da atualização da tela a partir do estado, sem necessidade de `document.getElementById` espalhados pelo código.
+---
+
+## 5. Publicação
+
+| O quê | Como |
+|---|---|
+| Tudo | `npm run publicar`: verifica, aplica migrações, publica o servidor e depois o site |
+| Só o site e a borda | `npm run publicar -- --site` |
+| Endereço antigo (GitHub Pages) | Sozinho, quando `pages/` muda na `main` |
+
+O passo a passo está em [`backend/publicacao.md`](backend/publicacao.md).

@@ -1,23 +1,23 @@
 @echo off
-title Finflow - Servidor de Desenvolvimento
-echo ===================================================
-echo   Iniciando Finflow (React, TypeScript e Vite)
-echo ===================================================
-echo.
+rem Prepara e abre o Finflow neste computador
+title Finflow
+cd /d "%~dp0"
 
 if not exist node_modules (
-  echo Baixando dependzencias necessarias...
+  echo Baixando dependencias...
   call npm install
   if errorlevel 1 (
-    echo Erro ao instalar dependencias.
+    echo Nao foi possivel instalar as dependencias.
     pause
-    exit /b %errorlevel%
+    exit /b 1
   )
 )
 
-echo.
-echo Iniciando servidor Vite e abrindo navegador...
-start http://localhost:5173/
-call npm run dev
+where dotnet >nul 2>nul
+if errorlevel 1 (
+  echo SDK do .NET nao encontrado: abrindo so a demonstracao.
+  call npm run dev:site -- --open
+) else (
+  call npm run dev -- --open
+)
 pause
-

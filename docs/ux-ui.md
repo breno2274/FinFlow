@@ -49,6 +49,9 @@ Uma família só, **Host Grotesk**, servida em `public/fonts/`. Títulos em peso
 - **Campos:** só a linha de baixo, que engrossa em verde-água no foco. Erros aparecem escritos no fim do formulário, com `role="alert"`.
 - **Janelas:** abrem a partir de uma linha vertical; no celular sobem da base. Prendem o foco, fecham com Esc e devolvem o foco a quem abriu.
 - **Escala (`Scale`):** régua graduada usada em orçamentos e na distribuição de gastos. A partir de 80% surge um marcador âmbar; a partir de 100% a barra inteira fica coral e o texto mostra quanto passou.
+- **Gravação:** o botão de salvar mostra "Salvando…" e não aceita um segundo clique. A janela só fecha quando a gravação dá certo; se falhar, ela continua aberta com o motivo.
+- **Abertura da conta:** enquanto os dados não chegam, a tela diz o que está acontecendo. Depois de quatro segundos ela explica que o servidor está acordando.
+- **Senha:** botão "Mostrar" dentro do campo. O gerenciador de senhas e o colar funcionam.
 - **Estados vazios:** dizem o que falta e trazem o botão da próxima ação.
 
 ### 3.1. Gráficos em SVG

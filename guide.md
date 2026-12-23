@@ -1,56 +1,54 @@
-# DIRETRIZES PERMANENTES DE DESENVOLVIMENTO — FINFLOW (GEMINI.md)
+# Diretrizes de Desenvolvimento — Finflow
 
-Este documento estabelece as regras obrigatórias e permanentes para quaisquer agentes de inteligência artificial ou desenvolvedores que realizem futuras manutenções, melhorias ou refatorações no repositório do **Finflow**.
+Regras para qualquer pessoa ou agente de IA que altere este repositório.
 
-A regra fundamental deste projeto é: **Código, comentários, diagramas e documentação técnica devem permanecer rigorosamente sincronizados.**
-
----
-
-## 1. Regras Antes de Qualquer Alteração Futura
-Antes de modificar ou criar qualquer arquivo no projeto:
-1. **Ler o README.md e a documentação técnica:** Entenda o propósito do projeto, a identidade de Breno dos Santos Santana e a arquitetura sem dependências pesadas.
-2. **Inspecionar os arquivos relacionados:** Localize os arquivos exatos impactados pela alteração pretendida no diretório `src/`.
-3. **Consultar a documentação e os diagramas afetados:** Revise `docs/requisitos.md`, `docs/arquitetura.md`, `docs/ux-ui.md`, `docs/modelo-de-dados.md`, `docs/decisoes-tecnicas.md` e a pasta `docs/diagramas/`.
-4. **Compreender o comportamento atual:** Não adivinhe a lógica existente; estude como os serviços e views interagem através do `core/storage.js` e do barramento de eventos.
-5. **Identificar testes afetados:** Consulte `tests/roteiro-de-testes.md` para mapear quais cenários deverão ser validados ou adicionados.
+> **Código, comentários, diagramas e documentação andam juntos.** A implementação é a fonte da verdade: a documentação descreve o que existe.
 
 ---
 
-## 2. Regras Durante a Implementação
-Ao escrever código no repositório:
-1. **Consistência Arquitetural:** Mantenha a separação limpa de camadas:
-   - Apresentação em `src/js/views/` e `src/js/components/`
-   - Regras de negócio em `src/js/services/`
-   - Persistência e dados em `src/js/core/storage.js`
-   - Validações em `src/js/utils/validators.js`
-   - Formatação e datas em `src/js/utils/format.js` e `src/js/utils/dates.js`
-2. **Reaproveitamento de Componentes:** Não crie novos estilos ou modais isolados se existirem abstrações prontas (`modal.js`, `toast.js`, `empty-state.js`, classes do `components.css` e tokens do `tokens.css`).
-3. **Zero Frameworks ou Dependências Pesadas:** Não introduza React, bibliotecas de build (Webpack, Vite), Tailwind ou dependências externas sem aprovação explícita. O projeto deve rodar diretamente no navegador via GitHub Pages.
-4. **Comentários Profissionais em Português:** Comente trechos importantes explicando a **intenção** e o **motivo** de decisões de código, e não apenas descrevendo comandos óbvios. Remova comentários obsoletos quando a lógica mudar.
-5. **Atualização Imediata da Documentação Concomitante:**
-   - **Mudança de Layout/Estilo:** Atualize `docs/ux-ui.md` e `src/css/tokens.css` se necessário.
-   - **Nova Funcionalidade / Alteração de Comportamento:** Atualize `docs/requisitos.md`, o fluxo em `docs/diagramas/fluxo-de-navegacao.mmd` e `docs/diagramas/fluxo-de-dados.mmd`.
-   - **Mudança no Modelo de Dados:** Atualize `docs/modelo-de-dados.md`, `docs/diagramas/modelo-de-dados.mmd`, o validador `validators.js` e a migração de esquema em `storage.js`.
-   - **Mudança Arquitetural:** Atualize `docs/arquitetura.md`, `docs/decisoes-tecnicas.md` e `docs/diagramas/arquitetura.mmd`.
-   - **Instruções e Visão Geral:** Atualize `README.md`.
-   - **Histórico:** Registre a alteração no `CHANGELOG.md` com data e descrição no padrão Keep a Changelog.
-   - **Testes:** Atualize `tests/roteiro-de-testes.md` com os novos cenários ou ajustes necessários.
+## 1. Antes de alterar
+
+1. Leia o `README.md` e `docs/arquitetura.md`.
+2. Localize os arquivos afetados e entenda o comportamento atual.
+3. Veja em `tests/roteiro-de-testes.md` e nos testes automáticos o que cobre a parte alterada.
 
 ---
 
-## 3. Regras Após a Conclusão da Alteração
-Antes de finalizar a tarefa:
-1. **Conferência Cruzada:** Compare o código escrito com a documentação atualizada para garantir que nenhum termo, rota ou propriedade permaneça inconsistente.
-2. **Checagem de Recursos:** Verifique se caminhos de arquivos em `img/` ou `src/` continuam válidos e que nenhuma imagem ou importação esteja quebrada.
-3. **Execução das Validações:** Teste a funcionalidade no ambiente de execução (navegador ou script) e confirme que o console não apresenta erros (`Zero Console Errors`).
-4. **Relatório Transparente:** Ao reportar o resultado, liste com clareza:
-   - Quais arquivos de código foram modificados ou criados;
-   - Quais documentos e diagramas foram sincronizados;
-   - Quais testes foram de fato executados e aprovados;
-   - Qualquer eventual teste ou limitação que não pôde ser verificada no ambiente.
+## 2. Durante
+
+1. **Camadas do site:** telas em `src/pages/` e `src/components/`; regras em `src/services/`; funções puras em `src/utils/`. Só `src/services/localRepository.ts`, `session.ts` e `src/utils/theme.ts` usam o LocalStorage. Só `src/services/api.ts` fala com o servidor.
+2. **Camadas do servidor:** `Finflow.Api → Finflow.Data → Finflow.Domain`. Regra de negócio fica no domínio.
+3. **Reaproveite** componentes, classes e tokens. Nada de avisos flutuantes (toasts).
+4. **Dependência nova** só com aprovação e um registro em `docs/decisoes-tecnicas.md`. Nunca uma paga.
+5. **Nomes em inglês, textos da tela e comentários em português.** O comentário explica a intenção, não repete o código.
+6. **Estilo:** 2 espaços e aspas simples no site; o `dotnet build` confere o do servidor.
+
+### Segurança
+
+1. O repositório é **público**: nenhum segredo, endereço de banco, cópia ou dado pessoal entra nele.
+2. Rota nova exige sessão. Uma rota pública precisa ser incluída na lista de `EndpointPolicyTests`.
+3. Tabela nova precisa de `user_id`, isolamento por linha, permissões em `DatabaseSetup.cs` e um caso em `RowLevelSecurityTests`.
+4. O servidor confere tudo de novo. O que vem do navegador não é confiável, nem o identificador do usuário.
+5. Dado da conta nunca vai para o LocalStorage, para logs ou para mensagens de erro.
+6. Script ou estilo de fora é bloqueado por `public/_headers`. Não afrouxe essa política.
 
 ---
 
-## 4. Princípio da Fonte de Verdade
-> **A implementação é a fonte de verdade do Finflow.**  
-> A documentação técnica deve sempre explicar a realidade existente no código, e nunca descrever uma arquitetura hipotética ou fantasiosa. Não reescreva arquivos inteiros em pequenas mudanças; altere apenas as partes impactadas, mantendo a integridade do restante.
+## 3. O que atualizar junto
+
+| Mudou | Atualize |
+|---|---|
+| Aparência | `docs/ux-ui.md` |
+| Funcionalidade | `docs/requisitos.md`, `tests/roteiro-de-testes.md` e os diagramas de fluxo |
+| Dados | `docs/modelo-de-dados.md`, o diagrama, uma migração e `src/services/backup.ts` |
+| Rotas ou segurança | `docs/backend/desenho.md` e `docs/seguranca/ameacas.md` |
+| Arquitetura ou biblioteca | `docs/arquitetura.md` e `docs/decisoes-tecnicas.md` |
+| Publicação | `docs/backend/publicacao.md` |
+
+---
+
+## 4. Antes de entregar
+
+1. `npm run verificar` passa inteiro.
+2. As telas alteradas foram abertas no navegador, no computador e no celular, sem erros no console.
+3. O relato diz o que mudou, o que foi testado e o que não pôde ser verificado.

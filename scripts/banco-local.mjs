@@ -1,4 +1,5 @@
 // PostgreSQL de verdade para desenvolver e testar, sem instalar nada no computador.
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,7 +29,7 @@ export async function startDatabase({ name, port }) {
     persistent: true,
     authMethod: 'scram-sha-256',
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
-    postgresFlags: ['-c', 'listen_addresses=127.0.0.1'],
+    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'io_method=sync'],
     onLog: () => {},
     onError: () => {}
   });
@@ -39,6 +40,15 @@ export async function startDatabase({ name, port }) {
 
   return {
     ownerUrl: `postgresql://finflow_owner:${password}@127.0.0.1:${port}/finflow`,
-    stop: () => server.stop()
+    stop: () => stopDatabase(server, databaseDir)
   };
+}
+
+// No Windows a biblioteca encerra o PostgreSQL a forca e pode deixar processos para tras.
+// O pg_ctl desliga na ordem certa e espera terminar
+async function stopDatabase(server, databaseDir) {
+  if (process.platform !== 'win32') return server.stop();
+  const { pg_ctl } = await import('@embedded-postgres/windows-x64');
+  spawnSync(pg_ctl, ['stop', '-D', databaseDir, '-m', 'fast', '-w'], { stdio: 'ignore' });
+  server.process = undefined;
 }

@@ -35,10 +35,13 @@ public static partial class DatabaseSetup
         ALTER ROLE {AppRole} SET idle_in_transaction_session_timeout = '15s';
         """;
 
-    public static async Task RunAsync(string ownerConnection, string appPassword, CancellationToken cancellationToken = default)
+    /// <param name="ownerConnection">Conexao com o usuario dono.</param>
+    /// <param name="appPassword">Senha do usuario restrito. Vazia mantem a que ele ja tem.</param>
+    /// <param name="cancellationToken">Cancela o preparo.</param>
+    public static async Task RunAsync(string ownerConnection, string? appPassword, CancellationToken cancellationToken = default)
     {
         // A senha entra em um comando que nao aceita parametros, entao so passa se for inofensiva
-        if (!SafePassword().IsMatch(appPassword))
+        if (!string.IsNullOrEmpty(appPassword) && !SafePassword().IsMatch(appPassword))
         {
             throw new ArgumentException("A senha do usuario da API precisa ter de 32 a 128 letras e numeros.", nameof(appPassword));
         }
@@ -48,10 +51,17 @@ public static partial class DatabaseSetup
         await using var source = NpgsqlDataSource.Create(ownerConnection);
         await using var exists = source.CreateCommand("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)");
         exists.Parameters.AddWithValue(AppRole);
-        var verb = await exists.ExecuteScalarAsync(cancellationToken) is true ? "ALTER" : "CREATE";
-
-        await using var role = source.CreateCommand($"{verb} ROLE {AppRole} WITH LOGIN PASSWORD '{appPassword}'");
-        await role.ExecuteNonQueryAsync(cancellationToken);
+        var roleExists = await exists.ExecuteScalarAsync(cancellationToken) is true;
+        if (!string.IsNullOrEmpty(appPassword))
+        {
+            await using var role = source.CreateCommand(
+                $"{(roleExists ? "ALTER" : "CREATE")} ROLE {AppRole} WITH LOGIN PASSWORD '{appPassword}'");
+            await role.ExecuteNonQueryAsync(cancellationToken);
+        }
+        else if (!roleExists)
+        {
+            throw new ArgumentException("O usuario da API ainda nao existe, entao a senha dele e obrigatoria.", nameof(appPassword));
+        }
 
         await using var grants = source.CreateCommand(GrantsSql);
         await grants.ExecuteNonQueryAsync(cancellationToken);

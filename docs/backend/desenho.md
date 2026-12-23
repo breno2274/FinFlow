@@ -2,7 +2,7 @@
 
 **Autor:** Breno dos Santos Santana
 **Data:** 23/12/2026
-**Status:** aprovado para construção
+**Status:** construído
 
 ---
 
@@ -92,8 +92,8 @@ finflow/
 │   │   ├── Finflow.Domain.Tests/
 │   │   └── Finflow.Api.Tests/   Contra um PostgreSQL de verdade
 │   └── Dockerfile
-├── scripts/                 Banco local, verificação e cópia de segurança
-└── render.yaml              Descrição do serviço no Render
+├── pages/                   Aviso de mudança no endereço antigo
+└── scripts/                 Ambiente local, verificação e cópia de segurança
 ```
 
 Dependências: `Api → Data → Domain`. O domínio não conhece banco nem HTTP. Identificadores em inglês e comentários em português, como no restante do Finflow.
@@ -128,15 +128,15 @@ Todas as rotas ficam em `/api`, trocam JSON e exigem sessão, salvo indicação.
 | `POST /account/login` | Abre a sessão (pública) |
 | `POST /account/logout` | Encerra a sessão atual |
 | `POST /account/logout-all` | Encerra todas as sessões |
-| `GET /account` | Nome e e-mail de quem entrou |
 | `PUT /account/profile` | Troca nome e tema |
 | `POST /account/password` | Troca a senha (pede a atual) e derruba as outras sessões |
 | `POST /account/delete` | Apaga a conta e os dados (pede a senha) |
-| `GET /data` | Todos os dados da pessoa, para montar as telas |
+| `GET /data` | Perfil e todos os dados da pessoa, para montar as telas |
 | `POST /data/import` | Substitui os dados por um backup, tudo ou nada |
 | `POST /data/clear` | Apaga lançamentos, orçamentos e metas |
 | `POST`, `PUT /{id}`, `DELETE /{id}` em `/transactions`, `/categories`, `/budgets`, `/goals` | Cadastro |
 | `POST /goals/{id}/contributions` | Soma um aporte de forma atômica |
+| `GET /status` | Responde vazio; o site a usa para acordar o servidor antes do cadastro (pública) |
 
 Fora de `/api` existe só `GET /health`, que responde se o processo está de pé.
 

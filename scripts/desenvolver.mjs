@@ -45,7 +45,7 @@ async function stop(code) {
 
 try {
   run('dotnet', ['build', 'Finflow.slnx', '--verbosity', 'quiet', '--nologo']);
-  run('dotnet', ['run', '--no-build', '--project', 'tools/Finflow.DbSetup'], {
+  run('dotnet', ['run', '--no-build', '--project', 'tools/Finflow.DbSetup', 'preparar'], {
     FINFLOW_DB_OWNER: database.ownerUrl,
     FINFLOW_DB_APP_PASSWORD: secrets.appPassword
   });
@@ -61,7 +61,7 @@ try {
         join('node_modules', 'wrangler', 'bin', 'wrangler.js'), 'dev', '--port', '5173', '--show-interactive-dev-session=false',
         '--var', `API_ORIGIN:${API}`, '--var', `EDGE_SECRET:${secrets.edgeSecret}`
       ]
-    : [vite];
+    : [vite, ...process.argv.slice(2).filter(option => option === '--open')];
 
   children.push(
     // A pasta de trabalho e a do programa: e nela que ele procura o appsettings.json

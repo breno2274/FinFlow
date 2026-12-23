@@ -14,6 +14,13 @@ public static class ConnectionSettings
             ? FromUrl(new Uri(value))
             : new NpgsqlConnectionStringBuilder(value);
 
+        // O isolamento por linha guarda quem esta usando a conexao. O endereco "-pooler" do Neon divide
+        // uma conexao entre varios pedidos e misturaria as pessoas
+        if (settings.Host?.Split('.')[0].EndsWith("-pooler", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            throw new ArgumentException("Use o endereco direto do banco, sem \"-pooler\".", nameof(value));
+        }
+
         settings.SslMode = settings.Host is "localhost" or "127.0.0.1" ? SslMode.Disable : SslMode.VerifyFull;
         settings.IncludeErrorDetail = false;
         settings.PersistSecurityInfo = false;

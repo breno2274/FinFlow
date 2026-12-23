@@ -2,12 +2,12 @@
 
 **Autor:** Breno dos Santos Santana  
 **Projeto:** Finflow  
-**Status do Projeto:** Fase 1 (MVP Front-end Estático Concluído)
+**Status do Projeto:** site, borda e servidor em C#
 
 ---
 
 ## ADR 01: Uso de Tecnologias Nativas (HTML5, CSS3 e ES Modules) em vez de Frameworks
-- **Status:** Aprovado e Implementado
+- **Status:** Substituído pelo ADR 09
 - **Contexto:** Para vagas de estágio em Front-end, recrutadores buscam comprovação de domínio sobre os fundamentos da web (DOM, eventos, manipulação de estado e estilização pura), sem o mascaramento de abstrações prontas como React ou Angular.
 - **Decisão:** Desenvolver toda a aplicação utilizando HTML5 semântico, Vanilla CSS estruturado em tokens e JavaScript moderno modular (ES Modules nativo).
 - **Consequências:**
@@ -26,7 +26,7 @@
 ---
 
 ## ADR 03: Persistência no LocalStorage com Versionamento de Esquema
-- **Status:** Aprovado e Implementado
+- **Status:** Substituído pelo ADR 11. O LocalStorage continua só na demonstração
 - **Contexto:** O MVP precisa funcionar offline e sem necessidade de contratação ou manutenção de um servidor ou banco de dados remoto pago.
 - **Decisão:** Utilizar a API de `LocalStorage` do navegador, agrupada sob chaves com prefixo versionado (`finflow_v1_`), combinada a um mecanismo de exportação e importação de backups em formato JSON para prevenir perda de dados.
 - **Limitações e Futuro (Fase 2):**
@@ -54,7 +54,7 @@
 ---
 
 ## ADR 07: Estruturação Semântica Declarativa no `index.html` (Semantic HTML-First)
-- **Status:** Aprovado e Implementado
+- **Status:** Substituído pelo ADR 09
 - **Contexto:** A concentração de marcação HTML (títulos `<h1>`, `<h2>`, parágrafos `<p>` e seções `<section>`) dentro de template strings nos arquivos JavaScript dificultava a edição de textos, manutenção do conteúdo editorial e inspeção semântica pelo desenvolvedor.
 - **Decisão:** Declarar toda a estrutura do site (telas públicas, shell da aplicação, cabeçalhos, formulários de filtros, seções e parágrafos explicativos) diretamente dentro do arquivo `index.html`, organizados por seções semânticas identificáveis por comentários em português. Os módulos JavaScript das views (`src/js/views/`) passam a atuar exclusivamente como apresentadores e controladores reativos, atualizando apenas os contêineres dinâmicos de dados (tabelas, listas, gráficos SVG e cartões métricos) e alternando a visibilidade de telas por classes CSS (`.active`).
 - **Consequências:**
@@ -96,3 +96,41 @@
 - **Consequências:**
   - *Positivas:* Nenhuma dependência nova; nenhum pedido a servidores de terceiros; dados, CSV e backup continuam iguais; a página inicial roda em Firefox e Chrome sem recursos exclusivos de um deles.
   - *Compensações:* Verde, coral e âmbar em textos pequenos ficam abaixo de 4,5:1 no tema claro, como já era na primeira versão. A posição das cenas é calculada em JavaScript, então seções novas com rolagem presa precisam usar o mesmo hook.
+
+---
+
+## ADR 11: Backend em C# atrás do Cloudflare
+- **Status:** Implementado
+- **Contexto:** Guardar os dados só no navegador impedia usar o Finflow em dois aparelhos. O backend precisava ser em C#, ficar ligado o tempo todo e nunca exigir assinatura.
+- **Decisão:**
+  - Site e borda no Cloudflare; API em ASP.NET Core 10 no Render; PostgreSQL no Neon.
+  - A borda acrescenta um segredo a cada pedido, e a API recusa quem não o tem. Assim só existe um endereço público.
+  - O agendador do Cloudflare chama a API a cada 10 minutos para o Render não dormir.
+  - Manter a demonstração sem conta e sem servidor.
+- **Consequências:**
+  - *Positivas:* custo zero; site sempre no ar; cookie do mesmo endereço; API e banco padrão, que podem mudar de provedor.
+  - *Compensações:* três provedores para cuidar; se o Render reiniciar, a conta leva até um minuto para abrir.
+- **Detalhes:** [`backend/desenho.md`](backend/desenho.md).
+
+---
+
+## ADR 12: Isolamento e Cifra no Banco
+- **Status:** Implementado
+- **Contexto:** Um erro em uma consulta, ou um vazamento do banco, não pode expor a vida financeira de alguém.
+- **Decisão:**
+  - Isolamento por linha (RLS) no PostgreSQL, além do filtro no código. A API usa um usuário restrito e se recusa a funcionar com um que escape do isolamento.
+  - Textos cifrados com AES-256-GCM pela API. O e-mail é encontrado por um HMAC.
+  - Valores e datas ficam legíveis, para o banco poder validar e ordenar.
+- **Consequências:**
+  - *Positivas:* uma falha sozinha não expõe dados; uma cópia do banco não revela nomes, e-mails nem descrições.
+  - *Compensações:* a busca por texto acontece no navegador; perder a chave de cifra é perder os textos, então ela precisa de uma cópia guardada fora do Render.
+
+---
+
+## ADR 13: Dados em Memória com Repositório por Modo
+- **Status:** Implementado
+- **Contexto:** Todas as telas liam o LocalStorage de forma direta e imediata. Reescrever cada uma para esperar o servidor seria grande e arriscado.
+- **Decisão:** `storage.ts` passa a guardar os dados em memória, com leitura imediata, e a gravar pelo repositório do modo aberto. A tela só muda depois da confirmação.
+- **Consequências:**
+  - *Positivas:* páginas, gráficos e relatórios quase não mudaram; a demonstração e a conta usam as mesmas telas; nada da conta fica no aparelho.
+  - *Compensações:* todos os dados chegam de uma vez ao entrar, o que os limites por conta mantêm pequeno; mudanças feitas em outro aparelho aparecem ao recarregar.

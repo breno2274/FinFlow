@@ -1,11 +1,11 @@
 # Finflow — Seu Controle Financeiro
 
-> Uma aplicação web moderna, leve e intuitiva de controle financeiro pessoal, desenvolvida com foco em engenharia de software front-end, design system consistente, acessibilidade e documentação técnica completa.
+> Controle financeiro pessoal com conta própria ou demonstração sem cadastro. Site em React e TypeScript, servidor em C# e PostgreSQL, com foco em segurança, acessibilidade e documentação.
 
-**Autor:** Breno dos Santos Santana  
-  
-**Demonstração Online:** Compatível com GitHub Pages (100% estático, sem necessidade de servidor backend).
-**link no github pages:** https://breno2274.github.io/FinFlow/
+**Autor:** Breno dos Santos Santana
+
+**No ar:** __SITE__
+
 ---
 
 ## Demonstração Visual da Aplicação
@@ -66,141 +66,85 @@ A identidade visual usa a **paleta da primeira versão** (verde-água `#76B8B2`,
   - Definição e edição de tetos de gastos mensais por categoria com barras de utilização e alertas automáticos de atenção (>=80%) e limite excedido (>100%).
   - Metas de economia com anéis circulares percentuais (`goal-ring`), cálculo de valor restante e modal para registrar novos aportes e editar objetivos.
 - **Relatórios Analíticos (Tela 07):** Gráfico comparativo de barras mensal em SVG (Receitas vs Despesas) e distribuição percentual proporcional de despesas por categoria.
-- **Gestão de Categorias (Tela 08):** Cadastro, edição, escolha de paleta de cores e proteção de integridade referencial: impede a exclusão de categorias que possuem lançamentos ativos e oferece fluxo assistido de reclassificação.
-- **Configurações e Gestão de Backup (Tela 09):** Preferências visuais (nome, moeda, chave toggle de tema claro/escuro), exportação de backup completo em `.json`, importação com validação de esquema, restauração de dados demo e limpeza total.
-- **Login e Cadastro Demonstrativo (Tela 02):** Interface elegante com extração inteligente de nome pelo e-mail e aviso sobre o modo demonstração com LocalStorage.
+- **Gestão de Categorias (Tela 08):** Cadastro, edição, escolha de paleta de cores e proteção de integridade referencial: impede a exclusão de categorias que possuem lançamentos.
+- **Contas (Tela 02):** Cadastro, entrada, saída, troca de senha, saída de todos os aparelhos e exclusão completa. Senhas que já vazaram em outros sites são recusadas.
+- **Demonstração:** Abre sem cadastro, com exemplos do mês atual, e fica só no navegador. No cadastro dá para levar para a conta o que foi lançado nela.
+- **Configurações (Tela 09):** Nome, tema claro ou escuro, backup em `.json`, extrato em `.csv`, restauração com conferência do arquivo e limpeza dos registros.
 - **Responsividade e Estados de Interface (Tela 10):** Barra de atalhos inferior e menu de tela cheia em telas móveis (até 768px), janelas que sobem da base no celular e estados vazios com a próxima ação indicada.
 
 ---
 
-## 3. Tecnologias Utilizadas
+## 3. Segurança
 
-- **React 18:** Componentização modular, reatividade declarativa de estado e eliminação de manipulações manuais de nós do navegador.
-- **TypeScript (Modo Estrito):** Tipagem estática de ponta a ponta para transações, categorias, orçamentos, metas e preferências, prevenindo falhas de execução.
-- **Vite:** Ferramenta de build moderna de inicialização instantânea e compilação otimizada para produção.
-- **HTML5 Semântico:** Estruturação orientada a acessibilidade (`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`, `<dialog>`, `<table>`).
-- **CSS3 Puro com Tokens de Design:** Cores, tipografia, espaçamentos e curvas de movimento centralizados em `src/css/tokens.css`, com os dois temas.
-- **Recursos Gráficos Vetoriais (SVG):** Logotipo, ícones e gráficos desenvolvidos internamente em SVG.
-- **LocalStorage API:** Persistência de dados segura com versionamento de esquema (`2.0.0`) e eventos customizados para reatividade.
+- **Isolamento:** cada pessoa só alcança os próprios dados, por filtro no código e por regra no próprio banco (RLS).
+- **Sigilo:** nome, e-mail, descrições e observações são gravados cifrados (AES-256-GCM); senhas passam por PBKDF2.
+- **Sessão:** cookie que o código do site não lê e que pode ser encerrado de longe.
+- **Entrada única:** o servidor só aceita pedidos que passaram pela borda no Cloudflare, com limites de tamanho e de ritmo.
+- **Sem rastreadores** e sem arquivos de terceiros.
+
+As ameaças consideradas, com o teste que cobre cada uma, estão em [`docs/seguranca/ameacas.md`](docs/seguranca/ameacas.md).
 
 ---
 
-## 4. Estrutura de Pastas do Projeto
+## 4. Tecnologias
+
+| Parte | Tecnologias |
+|---|---|
+| Site | React 18, TypeScript estrito, Vite, CSS puro com tokens, gráficos em SVG próprios |
+| Borda | Cloudflare Workers |
+| Servidor | C#, ASP.NET Core 10, Entity Framework Core |
+| Banco | PostgreSQL com isolamento por linha |
+| Testes | Vitest no site e na borda; xUnit no servidor, contra um PostgreSQL de verdade |
+
+---
+
+## 5. Estrutura
 
 ```text
 finflow/
-├── index.html                   # Casca leve de entrada da aplicação React (~25 linhas)
-├── package.json                 # Dependências do projeto (React, TypeScript, Vite)
-├── tsconfig.json                # Configurações do compilador TypeScript em modo estrito
-├── vite.config.ts               # Configuração do Vite com caminhos relativos para GitHub Pages
-├── README.md                    # Apresentação, telas e documentação geral do projeto
-├── guide.md                     # Diretrizes permanentes de engenharia e sincronização
-│
-├── public/                      # Recursos visuais estáticos entregues pelo Vite
-│   ├── fonts/                   # Host Grotesk (licença OFL) servida junto com o site
-│   └── img/                     # Símbolo da marca usado no ícone da aba
-│
-├── src/
-│   ├── main.tsx                 # Ponto de entrada do React e importação dos estilos CSS
-│   ├── App.tsx                  # Roteador SPA baseado em Hash (#/) e Casca Principal
-│   │
-│   ├── types/                   # Modelos e contratos tipados (Transacao, Categoria, Meta, Orcamento)
-│   │   └── index.ts
-│   │
-│   ├── css/                     # Sistema de design modular em Vanilla CSS
-│   │   ├── tokens.css           # Variáveis de cor, tipografia e espaçamento
-│   │   ├── reset.css            # Normalização de estilo entre navegadores
-│   │   ├── base.css             # Estilos fundamentais e acessibilidade (:focus-visible)
-│   │   ├── layout.css           # Estrutura de casca (app-shell, sidebar, títulos e menu)
-│   │   ├── components.css       # Botões, formulários, janelas, escalas, etiquetas e gráficos
-│   │   ├── pages.css            # Estilos específicos de cada tela do aplicativo
-│   │   ├── public.css           # Página inicial, Sobre e cenas de rolagem
-│   │   └── responsive.css       # Regras para tablets e celulares (barra inferior e cenas em coluna)
-│   │
-│   ├── services/                # Camada de regras de negócio e persistência no LocalStorage
-│   │   ├── storage.ts           # Gestão do LocalStorage, dados demo, migração e backup JSON
-│   │   ├── transactionService.ts# Lógica de negócio de transações, filtros, totais e tendências
-│   │   ├── budgetService.ts     # Acompanhamento de limites de gastos mensais e alertas
-│   │   ├── goalService.ts       # Metas de economia e cálculo de aportes
-│   │   ├── categoryService.ts   # Categorias e proteção de integridade referencial
-│   │   └── reportService.ts     # Agregações analíticas mensais e distribuição de gastos
-│   │
-│   ├── utils/                   # Utilitários puros
-│   │   ├── format.ts            # Formatação em Real brasileiro (R$), porcentagens e moedas
-│   │   ├── dates.ts             # Manipulação de datas, meses retroativos e datas relativas
-│   │   └── csv.ts               # Exportação de extrato formatado para planilhas Excel/CSV
-│   │
-│   ├── hooks/                   # Custom Hooks do React
-│   │   ├── useFinflowData.ts    # Reatividade automática perante mudanças no LocalStorage
-│   │   ├── useDialogFocus.ts    # Foco preso, Esc e retorno do foco em janelas e menus
-│   │   ├── useScrollScene.ts    # Cenas da página inicial ligadas à rolagem
-│   │   ├── useReveal.ts         # Entrada de textos e linhas quando chegam à tela
-│   │   └── useElementWidth.ts   # Largura real do gráfico para desenhar sem distorção
-│   │
-│   ├── components/              # Componentes React modulares e reutilizáveis
-│   │   ├── layout/              # Sidebar, MobileNav, FullMenu e PageHead
-│   │   ├── common/              # Modal acessível, EmptyState, Scale, ícones e ações de linha
-│   │   ├── charts/              # Gráficos vetoriais SVG de fluxo, barras e anéis circulares
-│   │   ├── forms/               # Escolha de tipo e de cor com botões de opção nativos
-│   │   ├── brand/               # Marca e links de autoria
-│   │   ├── landing/             # Cenas, cabeçalho e rodapé das páginas públicas
-│   │   └── modals/              # Modais de formulário (transação, orçamento, meta, categoria)
-│   │
-│   └── pages/                   # Componentes dedicados para cada tela da aplicação
-│       ├── LandingPage.tsx      # Página inicial institucional pública
-│       ├── AboutPage.tsx        # Página sobre o projeto e tecnologias
-│       ├── LoginPage.tsx        # Tela de acesso em modo demonstração
-│       ├── DashboardPage.tsx    # Painel geral com cartões de saldo e fluxo financeiro
-│       ├── TransactionsPage.tsx # Gestão de receitas e despesas com busca e filtros
-│       ├── BudgetsPage.tsx      # Orçamentos por categoria e metas de economia
-│       ├── ReportsPage.tsx      # Relatórios analíticos e tendências de gastos
-│       ├── CategoriesPage.tsx   # Gestão de categorias com controle de integridade
-│       └── SettingsPage.tsx     # Preferências, alternância de tema e backups
-│
-└── docs/                        # Documentação técnica de apoio
-    └── screenshots/             # Capturas de tela para apresentação visual
+├── src/        Site em React: pages, components, services, hooks, utils e css
+├── edge/       Borda no Cloudflare: confere e repassa /api
+├── server/     Servidor em C#: Domain, Data, Api, ferramentas e testes
+├── public/     Fonte, imagens e cabeçalhos de segurança do site
+├── pages/      Aviso de mudança no endereço antigo (GitHub Pages)
+├── scripts/    Ambiente local, verificação, publicação e cópia do banco
+├── docs/       Requisitos, arquitetura, dados, decisões, segurança e diagramas
+└── tests/      Roteiro de testes manuais
 ```
+
+A explicação de cada parte está em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 ---
 
-## 5. Como Executar Localmente
+## 6. Como executar
 
-Para rodar o Finflow em ambiente de desenvolvimento local:
+Precisa do **Node.js 22** ou mais novo. Para usar contas também precisa do **SDK do .NET 10**; o banco vem junto com as dependências.
 
-**Método rápido (Windows):**
-Basta dar dois cliques no arquivo `iniciar.bat` localizado na pasta raiz do projeto. Ele verifica e instala as dependências automaticamente caso necessário, inicia o servidor Vite e abre o navegador direto no Finflow.
+No Windows, dê dois cliques em `iniciar.bat`. Ou, no terminal:
 
-**Método via terminal:**
-1. Certifique-se de ter o **Node.js** (versão 18 ou superior) instalado em sua máquina.
-2. Abra o terminal na pasta raiz do projeto e instale as dependências:
-   ```bash
-   npm install
-   ```
-3. Inicie o servidor de desenvolvimento do Vite:
-   ```bash
-   npm run dev
-   ```
-4. O terminal indicará o endereço local de acesso (geralmente `http://localhost:5173/`). Abra este endereço em seu navegador.
-
-Para gerar a versão otimizada de produção:
 ```bash
-npm run build
+npm install
+npm run dev
 ```
-Os arquivos prontos e estáticos serão gerados dentro da pasta `dist/`.
 
----
+O site abre em `http://localhost:5173`.
 
-## 6. Como Publicar no GitHub Pages
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Site, servidor e banco nesta máquina |
+| `npm run dev:site` | Só o site, com a demonstração |
+| `npm run dev:borda` | Tudo como no ar: site compilado atrás da borda |
+| `npm run testar` | Testes do site e da borda |
+| `npm run testar:servidor` | Testes do servidor |
+| `npm run verificar` | Tipos, testes, build, dependências vulneráveis e segredos |
 
-O projeto utiliza caminhos relativos configurados no `vite.config.ts` (`base: './'`) e roteamento por Hash (`#/`), com deploy automatizado em `.github/workflows/deploy.yml`:
-
-1. Na primeira configuração do repositório, acesse **Settings** > **Pages** no GitHub e defina **Source** como **GitHub Actions**.
-2. A cada push na branch `main`, o workflow instala as dependências, executa `npm run build` e publica automaticamente a pasta compilada `dist/`.
+Para publicar, veja [`docs/backend/publicacao.md`](docs/backend/publicacao.md).
 
 ---
 
 ## 7. Histórico Recente de Alterações
 
+- **23/12/2026:** Contas de verdade: servidor em C#, PostgreSQL e borda no Cloudflare. A demonstração continua sem cadastro e passou a acompanhar o mês atual. Backup aceita arquivos de versões antigas, e o CSV não executa fórmulas escondidas em descrições. Removido o código anterior ao React.
 - **22/12/2026:** Novo visual em todas as telas na branch `redesign-visual`: régua vertical como eixo, paleta da primeira versão do projeto, Host Grotesk servida pelo próprio site e página inicial com cenas de rolagem. Regras de negócio, formato dos dados salvos, CSV e backup não mudaram.
 - **09/11/2026:** Adicionado o workflow de deploy em `.github/workflows/deploy.yml` para publicação automática da build Vite no GitHub Pages e concluído o merge da branch `refactor-estrutura` na `main`.
 - **01/11/2026:** Migração da arquitetura para React com TypeScript e Vite na branch `refactor-estrutura`, modularizando todas as telas em componentes dedicados, reduzindo o arquivo `index.html` de mais de 1.100 linhas para 25 linhas, adicionando suporte à exportação de extrato em `.csv` e edição direta de orçamentos e metas, mantendo 100% da identidade visual, estilos e persistência local intactos.
@@ -215,4 +159,4 @@ Projeto idealizado e desenvolvido por **Breno dos Santos Santana**:
 
 ---
 
-*Finflow &copy; 2026 — Desenvolvido com carinho e precisão técnica para avaliação em vagas de estágio e júnior Front-end.*
+*Finflow &copy; 2026 — Desenvolvido com carinho e precisão técnica para avaliação em vagas de estágio e júnior.*
