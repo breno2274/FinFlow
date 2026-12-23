@@ -29,13 +29,19 @@
   --surface: #ffffff;
   --ink: #17212b;
   --mist: #ddf3ee;
-  --grey: #687775;
+  --grey: #5c6a6a;
   --line: #cbdad6;
   --accent: #4d9690;
   --teal: #76b8b2;
   --gain: #329b76;
   --red: #d96868;
   --amber: #e5a83b;
+
+  /* As mesmas cores, mais perto da tinta: letras precisam de mais contraste (4,5:1) do que barras e bordas */
+  --accent-text: color-mix(in srgb, var(--accent) 65%, var(--ink));
+  --gain-text: color-mix(in srgb, var(--gain) 70%, var(--ink));
+  --red-text: color-mix(in srgb, var(--red) 70%, var(--ink));
+  --amber-text: color-mix(in srgb, var(--amber) 50%, var(--ink));
 
   /* Texto sobre verde-água, coral ou âmbar é sempre escuro */
   --on-color: #17212b;
@@ -81,6 +87,10 @@
   --grey: #9db3af;
   --line: #2a3b39;
   --accent: #76b8b2;
+  --accent-text: var(--accent);
+  --gain-text: color-mix(in srgb, var(--gain) 85%, var(--ink));
+  --red-text: color-mix(in srgb, var(--red) 85%, var(--ink));
+  --amber-text: var(--amber);
 }
 
 /* Bloco de destaque em verde-água, igual nos dois temas */

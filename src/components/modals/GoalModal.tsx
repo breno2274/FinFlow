@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { AmountField } from '../forms/AmountField';
+import { FormError } from '../forms/FormError';
 import { useSubmit } from '../../hooks/useSubmit';
 import { ColorPicker } from '../forms/ColorPicker';
 import { PALETTE } from '../../utils/colors';
 import { Goal } from '../../types';
 import { createGoal, updateGoal } from '../../services/goalService';
-import { getTodayISO } from '../../utils/dates';
+import { parseAmount, toAmountInput } from '../../utils/format';
 
 interface GoalModalProps {
   isOpen: boolean;
@@ -26,63 +28,58 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   const [currentAmount, setCurrentAmount] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [color, setColor] = useState(PALETTE[0].value);
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const form = useSubmit();
 
   useEffect(() => {
+    form.clearError();
     if (goalToEdit) {
       setName(goalToEdit.name);
-      setTargetAmount(String(goalToEdit.targetAmount));
-      setCurrentAmount(String(goalToEdit.currentAmount));
+      setTargetAmount(toAmountInput(goalToEdit.targetAmount));
+      setCurrentAmount(toAmountInput(goalToEdit.currentAmount));
       setTargetDate(goalToEdit.targetDate);
       setColor(goalToEdit.color || PALETTE[0].value);
-      setErrorMsg('');
     } else {
       setName('');
       setTargetAmount('');
-      setCurrentAmount('0');
-      setTargetDate(getTodayISO());
+      setCurrentAmount('');
+      setTargetDate('');
       setColor(PALETTE[0].value);
-      setErrorMsg('');
     }
   }, [goalToEdit, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setErrorMsg('Informe o nome da meta de economia.');
-      return;
-    }
+    if (!name.trim()) return form.fail('Digite o nome da meta.', 'goal-name');
 
-    const numTarget = parseFloat(targetAmount.replace(',', '.'));
-    if (isNaN(numTarget) || numTarget <= 0) {
-      setErrorMsg('Informe um valor pretendido válido e maior que zero.');
-      return;
-    }
+    const target = parseAmount(targetAmount);
+    if (!target) return form.fail('Digite quanto quer juntar. Ex.: 5.000,00.', 'goal-target');
 
-    const numCurrent = parseFloat(currentAmount.replace(',', '.')) || 0;
+    // Em branco quer dizer que ainda nao ha nada guardado
+    const current = currentAmount.trim() ? parseAmount(currentAmount) : 0;
+    if (current === null) return form.fail('Digite quanto já guardou. Ex.: 200,00.', 'goal-current');
 
     const values = {
       name: name.trim(),
-      targetAmount: numTarget,
-      currentAmount: Math.max(0, numCurrent),
-      targetDate: targetDate || getTodayISO(),
+      targetAmount: target,
+      currentAmount: current,
+      targetDate,
       color
     };
-    submit(() => (goalToEdit ? updateGoal(goalToEdit.id, values) : createGoal(values)), onClose);
+    form.submit(() => (goalToEdit ? updateGoal(goalToEdit.id, values) : createGoal(values)), onClose);
   };
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={goalToEdit ? 'Editar meta' : 'Nova meta de economia'}
+      title={goalToEdit ? 'Editar meta' : 'Nova meta'}
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="goal-form" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? 'Salvando…' : 'Salvar meta'}
+          <button type="submit" form="goal-form" className="btn btn-primary" disabled={form.isSaving}>
+            {form.isSaving ? 'Salvando…' : 'Salvar meta'}
           </button>
         </>
       }
@@ -90,7 +87,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
       <form id="goal-form" onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor="goal-name" className="field-label">
-            Nome do objetivo <span className="required" aria-hidden="true">*</span>
+            O que você quer conquistar <span className="required" aria-hidden="true">*</span>
           </label>
           <input
             type="text"
@@ -98,6 +95,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
             className="input"
             placeholder="Ex.: Viagem de férias, Reserva de emergência"
             maxLength={80}
+            {...form.describe('goal-name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -105,43 +103,28 @@ export const GoalModal: React.FC<GoalModalProps> = ({
         </div>
 
         <div className="field-row">
-          <div className="field">
-            <label htmlFor="goal-target" className="field-label">
-              Valor pretendido (R$) <span className="required" aria-hidden="true">*</span>
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0.01"
-              id="goal-target"
-              className="input"
-              placeholder="Ex.: 5000,00"
-              value={targetAmount}
-              onChange={(e) => setTargetAmount(e.target.value)}
-              required
-            />
-          </div>
+          <AmountField
+            id="goal-target"
+            label="Quanto quer juntar (R$)"
+            value={targetAmount}
+            onChange={setTargetAmount}
+            form={form}
+            placeholder="Ex.: 5.000,00"
+          />
 
-          <div className="field">
-            <label htmlFor="goal-current" className="field-label">
-              Valor inicial guardado (R$)
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              id="goal-current"
-              className="input"
-              placeholder="0,00"
-              value={currentAmount}
-              onChange={(e) => setCurrentAmount(e.target.value)}
-            />
-          </div>
+          <AmountField
+            id="goal-current"
+            label="Quanto já guardou (R$)"
+            value={currentAmount}
+            onChange={setCurrentAmount}
+            form={form}
+            isRequired={false}
+          />
         </div>
 
         <div className="field">
           <label htmlFor="goal-date" className="field-label">
-            Data limite desejada
+            Até quando (opcional)
           </label>
           <input
             type="date"
@@ -154,11 +137,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
         <ColorPicker legend="Cor" value={color} onChange={setColor} />
 
-        {errorMsg && (
-          <div className="form-error" role="alert">
-            {errorMsg}
-          </div>
-        )}
+        <FormError form={form} />
       </form>
     </Modal>
   );

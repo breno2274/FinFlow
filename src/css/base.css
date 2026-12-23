@@ -35,6 +35,11 @@ strong {
   outline-offset: 3px;
 }
 
+/* O foco vai para o conteudo a cada tela nova so para o leitor de tela e o teclado seguirem dali */
+[tabindex='-1']:focus {
+  outline: 0;
+}
+
 ::selection {
   background: var(--teal);
   color: var(--on-color);

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { FormError } from '../forms/FormError';
 import { useSubmit } from '../../hooks/useSubmit';
 import { TypeSwitch } from '../forms/TypeSwitch';
 import { ColorPicker } from '../forms/ColorPicker';
@@ -26,31 +27,27 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
   const [name, setName] = useState('');
   const [type, setType] = useState<TransactionType>(defaultType);
   const [color, setColor] = useState(PALETTE[0].value);
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const form = useSubmit();
 
   useEffect(() => {
+    form.clearError();
     if (categoryToEdit) {
       setName(categoryToEdit.name);
       setType(categoryToEdit.type);
       setColor(categoryToEdit.color || PALETTE[0].value);
-      setErrorMsg('');
     } else {
       setName('');
       setType(defaultType);
       setColor(PALETTE[0].value);
-      setErrorMsg('');
     }
   }, [categoryToEdit, defaultType, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setErrorMsg('Informe o nome da categoria.');
-      return;
-    }
+    if (!name.trim()) return form.fail('Digite o nome da categoria.', 'cat-name');
 
     const values = { name: name.trim(), type, color };
-    submit(() => (categoryToEdit ? updateCategory(categoryToEdit.id, values) : createCategory(values)), onClose);
+    form.submit(() => (categoryToEdit ? updateCategory(categoryToEdit.id, values) : createCategory(values)), onClose);
   };
 
   return (
@@ -63,8 +60,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="category-form" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? 'Salvando…' : 'Salvar categoria'}
+          <button type="submit" form="category-form" className="btn btn-primary" disabled={form.isSaving}>
+            {form.isSaving ? 'Salvando…' : 'Salvar categoria'}
           </button>
         </>
       }
@@ -80,6 +77,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             className="input"
             placeholder="Ex.: Educação, Assinaturas, Freelance"
             maxLength={60}
+            {...form.describe('cat-name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -90,11 +88,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
 
         <ColorPicker legend="Cor" value={color} onChange={setColor} />
 
-        {errorMsg && (
-          <div className="form-error" role="alert">
-            {errorMsg}
-          </div>
-        )}
+        <FormError form={form} />
       </form>
     </Modal>
   );

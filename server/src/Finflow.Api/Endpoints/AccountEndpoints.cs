@@ -18,10 +18,12 @@ internal static class AccountEndpoints
         var account = api.MapGroup("/account");
         account.MapPost("/register", RegisterAsync).AllowAnonymous().RequireRateLimiting(RateLimits.Registration);
         account.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(RateLimits.Credentials);
+        account.MapPost("/recover", RecoverAsync).AllowAnonymous().RequireRateLimiting(RateLimits.Credentials);
         account.MapPost("/logout", LogoutAsync);
         account.MapPost("/logout-all", LogoutAllAsync);
         account.MapPut("/profile", UpdateProfileAsync);
         account.MapPost("/password", ChangePasswordAsync).RequireRateLimiting(RateLimits.Credentials);
+        account.MapPost("/recovery-code", CreateRecoveryCodeAsync).RequireRateLimiting(RateLimits.Credentials);
         account.MapPost("/delete", DeleteAsync).RequireRateLimiting(RateLimits.Credentials);
     }
 
@@ -53,13 +55,14 @@ internal static class AccountEndpoints
         {
             throw new DomainException(
                 "accounts_full",
-                "O Finflow atingiu o número máximo de contas. A demonstração continua aberta.",
+                "O Finflow não está aceitando contas novas no momento.",
                 DomainErrorKind.Conflict);
         }
 
         var now = clock.GetUtcNow();
         var user = User.Create(email, emailHash, request.Name, now);
         user.SetPasswordHash(await passwords.HashAsync(request.Password, cancellationToken));
+        var recoveryCode = await RenewRecoveryCodeAsync(user, passwords, cancellationToken);
 
         // O contexto guarda tudo em uma unica transacao: ou a conta nasce completa, ou nao nasce
         db.Access.ActAs(user.Id);
@@ -69,7 +72,7 @@ internal static class AccountEndpoints
         db.Sessions.Add(Session.Start(user.Id, SessionToken.Issue(http.Response), now));
         await db.SaveChangesAsync(cancellationToken);
 
-        return TypedResults.Ok(await db.ReadAllAsync(cancellationToken));
+        return TypedResults.Ok(new RegisterResponse(recoveryCode, await db.ReadAllAsync(cancellationToken)));
     }
 
     private static async Task<IResult> LoginAsync(
@@ -111,6 +114,70 @@ internal static class AccountEndpoints
         return TypedResults.Ok(await db.ReadAllAsync(cancellationToken));
     }
 
+    /// <summary>
+    /// Troca a senha de quem a esqueceu, usando o codigo guardado no cadastro. O codigo vale uma vez so
+    /// e a resposta traz o proximo. A pessoa entra em seguida com a senha nova.
+    /// </summary>
+    private static async Task<IResult> RecoverAsync(
+        RecoverRequest request,
+        FinflowDbContext db,
+        EmailIndex emails,
+        PasswordHasher passwords,
+        IBreachedPasswords breached,
+        LoginThrottle throttle,
+        HttpContext http,
+        CancellationToken cancellationToken)
+    {
+        var emailHash = emails.Compute(EmailAddress.Require(request.Email));
+        throttle.Register(emailHash, http, SecretKind.RecoveryCode);
+
+        db.Access.LookUp(emailHash);
+        var user = await db.Users.SingleOrDefaultAsync(row => row.EmailHash == emailHash, cancellationToken);
+
+        // A mesma resposta para e-mail inexistente, conta sem codigo e codigo errado
+        var code = RecoveryCode.Read(request.Code);
+        if (code is null || !await passwords.VerifyAsync(code, user?.RecoveryHash, cancellationToken))
+        {
+            throw RecoveryFailed();
+        }
+
+        db.Access.ActAs(user!.Id);
+        await RequireStrongPasswordAsync(request.NewPassword, user.Email, breached, cancellationToken);
+        var usedHash = user.RecoveryHash;
+        var passwordHash = await passwords.HashAsync(request.NewPassword, cancellationToken);
+
+        return await db.ChangeAccountAsync<IResult>(async () =>
+        {
+            // Com a conta travada, um segundo pedido com o mesmo codigo ja encontra o resumo trocado
+            await db.Entry(user).ReloadAsync(cancellationToken);
+            if (user.RecoveryHash != usedHash)
+            {
+                throw RecoveryFailed();
+            }
+
+            user.SetPasswordHash(passwordHash);
+            var nextCode = await RenewRecoveryCodeAsync(user, passwords, cancellationToken);
+            await EndAllSessionsAsync(db, cancellationToken);
+            SessionToken.Clear(http.Response);
+            return TypedResults.Ok(new RecoveryCodeResponse(nextCode));
+        }, cancellationToken);
+    }
+
+    private static async Task<IResult> CreateRecoveryCodeAsync(
+        ConfirmPasswordRequest request,
+        FinflowDbContext db,
+        PasswordHasher passwords,
+        LoginThrottle throttle,
+        HttpContext http,
+        CancellationToken cancellationToken)
+    {
+        var user = await db.CurrentUserAsync(cancellationToken);
+        await RequireOwnPasswordAsync(passwords, throttle, request.Password, user, http, cancellationToken);
+        var code = await RenewRecoveryCodeAsync(user, passwords, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        return TypedResults.Ok(new RecoveryCodeResponse(code));
+    }
+
     private static async Task<IResult> LogoutAsync(FinflowDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         var tokenHash = SessionToken.ReadHash(http.Request);
@@ -136,7 +203,7 @@ internal static class AccountEndpoints
         user.Rename(request.Name);
         preferences.Update(request.Theme);
         await db.SaveChangesAsync(cancellationToken);
-        return TypedResults.Ok(new ProfileResponse(user.Name, user.Email, preferences.Theme));
+        return TypedResults.Ok(ProfileResponse.From(user, preferences));
     }
 
     private static async Task<IResult> ChangePasswordAsync(
@@ -164,7 +231,7 @@ internal static class AccountEndpoints
     }
 
     private static async Task<IResult> DeleteAsync(
-        DeleteAccountRequest request,
+        ConfirmPasswordRequest request,
         FinflowDbContext db,
         PasswordHasher passwords,
         LoginThrottle throttle,
@@ -183,6 +250,17 @@ internal static class AccountEndpoints
         var userId = db.CurrentUserId();
         return db.Sessions.Where(session => session.UserId == userId).ExecuteDeleteAsync(cancellationToken);
     }
+
+    /// <summary>Guarda o resumo de um codigo novo, que passa a valer no lugar do anterior, e devolve o codigo.</summary>
+    private static async Task<string> RenewRecoveryCodeAsync(User user, PasswordHasher passwords, CancellationToken cancellationToken)
+    {
+        var code = RecoveryCode.Create();
+        user.SetRecoveryHash(await passwords.HashAsync(RecoveryCode.Read(code)!, cancellationToken));
+        return code;
+    }
+
+    private static DomainException RecoveryFailed() =>
+        new("recovery_failed", "E-mail ou código de recuperação incorretos. Confira os dois e tente de novo.");
 
     private static async Task RequireStrongPasswordAsync(
         string password,
@@ -210,7 +288,7 @@ internal static class AccountEndpoints
         throttle.Register(user.EmailHash, http);
         if (!await IsPasswordAsync(passwords, password, user, cancellationToken))
         {
-            throw new DomainException("password_wrong", "A senha atual não confere.");
+            throw new DomainException("password_wrong", "A senha atual está incorreta.");
         }
     }
 

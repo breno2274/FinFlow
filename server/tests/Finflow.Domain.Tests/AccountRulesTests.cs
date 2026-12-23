@@ -48,12 +48,12 @@ public class AccountRulesTests
         Assert.True(session.IsActive(Now + Session.IdleLimit - TimeSpan.FromSeconds(1)));
         Assert.False(session.IsActive(Now + Session.IdleLimit));
 
-        for (var day = 1; day <= 29; day++)
+        for (var day = 100; day <= 300; day += 100)
         {
             Assert.True(session.Touch(Now.AddDays(day)));
         }
 
-        Assert.True(session.IsActive(Now.AddDays(29.9)));
+        Assert.True(session.IsActive(Now.AddDays(399.9)));
         Assert.False(session.IsActive(Now + Session.TotalLimit));
     }
 
@@ -65,4 +65,29 @@ public class AccountRulesTests
         Assert.False(session.Touch(Now.AddMinutes(59)));
         Assert.True(session.Touch(Now.AddMinutes(61)));
     }
+
+    [Fact]
+    public void Codigo_de_recuperacao_e_sorteado_e_facil_de_copiar()
+    {
+        var codes = Enumerable.Range(0, 200).Select(_ => RecoveryCode.Create()).ToList();
+
+        Assert.All(codes, code => Assert.Matches("^([0-9A-HJKMNP-TV-Z]{4}-){3}[0-9A-HJKMNP-TV-Z]{4}$", code));
+        Assert.Equal(codes.Count, codes.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("ABCD-EFGH-JKMN-0123")]
+    [InlineData(" abcd efgh jkmn 0123 ")]
+    [InlineData("abcdefghjkmnoi23")]
+    public void Codigo_de_recuperacao_aceita_o_jeito_de_cada_um_digitar(string typed) =>
+        Assert.Equal("ABCDEFGHJKMN0123", RecoveryCode.Read(typed));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("ABCD-EFGH-JKMN-012")]
+    [InlineData("ABCD-EFGH-JKMN-01234")]
+    [InlineData("UUUU-EFGH-JKMN-0123")]
+    [InlineData("ÁBCD-EFGH-JKMN-0123")]
+    public void Texto_que_nao_e_codigo_de_recuperacao_e_recusado(string? typed) => Assert.Null(RecoveryCode.Read(typed));
 }

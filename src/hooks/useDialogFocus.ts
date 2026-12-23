@@ -1,6 +1,8 @@
-// Mantem o teclado dentro de janelas e menus abertos e devolve o foco ao botao de origem
+// Mantem o teclado dentro de janelas e menus abertos e devolve o foco ao botao de origem.
+// Se ele sumiu, como ao excluir a linha em que estava, o foco vai para o comeco do conteudo
 
 import { RefObject, useEffect, useRef } from 'react';
+import { focusContent } from '../utils/focus';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea';
 
@@ -49,6 +51,7 @@ export function useDialogFocus(
       window.removeEventListener('keydown', handleKeyDown);
       document.body.classList.remove('is-locked');
       if (opener?.isConnected) opener.focus({ preventScroll: true });
+      else focusContent();
     };
   }, [isActive]);
 }

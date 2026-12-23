@@ -2,12 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { AmountField } from '../forms/AmountField';
+import { FormError } from '../forms/FormError';
 import { useSubmit } from '../../hooks/useSubmit';
 import { TypeSwitch } from '../forms/TypeSwitch';
 import { Transaction, TransactionType } from '../../types';
 import { listCategories } from '../../services/categoryService';
 import { createTransaction, updateTransaction } from '../../services/transactionService';
 import { getTodayISO } from '../../utils/dates';
+import { parseAmount, toAmountInput } from '../../utils/format';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -15,6 +18,10 @@ interface TransactionModalProps {
   transactionToEdit?: Transaction | null;
   defaultType?: TransactionType;
 }
+
+// Uma descricao cheia de numeros costuma ser um cartao ou documento, que nao deve ficar guardado aqui
+const MAX_DIGITS = 5;
+const countDigits = (text: string): number => (text.match(/\d/g) || []).length;
 
 // Controla o estado interno do formulario de lancamentos validando valores obrigatorios
 export const TransactionModal: React.FC<TransactionModalProps> = ({
@@ -29,89 +36,51 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [date, setDate] = useState(getTodayISO());
   const [categoryId, setCategoryId] = useState('');
   const [notes, setNotes] = useState('');
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const form = useSubmit();
 
   // Categorias disponiveis filtradas conforme o tipo de movimentacao selecionado
   const availableCategories = listCategories(type);
 
   // Preenche os campos caso esteja em modo de edicao ou reseta para um novo registro
   useEffect(() => {
+    form.clearError();
     if (transactionToEdit) {
       setType(transactionToEdit.type);
       setDescription(transactionToEdit.description);
-      setAmount(String(transactionToEdit.amount));
+      setAmount(toAmountInput(transactionToEdit.amount));
       setDate(transactionToEdit.date);
       setCategoryId(transactionToEdit.categoryId);
       setNotes(transactionToEdit.notes || '');
-      setErrorMsg('');
     } else {
       setType(defaultType);
       setDescription('');
       setAmount('');
       setDate(getTodayISO());
       setNotes('');
-      setErrorMsg('');
-      const defaultCats = listCategories(defaultType);
-      if (defaultCats.length > 0) {
-        setCategoryId(defaultCats[0].id);
-      }
+      setCategoryId('');
     }
   }, [transactionToEdit, defaultType, isOpen]);
 
-  // Atualiza a categoria padrao sempre que o usuario alternar entre receita e despesa
+  // As categorias de despesa nao servem para receita, entao a escolha recomeca
   const handleTypeChange = (newType: TransactionType) => {
     setType(newType);
-    const cats = listCategories(newType);
-    if (cats.length > 0) {
-      setCategoryId(cats[0].id);
-    } else {
-      setCategoryId('');
-    }
-  };
-
-  // Valida a digitacao da descricao limitando a no maximo 5 digitos numericos
-  const handleDescriptionChange = (val: string) => {
-    const digitCount = (val.match(/\d/g) || []).length;
-    if (digitCount > 5) {
-      setErrorMsg('A descrição pode conter no máximo 5 dígitos numéricos.');
-      return;
-    }
-    setErrorMsg('');
-    setDescription(val);
+    setCategoryId('');
   };
 
   // Valida e grava a transacao
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!description.trim()) {
-      setErrorMsg('Informe a descrição da movimentação.');
-      return;
+    if (!description.trim()) return form.fail('Digite o que foi. Ex.: Supermercado.', 'tx-description');
+    if (countDigits(description) > MAX_DIGITS) {
+      return form.fail(`Use no máximo ${MAX_DIGITS} números na descrição.`, 'tx-description');
     }
+    const value = parseAmount(amount);
+    if (!value) return form.fail('Digite o valor em reais. Ex.: 45,90.', 'tx-amount');
+    if (!date) return form.fail('Escolha a data.', 'tx-date');
+    if (!categoryId) return form.fail('Escolha uma categoria. Se não houver nenhuma, crie uma em Categorias.', 'tx-category');
 
-    const digitCount = (description.match(/\d/g) || []).length;
-    if (digitCount > 5) {
-      setErrorMsg('A descrição pode conter no máximo 5 dígitos numéricos.');
-      return;
-    }
-
-    const numAmount = parseFloat(amount.replace(',', '.'));
-    if (isNaN(numAmount) || numAmount <= 0) {
-      setErrorMsg('Informe um valor monetário positivo maior que zero.');
-      return;
-    }
-
-    if (!date) {
-      setErrorMsg('Informe a data da movimentação.');
-      return;
-    }
-
-    if (!categoryId) {
-      setErrorMsg('Selecione uma categoria para a transação.');
-      return;
-    }
-
-    const values = { description: description.trim(), amount: numAmount, type, categoryId, date, notes: notes.trim() };
-    submit(() => (transactionToEdit ? updateTransaction(transactionToEdit.id, values) : createTransaction(values)), onClose);
+    const values = { description: description.trim(), amount: value, type, categoryId, date, notes: notes.trim() };
+    form.submit(() => (transactionToEdit ? updateTransaction(transactionToEdit.id, values) : createTransaction(values)), onClose);
   };
 
   return (
@@ -124,14 +93,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="transaction-form" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? 'Salvando…' : (transactionToEdit ? 'Salvar alterações' : 'Salvar transação')}
+          <button type="submit" form="transaction-form" className="btn btn-primary" disabled={form.isSaving}>
+            {form.isSaving ? 'Salvando…' : (transactionToEdit ? 'Salvar alterações' : 'Salvar transação')}
           </button>
         </>
       }
     >
       <form id="transaction-form" onSubmit={handleSubmit} noValidate>
-        <TypeSwitch legend="Tipo de movimentação" value={type} onChange={handleTypeChange} />
+        <TypeSwitch legend="Você gastou ou recebeu?" value={type} onChange={handleTypeChange} />
 
         <div className="field">
           <label htmlFor="tx-description" className="field-label">
@@ -143,32 +112,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             className="input"
             placeholder="Ex.: Supermercado, Salário, Internet"
             maxLength={120}
+            {...form.describe('tx-description', 'tx-description-hint')}
             value={description}
-            onChange={(e) => handleDescriptionChange(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             required
           />
-          <span className="field-hint">
-            Apenas texto ou com no máximo 5 dígitos numéricos.
-          </span>
+          <span id="tx-description-hint" className="field-hint">Não escreva números de cartão ou de documento.</span>
         </div>
 
         <div className="field-row">
-          <div className="field">
-            <label htmlFor="tx-amount" className="field-label">
-              Valor (R$) <span className="required" aria-hidden="true">*</span>
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0.01"
-              id="tx-amount"
-              className="input"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
-          </div>
+          <AmountField id="tx-amount" label="Valor (R$)" value={amount} onChange={setAmount} form={form} />
 
           <div className="field">
             <label htmlFor="tx-date" className="field-label">
@@ -178,6 +131,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               type="date"
               id="tx-date"
               className="input"
+              {...form.describe('tx-date')}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
@@ -192,10 +146,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <select
             id="tx-category"
             className="input"
+            {...form.describe('tx-category')}
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             required
           >
+            <option value="" disabled>Escolha uma categoria</option>
             {availableCategories.map(cat => (
               <option key={cat.id} value={cat.id}>
                 {cat.name}
@@ -213,17 +169,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             className="input"
             rows={2}
             maxLength={500}
-            placeholder="Anotações contextuais sobre esta movimentação..."
+            placeholder="Algo que queira lembrar depois"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>
 
-        {errorMsg && (
-          <div className="form-error" role="alert">
-            {errorMsg}
-          </div>
-        )}
+        <FormError form={form} />
       </form>
     </Modal>
   );

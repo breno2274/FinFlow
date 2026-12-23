@@ -11,7 +11,7 @@ O Finflow tem três partes, cada uma em um provedor gratuito:
 
 | Parte | Pasta | Onde roda | Papel |
 |---|---|---|---|
-| Site | `src/` | Cloudflare (arquivos estáticos) | Telas, regras de exibição e demonstração |
+| Site | `src/` | Cloudflare (arquivos estáticos) | Telas e regras de exibição |
 | Borda | `edge/` | Cloudflare (Worker) | Confere e repassa `/api`; mantém o servidor acordado |
 | Servidor | `server/` | Render (container) | Contas, regras, cifra e acesso ao banco |
 | Banco | migrações em `server/src/Finflow.Data/` | Neon (PostgreSQL) | Guarda os dados, isolados por pessoa |
@@ -19,7 +19,7 @@ O Finflow tem três partes, cada uma em um provedor gratuito:
 Diagramas:
 
 - [Partes e ligações](diagramas/arquitetura.mmd)
-- [Caminho de um lançamento](diagramas/fluxo-de-dados.mmd)
+- [Caminho de uma transação](diagramas/fluxo-de-dados.mmd)
 - [Navegação](diagramas/fluxo-de-navegacao.mmd)
 - [Banco de dados](diagramas/modelo-de-dados.mmd)
 
@@ -36,20 +36,15 @@ O porquê das escolhas do servidor está em [`backend/desenho.md`](backend/desen
 
 ### 2.1. De onde vêm os dados
 
-As telas leem tudo de `storage.ts`, que guarda os dados **em memória**. Quem grava é o repositório aberto:
+As telas leem tudo de `storage.ts`, que guarda os dados **em memória**. Quem grava é o servidor, por `accountApi.ts`, que também converte os formatos. Nada da conta vai para o LocalStorage.
 
-| Modo | Repositório | Onde fica gravado |
-|---|---|---|
-| Demonstração | `localRepository.ts` | LocalStorage deste navegador. Nenhum pedido ao servidor |
-| Conta | `remoteRepository.ts` | Servidor. Nada da conta vai para o LocalStorage |
+A memória só muda **depois** que o servidor confirma. Se a gravação falha, a janela continua aberta com o motivo e as telas seguem mostrando o que está de fato gravado.
 
-A memória só muda **depois** que o repositório confirma. Se a gravação falha, a janela continua aberta com o motivo e as telas seguem mostrando o que está de fato gravado.
-
-`session.ts` escolhe o modo, abre e fecha a conta. `SessionGate.tsx` segura as telas internas até os dados chegarem e avisa quando o servidor está acordando.
+`session.ts` abre, fecha e recupera a conta. `SessionGate.tsx` fica na frente das telas internas: pergunta ao servidor se há uma conta aberta neste navegador, mostra a espera e leva à entrada quem não tem.
 
 ### 2.2. Regras repetidas de propósito
 
-Nome único de categoria, um orçamento por categoria e mês e categoria em uso valem no site e no servidor. No site elas dão resposta imediata e cobrem a demonstração; no servidor elas são a garantia.
+Nome único de categoria, um orçamento por categoria e mês e categoria em uso valem no site e no servidor. No site elas dão resposta imediata; no servidor elas são a garantia.
 
 ---
 
@@ -58,7 +53,7 @@ Nome único de categoria, um orçamento por categoria e mês e categoria em uso 
 `worker.ts` só recebe `/api/*`. Os arquivos do site saem direto do Cloudflare. Para cada pedido, ele:
 
 1. recusa caminho, método, origem ou tamanho fora do esperado;
-2. limita o ritmo por endereço, com limite menor para entrar e cadastrar;
+2. limita o ritmo por endereço, com limite menor para entrar, cadastrar e recuperar a senha;
 3. monta os cabeçalhos do zero, com o segredo da borda e o IP visto pelo Cloudflare;
 4. repassa ao servidor e devolve só os cabeçalhos conhecidos.
 

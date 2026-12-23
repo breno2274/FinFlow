@@ -12,6 +12,7 @@ erDiagram
         bytea email_cipher "cifrado"
         bytea name_cipher "cifrado"
         text password_hash "PBKDF2"
+        text recovery_hash "PBKDF2, opcional"
         timestamptz created_at
     }
     SESSIONS {

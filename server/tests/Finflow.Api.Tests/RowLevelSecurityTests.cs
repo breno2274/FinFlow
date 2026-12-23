@@ -63,6 +63,7 @@ public class RowLevelSecurityTests(ServerFixture server)
     [InlineData("TRUNCATE transactions")]
     [InlineData("SET ROLE finflow_owner")]
     [InlineData("UPDATE users SET email_hash = ''")]
+    [InlineData("UPDATE users SET created_at = now()")]
     [InlineData("SELECT * FROM \"__EFMigrationsHistory\"")]
     public async Task O_usuario_da_api_nao_tem_poder_de_administrador(string sql)
     {

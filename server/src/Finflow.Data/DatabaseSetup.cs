@@ -21,7 +21,7 @@ public static partial class DatabaseSetup
         GRANT USAGE ON SCHEMA public TO {AppRole};
 
         GRANT SELECT, INSERT, DELETE ON users TO {AppRole};
-        GRANT UPDATE (name_cipher, password_hash) ON users TO {AppRole};
+        GRANT UPDATE (name_cipher, password_hash, recovery_hash) ON users TO {AppRole};
         GRANT SELECT, INSERT, DELETE ON sessions TO {AppRole};
         GRANT UPDATE (last_seen_at) ON sessions TO {AppRole};
         GRANT SELECT, INSERT, UPDATE ON preferences TO {AppRole};

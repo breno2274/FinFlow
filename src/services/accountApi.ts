@@ -1,8 +1,10 @@
-// Conta: os dados ficam no servidor. Aqui os formatos do site e da API sao convertidos um no outro
+// Dados da conta no servidor. Aqui os formatos do site e da API sao convertidos um no outro
 
-import { Budget, Category, FinanceData, FinflowData, Goal, Profile, Records, Transaction } from '../types';
+import { Budget, Category, FinflowData, Goal, Profile, Records, Transaction } from '../types';
 import { request } from './api';
-import { Collection, Repository } from './repository';
+
+export type Collection = keyof Records;
+export type Values<K extends Collection> = Omit<Records[K], 'id'>;
 
 // O servidor so trabalha com centavos inteiros
 const toCents = (amount: number): number => Math.round(amount * 100);
@@ -60,7 +62,7 @@ const writers = {
 const read = <K extends Collection>(collection: K, row: unknown): Records[K] =>
   (readers[collection] as (row: unknown) => Records[K])(row);
 
-const write = <K extends Collection>(collection: K, record: Omit<Records[K], 'id'>): unknown =>
+const write = <K extends Collection>(collection: K, record: Values<K>): unknown =>
   (writers[collection] as (record: unknown) => unknown)(record);
 
 export function readData(data: ApiData): FinflowData {
@@ -73,25 +75,18 @@ export function readData(data: ApiData): FinflowData {
   };
 }
 
-export const remoteRepository: Repository = {
-  create: async (collection, values) =>
-    read(collection, await request('POST', `/${collection}`, { body: write(collection, values) })),
-  update: async (collection, record) =>
-    read(collection, await request('PUT', `/${collection}/${record.id}`, { body: write(collection, record) })),
-  remove: (collection, id) => request('DELETE', `/${collection}/${id}`),
-  contribute: async (goal, amount) =>
-    read('goals', await request('POST', `/goals/${goal.id}/contributions`, { body: { amountCents: toCents(amount) } })),
-  clear: () => request('POST', '/data/clear'),
-  replaceAll: async (data: FinanceData) => {
-    const { profile: _profile, ...saved } = readData(await request<ApiData>('POST', '/data/import', {
-      body: {
-        categories: data.categories.map(row => ({ id: row.id, ...writers.categories(row) })),
-        transactions: data.transactions.map(writers.transactions),
-        budgets: data.budgets.map(writers.budgets),
-        goals: data.goals.map(writers.goals)
-      }
-    }));
-    return saved;
-  },
-  saveProfile: ({ name, theme }) => request<Profile>('PUT', '/account/profile', { body: { name, theme } })
-};
+export const sendNew = async <K extends Collection>(collection: K, values: Values<K>): Promise<Records[K]> =>
+  read(collection, await request('POST', `/${collection}`, { body: write(collection, values) }));
+
+export const sendChange = async <K extends Collection>(collection: K, record: Records[K]): Promise<Records[K]> =>
+  read(collection, await request('PUT', `/${collection}/${record.id}`, { body: write(collection, record as unknown as Values<K>) }));
+
+export const sendRemoval = (collection: Collection, id: string): Promise<void> => request('DELETE', `/${collection}/${id}`);
+
+export const sendContribution = async (goalId: string, amount: number): Promise<Goal> =>
+  read('goals', await request('POST', `/goals/${goalId}/contributions`, { body: { amountCents: toCents(amount) } }));
+
+export const sendClear = (): Promise<void> => request('POST', '/data/clear');
+
+export const sendProfile = ({ name, theme }: Profile): Promise<Profile> =>
+  request('PUT', '/account/profile', { body: { name, theme } });

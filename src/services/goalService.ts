@@ -23,7 +23,7 @@ export function deleteGoal(id: string): Promise<void> {
   return removeRecord('goals', id);
 }
 
-// Soma um aporte ao valor ja guardado. Na conta quem soma e o servidor
+// Soma um aporte ao valor ja guardado. Quem soma e o servidor
 export function addGoalContribution(id: string, amount: number): Promise<Goal> {
   return contributeToGoal(id, amount);
 }

@@ -1,4 +1,4 @@
-// Relatorios analiticos com comparativo mensal de receitas versus despesas e distribuicao por categoria
+// Totais do periodo, meses lado a lado e despesas por categoria
 
 import React, { useState } from 'react';
 import { getMonthlyCashFlow, getCategoryExpenseDistribution, getReportKPIs } from '../services/reportService';
@@ -22,7 +22,7 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Relatórios', 'financeiros']} lead="Transforme movimentações em tendências para entender seus hábitos.">
+      <PageHead lines={['Seus', 'relatórios']} lead="Compare os meses e veja para onde o dinheiro foi.">
         <select
           className="input"
           aria-label="Período do relatório"
@@ -35,19 +35,19 @@ export const ReportsPage: React.FC = () => {
         </select>
       </PageHead>
 
-      <section className="kpis" aria-label="Totais do período analisado">
+      <section className="kpis" aria-label="Totais do período">
         <div>
           <h2 className="field-label">Receitas</h2>
           <p className="tee-value money is-gain">{formatCurrency(kpis.totalIncome)}</p>
-          <p className="panel-note">Entradas no período</p>
+          <p className="panel-note">Tudo o que entrou</p>
         </div>
         <div>
           <h2 className="field-label">Despesas</h2>
           <p className="tee-value money is-out">{formatCurrency(kpis.totalExpense)}</p>
-          <p className="panel-note">Saídas no período</p>
+          <p className="panel-note">Tudo o que saiu</p>
         </div>
         <div className="inverted">
-          <h2 className="field-label">Economia líquida</h2>
+          <h2 className="field-label">Saldo do período</h2>
           <p className="tee-value money">{formatCurrency(kpis.netSavings)}</p>
           <p className="panel-note">{kpis.netSavings >= 0 ? 'Sobrou no período' : 'Faltou no período'}</p>
         </div>
@@ -68,7 +68,7 @@ export const ReportsPage: React.FC = () => {
             <span className="panel-note">Despesas por categoria</span>
           </div>
           {categoriesDist.length === 0 ? (
-            <p className="muted">Nenhuma despesa registrada no período.</p>
+            <p className="muted">Nenhuma despesa anotada nesses meses.</p>
           ) : (
             <ul className="distribution">
               {categoriesDist.map((cat: CategoryDistribution) => (
@@ -82,7 +82,7 @@ export const ReportsPage: React.FC = () => {
                       {formatCurrency(cat.amount)} <span className="muted">{formatPercent(cat.percentage)}</span>
                     </span>
                   </div>
-                  <Scale percentage={cat.percentage} label={`Participação de ${cat.categoryName}`} />
+                  <Scale percentage={cat.percentage} label={`${cat.categoryName} no total de despesas`} />
                 </li>
               ))}
             </ul>

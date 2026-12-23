@@ -37,8 +37,18 @@ internal sealed class ApiClient
 
     public string Password { get; } = $"frase longa {RandomNumberGenerator.GetHexString(8)}";
 
-    public async Task<JsonNode> RegisterAsync() =>
-        await OkAsync(await PostAsync("/api/account/register", new { name = Name, email = Email, password = Password, theme = "light" }));
+    /// <summary>Codigo recebido no cadastro, que a pessoa guardaria fora do Finflow.</summary>
+    public string RecoveryCode { get; private set; } = "";
+
+    public async Task<JsonNode> RegisterAsync()
+    {
+        var answer = await OkAsync(await PostAsync("/api/account/register", new { name = Name, email = Email, password = Password, theme = "light" }));
+        RecoveryCode = (string)answer["recoveryCode"]!;
+        return answer["data"]!;
+    }
+
+    public Task<HttpResponseMessage> RecoverAsync(string email, string code, string newPassword) =>
+        PostAsync("/api/account/recover", new { email, code, newPassword });
 
     public Task<HttpResponseMessage> LoginAsync(string? email = null, string? password = null) =>
         PostAsync("/api/account/login", new { email = email ?? Email, password = password ?? Password });

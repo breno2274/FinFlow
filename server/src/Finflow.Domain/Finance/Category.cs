@@ -46,7 +46,7 @@ public sealed class Category : IOwned
     public bool HasSameNameAs(string? name, TransactionType type) =>
         Type == type && string.Equals(Name, name?.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Categorias de uma conta nova, iguais as da demonstracao.</summary>
+    /// <summary>Categorias de uma conta nova.</summary>
     public static IReadOnlyList<Category> Defaults(Guid userId) =>
     [
         Create(userId, "Salário", TransactionType.Income, "#329B76"),

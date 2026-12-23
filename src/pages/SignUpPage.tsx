@@ -1,39 +1,52 @@
-// Cadastro de uma conta nova
+// Cadastro de uma conta nova. Termina no codigo que devolve o acesso a quem esquecer a senha
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccessLayout } from '../components/layout/AccessLayout';
+import { EmailField } from '../components/forms/EmailField';
+import { FormError } from '../components/forms/FormError';
 import { MIN_PASSWORD, PASSWORD_HINT, PasswordField } from '../components/forms/PasswordField';
+import { RecoveryCode } from '../components/forms/RecoveryCode';
 import { useSubmit } from '../hooks/useSubmit';
-import { readOwnDemoData } from '../services/localRepository';
-import { openDemo, signUp } from '../services/session';
+import { hasSavedSession, signUp } from '../services/session';
 import { getSavedTheme } from '../utils/theme';
 
 export const SignUpPage: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [hasDemo] = useState(() => readOwnDemoData() !== null);
-  const [bringDemo, setBringDemo] = useState(false);
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const [recoveryCode, setRecoveryCode] = useState('');
+  const form = useSubmit();
+
+  useEffect(() => {
+    if (hasSavedSession()) window.location.replace('#/dashboard');
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      setErrorMsg('Preencha o nome e o e-mail.');
-      return;
-    }
+    if (!name.trim()) return form.fail('Digite como quer ser chamado.', 'signup-name');
+    if (!email.trim()) return form.fail('Digite o seu e-mail.', 'signup-email');
     if (password.length < MIN_PASSWORD) {
-      setErrorMsg(`A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`);
-      return;
+      return form.fail(`A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`, 'signup-password');
     }
-    submit(
-      () => signUp({ name: name.trim(), email: email.trim(), password, theme: getSavedTheme(), bringDemo }),
-      () => { window.location.hash = '#/dashboard'; }
-    );
+    form.submit(async () => {
+      setRecoveryCode(await signUp({ name: name.trim(), email: email.trim(), password, theme: getSavedTheme() }));
+    });
   };
 
+  if (recoveryCode) {
+    return (
+      <AccessLayout
+        title="Conta criada"
+        lead="Guarde este código. Se você esquecer a senha, é com ele que você volta para a sua conta. Ele não aparece de novo."
+      >
+        <RecoveryCode code={recoveryCode} />
+        <a href="#/dashboard" className="btn btn-primary">Já guardei, continuar</a>
+      </AccessLayout>
+    );
+  }
+
   return (
-    <AccessLayout title="Criar conta" lead="Seus lançamentos em qualquer aparelho.">
+    <AccessLayout title="Criar conta" lead="É grátis e funciona no celular e no computador.">
       <form onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor="signup-name" className="field-label">Como quer ser chamado</label>
@@ -43,44 +56,28 @@ export const SignUpPage: React.FC = () => {
             className="input"
             autoComplete="given-name"
             maxLength={60}
+            {...form.describe('signup-name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
         </div>
-        <div className="field">
-          <label htmlFor="signup-email" className="field-label">E-mail</label>
-          <input
-            type="email"
-            id="signup-email"
-            className="input"
-            placeholder="voce@email.com"
-            autoComplete="username"
-            maxLength={254}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <PasswordField label="Senha" value={password} onChange={setPassword} autoComplete="new-password" hint={PASSWORD_HINT} />
-
-        {hasDemo && (
-          <label className="check">
-            <input type="checkbox" checked={bringDemo} onChange={(e) => setBringDemo(e.target.checked)} />
-            <span>Levar para a conta o que está na demonstração, incluindo os exemplos</span>
-          </label>
-        )}
-
-        {errorMsg && <div className="form-error" role="alert">{errorMsg}</div>}
-        <button type="submit" className="btn btn-primary" disabled={isSaving}>{isSaving ? 'Criando…' : 'Criar conta'}</button>
+        <EmailField id="signup-email" value={email} onChange={setEmail} form={form} />
+        <PasswordField
+          id="signup-password"
+          label="Senha"
+          value={password}
+          onChange={setPassword}
+          form={form}
+          autoComplete="new-password"
+          hint={PASSWORD_HINT}
+        />
+        <FormError form={form} />
+        <button type="submit" className="btn btn-primary" disabled={form.isSaving}>{form.isSaving ? 'Criando…' : 'Criar conta'}</button>
       </form>
 
       <p className="auth-note">
-        <strong>Guarde bem a senha.</strong> Ainda não há recuperação por e-mail: sem ela, não dá para abrir a conta.
-        <br />
         Já tem conta? <a href="#/login" className="link">Entrar</a>
-        <br />
-        Só quer conhecer? <a href="#/dashboard" className="link" onClick={openDemo}>Ver demonstração</a>
       </p>
     </AccessLayout>
   );

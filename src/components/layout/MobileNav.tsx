@@ -5,7 +5,6 @@ import { Brand } from '../brand/Brand';
 import { Icon, IconName } from '../common/Icon';
 import { FullMenu } from './FullMenu';
 import { APP_LINKS } from './navigation';
-import { useSession } from '../../services/session';
 
 const SHORTCUTS: Array<{ label: string; route: string; icon: IconName }> = [
   { label: 'Início', route: '#/dashboard', icon: 'painel' },
@@ -17,13 +16,12 @@ const SHORTCUTS: Array<{ label: string; route: string; icon: IconName }> = [
 // Os quatro destinos do dia a dia ficam ao alcance do polegar; o resto abre pelo botao Mais
 export const MobileNav: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isDemo = useSession().mode === 'demo';
   const isShortcut = SHORTCUTS.some(item => item.route === currentRoute);
 
   return (
     <>
       <div className="app-topbar">
-        <Brand />
+        <Brand isInApp />
       </div>
 
       <nav className="mobile-nav" aria-label="Atalhos">
@@ -41,6 +39,7 @@ export const MobileNav: React.FC<{ currentRoute: string }> = ({ currentRoute }) 
         <button
           type="button"
           className={`mobile-nav-item ${isShortcut ? '' : 'active'}`}
+          aria-haspopup="dialog"
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(true)}
         >
@@ -52,9 +51,9 @@ export const MobileNav: React.FC<{ currentRoute: string }> = ({ currentRoute }) 
       <FullMenu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        links={isDemo ? [...APP_LINKS, { label: 'Criar conta', route: '#/criar-conta' }] : APP_LINKS}
+        links={APP_LINKS}
         currentRoute={currentRoute}
-        note={isDemo ? 'Demonstração: os dados ficam só neste navegador.' : 'Seus dados estão guardados na sua conta.'}
+        note="Seus dados estão guardados na sua conta."
       />
     </>
   );

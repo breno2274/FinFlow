@@ -50,7 +50,7 @@ internal static class AccountQueries
         var goals = await db.Goals.AsNoTracking().OrderBy(row => row.Id).ToListAsync(cancellationToken);
 
         return new DataResponse(
-            new ProfileResponse(user.Name, user.Email, preferences.Theme),
+            ProfileResponse.From(user, preferences),
             [.. categories.Select(CategoryResponse.From)],
             [.. transactions.Select(TransactionResponse.From)],
             [.. budgets.Select(BudgetResponse.From)],

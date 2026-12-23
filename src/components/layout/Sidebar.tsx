@@ -2,20 +2,18 @@
 
 import React from 'react';
 import { getProfile } from '../../services/storage';
-import { useSession } from '../../services/session';
 import { useFinflowData } from '../../hooks/useFinflowData';
 import { Brand } from '../brand/Brand';
 import { APP_LINKS } from './navigation';
 
 export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
   useFinflowData();
-  const { mode } = useSession();
 
   return (
     <aside className="app-sidebar">
-      <Brand />
+      <Brand isInApp />
 
-      <nav className="sidebar-nav" aria-label="Navegação principal">
+      <nav className="sidebar-nav" aria-label="Menu principal">
         <ul>
           {APP_LINKS.map(link => (
             <li key={link.route}>
@@ -33,14 +31,7 @@ export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) =>
 
       <div className="sidebar-user">
         <strong>{getProfile().name}</strong>
-        {mode === 'account' ? (
-          <a href="#/configuracoes" className="link">Sua conta</a>
-        ) : (
-          <>
-            <span className="muted">Modo demonstração</span>
-            <a href="#/criar-conta" className="link">Criar conta</a>
-          </>
-        )}
+        <a href="#/configuracoes" className="link">Sua conta</a>
       </div>
     </aside>
   );

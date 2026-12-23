@@ -13,10 +13,12 @@ import { TransactionModal } from '../components/modals/TransactionModal';
 import { useFinflowData } from '../hooks/useFinflowData';
 import { Category, Transaction } from '../types';
 
-// Escreve a variacao do saldo contra o mes anterior
-function describeTrend(period: string, trend: number): string {
-  if (period === 'todos') return 'Soma de todas as transações';
-  return `${trend >= 0 ? '+' : ''}${trend}% comparado ao mês anterior`;
+// Compara em reais, que diz mais do que uma porcentagem
+function describeChange(period: string, change: number | null): string {
+  if (period === 'todos') return 'Soma de tudo o que você já anotou';
+  if (change === null) return 'Nada anotado no mês anterior para comparar';
+  if (Math.round(change * 100) === 0) return 'Igual ao mês anterior';
+  return `${formatCurrency(Math.abs(change))} ${change > 0 ? 'a mais' : 'a menos'} que no mês anterior`;
 }
 
 // Reune os indicadores financeiros mais importantes do usuario em tempo real
@@ -35,35 +37,35 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Olá,', `${getProfile().name}.`]} lead="Veja sua vida financeira em um só lugar.">
+      <PageHead lines={['Olá,', `${getProfile().name}.`]} lead="Veja quanto entrou, quanto saiu e quanto sobrou.">
         <select
           className="input"
-          aria-label="Filtrar por período"
+          aria-label="Mês mostrado"
           value={selectedPeriod}
           onChange={(e) => setSelectedPeriod(e.target.value)}
         >
           {getLastNMonths(6).map(m => (
             <option key={m.key} value={m.key}>{m.label}</option>
           ))}
-          <option value="todos">Todas as transações</option>
+          <option value="todos">Desde o começo</option>
         </select>
         <button type="button" className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
           Nova transação
         </button>
       </PageHead>
 
-      <section className="balance" aria-label="Indicadores financeiros">
+      <section className="balance" aria-label="Saldo e metas">
         <div>
-          <h2 className="field-label">Saldo do período</h2>
+          <h2 className="field-label">{selectedPeriod === 'todos' ? 'Saldo' : 'Saldo do mês'}</h2>
           <p className={`balance-value money ${summary.balance < 0 ? 'is-out' : ''}`}>{formatCurrency(summary.balance)}</p>
-          <p className="muted">{describeTrend(selectedPeriod, summary.balanceTrend)}</p>
+          <p className="muted">{describeChange(selectedPeriod, summary.balanceChange)}</p>
         </div>
 
         <a href="#/orcamentos" className="balance-goals">
           <GoalRing percentage={summary.goalsPercent} size={76} />
           <span>
-            <strong>Metas de economia</strong>
-            <span className="muted">Concluído do total</span>
+            <strong>Suas metas</strong>
+            <span className="muted">Quanto já guardou</span>
           </span>
         </a>
       </section>
@@ -84,7 +86,7 @@ export const DashboardPage: React.FC = () => {
       <div className="split-grid is-wide-left">
         <section>
           <div className="panel-head">
-            <h2 className="panel-title">Fluxo financeiro</h2>
+            <h2 className="panel-title">Receitas e despesas</h2>
             <span className="panel-note">Últimos 6 meses</span>
           </div>
           <FlowChart data={getMonthlyCashFlow(6)} />
@@ -96,7 +98,7 @@ export const DashboardPage: React.FC = () => {
             <a href="#/transacoes" className="link">Ver todas</a>
           </div>
           {recentTransactions.length === 0 ? (
-            <p className="muted">Nenhuma transação registrada.</p>
+            <p className="muted">Nada por aqui ainda. Toque em “Nova transação” e anote o primeiro gasto ou ganho.</p>
           ) : (
             <ul className="recent-list">
               {recentTransactions.map((t: Transaction) => {

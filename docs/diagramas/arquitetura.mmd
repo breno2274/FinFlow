@@ -11,9 +11,8 @@ graph TD
         Paginas["pages/ e components/"]
         Servicos["services/ de regras (transação, orçamento, meta, categoria, relatório)"]
         Memoria["storage.ts: dados em memória"]
-        Sessao["session.ts: demonstração ou conta"]
-        Local["localRepository.ts"]
-        Remoto["remoteRepository.ts e api.ts"]
+        Sessao["session.ts: entrar, sair e recuperar"]
+        Remoto["accountApi.ts e api.ts"]
     end
 
     subgraph Render ["server/ (C#, no Render)"]
@@ -23,7 +22,6 @@ graph TD
     end
 
     Banco[("PostgreSQL no Neon")]
-    Navegador[("LocalStorage")]
 
     Pessoa --> Arquivos
     Arquivos --> Paginas
@@ -31,9 +29,7 @@ graph TD
     Paginas --> Sessao
     Servicos --> Memoria
     Sessao --> Memoria
-    Memoria --> Local
     Memoria --> Remoto
-    Local --> Navegador
     Remoto -->|"/api"| Borda
     Borda -->|"segredo da borda"| Api
     Relogio -->|"/health"| Api

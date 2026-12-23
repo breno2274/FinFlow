@@ -16,11 +16,10 @@ export interface Env {
 const COOKIE = '__Host-finflow';
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE'];
 const PATH = /^\/api(\/[a-z0-9-]+){1,3}$/;
-const IMPORT_PATH = '/api/data/import';
-const SIGN_IN_PATHS = ['/api/account/login', '/api/account/register', '/api/account/password', '/api/account/delete'];
+// Rotas que conferem senha ou codigo de recuperacao
+const SIGN_IN_PATHS = ['login', 'register', 'recover', 'recovery-code', 'password', 'delete'].map(name => `/api/account/${name}`);
 
 const MAX_BODY = 16 * 1024;
-const MAX_IMPORT = 4 * 1024 * 1024;
 // O servidor gratuito pode levar cerca de um minuto para acordar
 const TIMEOUT = 80_000;
 
@@ -43,7 +42,7 @@ function refuse(status: number, code: string, title: string, headers: Record<str
 
 const notFound = () => refuse(404, 'not_found', 'Não encontrado.');
 const refused = () => refuse(403, 'refused', 'Pedido recusado.');
-const unavailable = () => refuse(503, 'unavailable', 'O servidor está acordando. Tente de novo em instantes.', { 'Retry-After': '5' });
+const unavailable = () => refuse(503, 'unavailable', 'O Finflow está demorando para responder. Tente de novo em instantes.', { 'Retry-After': '5' });
 
 // Em IPv6 uma pessoa controla o bloco /64 inteiro, entao o bloco conta como um visitante so
 export function visitorKey(ip: string): string {
@@ -119,7 +118,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   // Sem tamanho declarado nao da para recusar um envio enorme antes de recebe-lo
   const length = request.headers.get('Content-Length');
   if (request.body && length === null) return refuse(411, 'request_invalid', 'Pedido inválido.');
-  if (Number(length ?? 0) > (url.pathname === IMPORT_PATH ? MAX_IMPORT : MAX_BODY)) {
+  if (Number(length ?? 0) > MAX_BODY) {
     return refuse(413, 'too_large', 'O envio é grande demais.');
   }
 

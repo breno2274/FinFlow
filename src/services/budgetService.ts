@@ -58,8 +58,9 @@ export function getBudgetsWithUsage(monthKey: string): BudgetUsage[] {
       ? Math.round((spent / budget.limitAmount) * 100)
       : 0;
 
+    // Compara em centavos: a porcentagem arredondada diria que 99,6% ja passou do limite
     let status: BudgetStatus = 'normal';
-    if (percentage >= 100) {
+    if (Math.round(spent * 100) > Math.round(budget.limitAmount * 100)) {
       status = 'exceeded';
     } else if (percentage >= 80) {
       status = 'warning';

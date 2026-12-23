@@ -9,7 +9,6 @@ internal static class RateLimits
 {
     public const string Credentials = "credentials";
     public const string Registration = "registration";
-    public const string Import = "import";
 
     public static IServiceCollection AddFinflowRateLimits(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
@@ -33,7 +32,6 @@ internal static class RateLimits
 
             options.AddPolicy(Credentials, context => PerAddress(context, permits: 20, TimeSpan.FromMinutes(5)));
             options.AddPolicy(Registration, context => PerAddress(context, permits: 10, TimeSpan.FromHours(1)));
-            options.AddPolicy(Import, context => PerAddress(context, permits: 10, TimeSpan.FromMinutes(10)));
         });
 
     private static RateLimitPartition<string> PerAddress(HttpContext context, int permits, TimeSpan window) =>

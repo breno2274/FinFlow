@@ -2,7 +2,8 @@
 
 import React, { useRef } from 'react';
 import { AuthorLinks } from '../brand/Brand';
-import { PUBLIC_LINKS } from '../layout/navigation';
+import { getPublicLinks } from '../layout/navigation';
+import { hasSavedSession } from '../../services/session';
 import { clamp01, useScrollScene } from '../../hooks/useScrollScene';
 
 export const PublicFooter: React.FC = () => {
@@ -24,7 +25,7 @@ export const PublicFooter: React.FC = () => {
         <p>Finflow, controle financeiro pessoal.<br /><span className="muted">Criado por Breno dos Santos Santana.</span></p>
         <nav aria-label="Rodapé">
           <ul>
-            {PUBLIC_LINKS.map(link => (
+            {getPublicLinks(hasSavedSession()).map(link => (
               <li key={link.route}><a href={link.route} className="link">{link.label}</a></li>
             ))}
           </ul>

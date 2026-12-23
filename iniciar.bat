@@ -15,9 +15,9 @@ if not exist node_modules (
 
 where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo SDK do .NET nao encontrado: abrindo so a demonstracao.
-  call npm run dev:site -- --open
-) else (
-  call npm run dev -- --open
+  echo Falta o SDK do .NET 10. Baixe em https://dotnet.microsoft.com/download e abra este arquivo de novo.
+  pause
+  exit /b 1
 )
+call npm run dev -- --open
 pause

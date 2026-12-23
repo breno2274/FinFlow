@@ -31,7 +31,7 @@ export async function updateCategory(id: string, data: Omit<Category, 'id'>): Pr
   const current = getCategories().find(c => c.id === id);
   const isInUse = !canDeleteCategory(id).canDelete || getBudgets().some(b => b.categoryId === id);
   if (current && current.type !== data.type && isInUse) {
-    throw new UserError('Esta categoria já tem registros, então o tipo dela não pode mudar.');
+    throw new UserError('Esta categoria já está em uso, então não dá para trocar entre despesa e receita.');
   }
   return updateRecord('categories', id, data);
 }
@@ -49,7 +49,7 @@ export function canDeleteCategory(id: string): { canDelete: boolean; usageCount:
 // Remove uma categoria sem transacoes. Os orcamentos dela saem junto
 export async function deleteCategory(id: string): Promise<void> {
   if (!canDeleteCategory(id).canDelete) {
-    throw new UserError('Esta categoria tem movimentações. Mude a categoria delas antes de excluir.');
+    throw new UserError('Esta categoria tem transações. Mude a categoria delas antes de excluir.');
   }
   return removeRecord('categories', id);
 }

@@ -9,8 +9,6 @@ export interface ListTransactionsOptions {
   type?: 'todos' | TransactionType;
   categoryId?: string;
   monthKey?: string;
-  sortBy?: 'date' | 'amount';
-  sortOrder?: 'asc' | 'desc';
   page?: number;
   pageSize?: number;
 }
@@ -29,8 +27,6 @@ export function listTransactions(options: ListTransactionsOptions = {}): ListTra
     type = 'todos',
     categoryId = 'todos',
     monthKey = 'todos',
-    sortBy = 'date',
-    sortOrder = 'desc',
     page = 1,
     pageSize = 10
   } = options;
@@ -65,17 +61,8 @@ export function listTransactions(options: ListTransactionsOptions = {}): ListTra
     list = list.filter(t => isDateInMonth(t.date, monthKey));
   }
 
-  // Ordena por data ou valor conforme a preferencia do usuario
-  list.sort((a, b) => {
-    if (sortBy === 'amount') {
-      return sortOrder === 'asc' ? a.amount - b.amount : b.amount - a.amount;
-    }
-    const dateComparison = sortOrder === 'asc'
-      ? a.date.localeCompare(b.date)
-      : b.date.localeCompare(a.date);
-
-    return dateComparison !== 0 ? dateComparison : b.id.localeCompare(a.id);
-  });
+  // Da mais recente para a mais antiga
+  list.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
   // Realiza o fatiamento para paginacao da tabela
   const totalItems = list.length;
@@ -90,12 +77,6 @@ export function listTransactions(options: ListTransactionsOptions = {}): ListTra
     totalPages,
     page: currentPage
   };
-}
-
-// Localiza uma transacao pelo identificador unico
-export function getTransactionById(id: string): Transaction | null {
-  const transactions = getTransactions();
-  return transactions.find(t => t.id === id) || null;
 }
 
 // Cadastra uma nova receita ou despesa
@@ -118,7 +99,7 @@ export function getRecentTransactions(limit = 5): Transaction[] {
   return listTransactions({ pageSize: limit }).items;
 }
 
-// Calcula o consolidado de saldo, receitas, despesas e variacao percentual contra o mes anterior
+// Soma receitas e despesas do periodo e compara o saldo com o do mes anterior
 export function calculateSummary(monthKey: string = 'todos'): FinancialSummary {
   const transactions = getTransactions();
 
@@ -140,28 +121,12 @@ export function calculateSummary(monthKey: string = 'todos'): FinancialSummary {
 
   const balance = income - expense;
 
-  // Calcula variacao dinamica com base no mes anterior
-  let balanceTrend = 0;
-  let expenseTrend = 0;
+  let balanceChange: number | null = null;
 
   if (monthKey !== 'todos') {
-    const prevKey = getPreviousMonthKey(monthKey);
-    const prevTxs = transactions.filter(t => isDateInMonth(t.date, prevKey));
-
-    let prevIncome = 0;
-    let prevExpense = 0;
-
-    for (const t of prevTxs) {
-      if (t.type === 'receita') prevIncome += t.amount;
-      else prevExpense += t.amount;
-    }
-
-    const prevBalance = prevIncome - prevExpense;
-    if (prevBalance > 0) {
-      balanceTrend = Math.round(((balance - prevBalance) / prevBalance) * 100);
-    }
-    if (prevExpense > 0) {
-      expenseTrend = Math.round(((expense - prevExpense) / prevExpense) * 100);
+    const previous = transactions.filter(t => isDateInMonth(t.date, getPreviousMonthKey(monthKey)));
+    if (previous.length > 0) {
+      balanceChange = balance - previous.reduce((sum, t) => sum + (t.type === 'receita' ? t.amount : -t.amount), 0);
     }
   }
 
@@ -182,8 +147,7 @@ export function calculateSummary(monthKey: string = 'todos'): FinancialSummary {
     income,
     expense,
     goalsPercent,
-    balanceTrend,
-    expenseTrend
+    balanceChange
   };
 }
 

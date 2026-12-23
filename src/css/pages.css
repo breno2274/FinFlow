@@ -430,18 +430,23 @@
   font-size: var(--text-xs);
 }
 
-.check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: var(--s5);
+/* Codigo que devolve o acesso a quem esquece a senha */
+.recovery {
+  display: grid;
+  gap: var(--s4);
+  margin: var(--s5) 0;
 }
 
-.check input {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  accent-color: var(--accent);
+.recovery-code {
+  padding: 14px;
+  border: 1px solid var(--ink);
+  background: var(--mist);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
 }
 
 /* Conta */
@@ -464,16 +469,6 @@
 
 .gate .page-actions {
   margin-top: var(--s5);
-}
-
-.notice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s5);
-  padding: 12px var(--gutter);
-  background: var(--mist);
-  border-bottom: 1px solid var(--ink);
 }
 
 /* O aviso de erro nao pode encostar no botao de enviar */

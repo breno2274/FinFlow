@@ -1,4 +1,4 @@
-// Listagem completa de movimentacoes financeiras com filtros multifatoriais, paginacao e extrato em CSV
+// Lista de transacoes com busca, filtros, paginas e planilha
 
 import React, { useState } from 'react';
 import { listTransactions, deleteTransaction } from '../services/transactionService';
@@ -6,7 +6,7 @@ import { getCategories } from '../services/storage';
 import { Transaction, TransactionType, Category } from '../types';
 import { formatCurrency } from '../utils/format';
 import { formatDate, getLastNMonths } from '../utils/dates';
-import { exportTransactionsToCSV } from '../utils/csv';
+import { downloadSpreadsheet } from '../utils/spreadsheet';
 import { displayColor } from '../utils/colors';
 import { Icon } from '../components/common/Icon';
 import { RowActions } from '../components/common/RowActions';
@@ -69,23 +69,23 @@ export const TransactionsPage: React.FC = () => {
     if (txToDelete) await deleteTransaction(txToDelete.id);
   };
 
-  const handleExportCSV = () => {
-    const allFiltered = listTransactions({
-      search,
-      type,
-      categoryId,
-      monthKey,
-      page: 1,
-      pageSize: 9999
-    }).items;
-    exportTransactionsToCSV(allFiltered, categories);
+  // Leva todas as paginas do que esta filtrado
+  const handleDownload = () => {
+    const filtered = listTransactions({ search, type, categoryId, monthKey, pageSize: Infinity }).items;
+    downloadSpreadsheet(filtered, categories);
   };
 
   return (
     <div>
-      <PageHead lines={['Registro de', 'transações']} lead="Encontre, filtre e gerencie suas movimentações financeiras.">
-        <button type="button" className="btn btn-secondary" onClick={handleExportCSV} title="Baixar extrato para Excel">
-          Exportar CSV
+      <PageHead lines={['Suas', 'transações']} lead="Tudo o que você gastou e recebeu.">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={totalItems === 0}
+          title="Abre no Excel e no Google Planilhas"
+          onClick={handleDownload}
+        >
+          Baixar planilha
         </button>
         <button type="button" className="btn btn-primary" onClick={handleNew}>
           Nova transação
@@ -99,7 +99,7 @@ export const TransactionsPage: React.FC = () => {
             type="search"
             className="input"
             placeholder="Buscar transação"
-            aria-label="Buscar movimentações"
+            aria-label="Buscar por descrição ou categoria"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -110,14 +110,14 @@ export const TransactionsPage: React.FC = () => {
 
         <select
           className="input"
-          aria-label="Filtrar por data"
+          aria-label="Filtrar por mês"
           value={monthKey}
           onChange={(e) => {
             setMonthKey(e.target.value);
             setPage(1);
           }}
         >
-          <option value="todos">Todas as datas</option>
+          <option value="todos">Todos os meses</option>
           {monthOptions.map((m: { key: string; label: string }) => (
             <option key={m.key} value={m.key}>{m.label}</option>
           ))}
@@ -157,50 +157,56 @@ export const TransactionsPage: React.FC = () => {
         </button>
       </div>
 
+      <p className="sr-only" role="status">
+        {hasFilters && `${totalItems} ${totalItems === 1 ? 'transação encontrada' : 'transações encontradas'}`}
+      </p>
+
       {items.length === 0 ? (
         <EmptyState
-          title="Nenhuma movimentação encontrada"
+          heading="h2"
+          title={hasFilters ? 'Nenhuma transação encontrada' : 'Nenhuma transação ainda'}
           description={hasFilters
-            ? 'Ajuste ou limpe os filtros para ver suas transações.'
-            : 'Registre a primeira receita ou despesa para começar o seu extrato.'}
-          actionText="Nova transação"
-          onAction={handleNew}
+            ? 'Tente outra palavra ou limpe os filtros para ver todas.'
+            : 'Anote o que gastou ou recebeu. O Finflow soma tudo para você.'}
+          actionText={hasFilters ? 'Limpar filtros' : 'Nova transação'}
+          onAction={hasFilters ? handleClearFilters : handleNew}
         />
       ) : (
         <>
-          <table className="ledger">
-            <thead>
-              <tr>
-                <th scope="col">Data</th>
-                <th scope="col">Descrição</th>
-                <th scope="col">Categoria</th>
-                <th scope="col">Tipo</th>
-                <th scope="col" className="is-right">Valor</th>
-                <th scope="col"><span className="sr-only">Ações</span></th>
+          {/* No celular a tabela vira cartoes pelo CSS e perderia o significado; os papeis explicitos o mantem */}
+          <table className="ledger" role="table" aria-label="Transações">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Data</th>
+                <th scope="col" role="columnheader">Descrição</th>
+                <th scope="col" role="columnheader">Categoria</th>
+                <th scope="col" role="columnheader">Tipo</th>
+                <th scope="col" role="columnheader" className="is-right">Valor</th>
+                <th scope="col" role="columnheader"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {items.map((t: Transaction) => {
                 const category = catMap.get(t.categoryId);
                 const isIncome = t.type === 'receita';
                 return (
-                  <tr key={t.id}>
-                    <td className="cell-date">{formatDate(t.date, 'full')}</td>
-                    <td className="cell-desc">
+                  <tr key={t.id} role="row">
+                    <td role="cell" className="cell-date">{formatDate(t.date, 'full')}</td>
+                    <td role="cell" className="cell-desc">
                       <strong>{t.description}</strong>
                       {t.notes && <span className="panel-note">{t.notes}</span>}
                     </td>
-                    <td className="cell-category">
+                    <td role="cell" className="cell-category">
                       <span className="category-name">
                         {category && <span className="category-dot" style={{ backgroundColor: displayColor(category.color) }} />}
                         {category?.name || 'Outras'}
                       </span>
                     </td>
-                    <td className="cell-type">{isIncome ? 'Receita' : 'Despesa'}</td>
-                    <td className={`cell-amount money ${isIncome ? 'is-gain' : 'is-out'}`}>
+                    <td role="cell" className="cell-type">{isIncome ? 'Receita' : 'Despesa'}</td>
+                    <td role="cell" className={`cell-amount money ${isIncome ? 'is-gain' : 'is-out'}`}>
                       {isIncome ? '+' : '−'}{formatCurrency(t.amount)}
                     </td>
-                    <td className="cell-actions">
+                    <td role="cell" className="cell-actions">
                       <RowActions itemName={t.description} onEdit={() => handleEdit(t)} onDelete={() => setTxToDelete(t)} />
                     </td>
                   </tr>
@@ -210,8 +216,8 @@ export const TransactionsPage: React.FC = () => {
           </table>
 
           {totalPages > 1 && (
-            <nav className="pagination" aria-label="Páginas do extrato">
-              <span className="muted">Mostrando {items.length} de {totalItems} movimentações</span>
+            <nav className="pagination" aria-label="Páginas de transações">
+              <span className="muted">Mostrando {items.length} de {totalItems} transações</span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -220,7 +226,7 @@ export const TransactionsPage: React.FC = () => {
               >
                 Anterior
               </button>
-              <span>Página {currentPage} de {totalPages}</span>
+              <span role="status">Página {currentPage} de {totalPages}</span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -247,9 +253,8 @@ export const TransactionsPage: React.FC = () => {
         isOpen={Boolean(txToDelete)}
         onClose={() => setTxToDelete(null)}
         onConfirm={handleDeleteConfirm}
-        title="Excluir transação"
-        message={`Deseja realmente apagar a transação "${txToDelete?.description}" no valor de ${txToDelete ? formatCurrency(txToDelete.amount) : ''}? Esta ação não pode ser desfeita.`}
-        confirmText="Excluir"
+        title="Excluir transação?"
+        message={`“${txToDelete?.description}”, de ${txToDelete ? formatCurrency(txToDelete.amount) : ''}, será apagada para sempre.`}
       />
     </div>
   );

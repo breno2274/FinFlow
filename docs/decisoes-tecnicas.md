@@ -26,7 +26,7 @@
 ---
 
 ## ADR 03: Persistência no LocalStorage com Versionamento de Esquema
-- **Status:** Substituído pelo ADR 11. O LocalStorage continua só na demonstração
+- **Status:** Substituído pelos ADR 11 e 14
 - **Contexto:** O MVP precisa funcionar offline e sem necessidade de contratação ou manutenção de um servidor ou banco de dados remoto pago.
 - **Decisão:** Utilizar a API de `LocalStorage` do navegador, agrupada sob chaves com prefixo versionado (`finflow_v1_`), combinada a um mecanismo de exportação e importação de backups em formato JSON para prevenir perda de dados.
 - **Limitações e Futuro (Fase 2):**
@@ -106,7 +106,7 @@
   - Site e borda no Cloudflare; API em ASP.NET Core 10 no Render; PostgreSQL no Neon.
   - A borda acrescenta um segredo a cada pedido, e a API recusa quem não o tem. Assim só existe um endereço público.
   - O agendador do Cloudflare chama a API a cada 10 minutos para o Render não dormir.
-  - Manter a demonstração sem conta e sem servidor.
+  - Manter a demonstração sem conta e sem servidor (retirada pelo ADR 14).
 - **Consequências:**
   - *Positivas:* custo zero; site sempre no ar; cookie do mesmo endereço; API e banco padrão, que podem mudar de provedor.
   - *Compensações:* três provedores para cuidar; se o Render reiniciar, a conta leva até um minuto para abrir.
@@ -128,9 +128,23 @@
 ---
 
 ## ADR 13: Dados em Memória com Repositório por Modo
-- **Status:** Implementado
+- **Status:** Em parte substituído pelo ADR 14: os dados continuam em memória, mas só o servidor grava
 - **Contexto:** Todas as telas liam o LocalStorage de forma direta e imediata. Reescrever cada uma para esperar o servidor seria grande e arriscado.
 - **Decisão:** `storage.ts` passa a guardar os dados em memória, com leitura imediata, e a gravar pelo repositório do modo aberto. A tela só muda depois da confirmação.
 - **Consequências:**
   - *Positivas:* páginas, gráficos e relatórios quase não mudaram; a demonstração e a conta usam as mesmas telas; nada da conta fica no aparelho.
   - *Compensações:* todos os dados chegam de uma vez ao entrar, o que os limites por conta mantêm pequeno; mudanças feitas em outro aparelho aparecem ao recarregar.
+
+---
+
+## ADR 14: Conta Obrigatória, Login Salvo e Código de Recuperação
+- **Status:** Implementado
+- **Contexto:** O público do Finflow não conhece termos como JSON e backup, e a demonstração ao lado da conta deixava dúvidas sobre onde os dados estavam. O dono pediu que entrar exigisse conta, que o login ficasse salvo e que houvesse como recuperar a senha, sem nenhum serviço pago.
+- **Decisão:**
+  - Retirar a demonstração, o backup e a restauração em arquivo, no site e no servidor. Fica a planilha de transações.
+  - Sessão de 180 dias sem uso e 400 no total, o máximo que os navegadores aceitam para um cookie.
+  - Recuperar a senha com um código sorteado, entregue no cadastro, de uso único. O banco guarda só o resumo dele.
+- **Alternativas:** recuperação por e-mail, que depende de mais um serviço e de um domínio ou remetente confirmado; perguntas de segurança, fáceis de adivinhar.
+- **Consequências:**
+  - *Positivas:* um caminho só para entrar, menos código e menos opções na tela; nenhuma dependência nova; nenhum e-mail enviado.
+  - *Compensações:* quem perde a senha e o código perde a conta; a pessoa precisa guardar o código; contas antigas precisam criar o seu em Configurações.

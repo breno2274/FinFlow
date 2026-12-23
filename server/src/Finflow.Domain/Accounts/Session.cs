@@ -3,10 +3,10 @@ namespace Finflow.Domain.Accounts;
 public sealed class Session
 {
     /// <summary>Sem uso por este tempo, a sessao acaba.</summary>
-    public static readonly TimeSpan IdleLimit = TimeSpan.FromDays(7);
+    public static readonly TimeSpan IdleLimit = TimeSpan.FromDays(180);
 
-    /// <summary>Mesmo em uso, a pessoa precisa entrar de novo depois deste tempo.</summary>
-    public static readonly TimeSpan TotalLimit = TimeSpan.FromDays(30);
+    /// <summary>Mesmo em uso, a pessoa entra de novo depois deste tempo: e o maximo que os navegadores guardam um cookie.</summary>
+    public static readonly TimeSpan TotalLimit = TimeSpan.FromDays(400);
 
     private static readonly TimeSpan TouchInterval = TimeSpan.FromHours(1);
 

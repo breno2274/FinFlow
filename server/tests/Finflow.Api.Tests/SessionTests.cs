@@ -19,6 +19,9 @@ public class SessionTests(ServerFixture server)
         Assert.Contains("; httponly", cookie, StringComparison.Ordinal);
         Assert.Contains("; samesite=strict", cookie, StringComparison.Ordinal);
         Assert.Contains("; path=/", cookie, StringComparison.Ordinal);
+
+        // Guardado no aparelho por 400 dias, para a pessoa nao entrar de novo a cada visita
+        Assert.Contains("; max-age=34560000", cookie, StringComparison.Ordinal);
         Assert.DoesNotContain("domain=", cookie, StringComparison.Ordinal);
     }
 
@@ -48,8 +51,23 @@ public class SessionTests(ServerFixture server)
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/data")).StatusCode);
     }
 
+    [Fact]
+    public async Task Voltar_meses_depois_nao_pede_a_senha()
+    {
+        var client = await server.SignUpAsync();
+        var category = Guid.Parse(await client.CategoryIdAsync());
+        await server.QueryAsync<object>(
+            "UPDATE sessions SET last_seen_at = now() - interval '179 days' WHERE user_id = (SELECT user_id FROM categories WHERE id = $1)",
+            category);
+
+        // Entrar em qualquer conta dispara a faxina de sessoes vencidas, que nao pode levar esta junto
+        var other = await server.SignUpAsync();
+        await ApiClient.OkAsync(await other.LoginAsync());
+        await client.DataAsync();
+    }
+
     [Theory]
-    [InlineData("last_seen_at = now() - interval '7 days 1 minute'")]
+    [InlineData("last_seen_at = now() - interval '180 days 1 minute'")]
     [InlineData("expires_at = now() - interval '1 minute'")]
     public async Task Sessao_vencida_nao_vale(string change)
     {

@@ -10,7 +10,7 @@ export const PALETTE = [
   { value: '#D96868', name: 'Coral' }
 ];
 
-// Backups podem trazer registros sem cor ou com o codigo em letras minusculas
+// Um orcamento cuja categoria sumiu ainda precisa de uma cor
 export function displayColor(color?: string): string {
   return color ? color.toUpperCase() : PALETTE[0].value;
 }

@@ -1,18 +1,20 @@
 // Campo de senha com botao para conferir o que foi digitado
 
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
+import { Submit } from '../../hooks/useSubmit';
 
 interface PasswordFieldProps {
+  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  form: Submit;
   // Ajuda o gerenciador de senhas a saber se guarda uma nova ou preenche a atual
   autoComplete: 'current-password' | 'new-password';
   hint?: string;
 }
 
-export const PasswordField: React.FC<PasswordFieldProps> = ({ label, value, onChange, autoComplete, hint }) => {
-  const id = useId();
+export const PasswordField: React.FC<PasswordFieldProps> = ({ id, label, value, onChange, form, autoComplete, hint }) => {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
@@ -27,7 +29,7 @@ export const PasswordField: React.FC<PasswordFieldProps> = ({ label, value, onCh
           autoCapitalize="none"
           spellCheck={false}
           maxLength={128}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          {...form.describe(id, hint && `${id}-hint`)}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required

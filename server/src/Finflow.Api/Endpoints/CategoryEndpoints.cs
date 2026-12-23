@@ -65,7 +65,7 @@ internal static class CategoryEndpoints
             {
                 throw new DomainException(
                     "category_in_use",
-                    "Esta categoria tem movimentações. Mude a categoria delas antes de excluir.",
+                    "Esta categoria tem transações. Mude a categoria delas antes de excluir.",
                     DomainErrorKind.Conflict);
             }
 

@@ -23,7 +23,7 @@ internal static class TransactionEndpoints
         db.ChangeAccountAsync<IResult>(async () =>
         {
             var count = await db.Transactions.CountAsync(cancellationToken);
-            AccountLimits.Require(count + 1, AccountLimits.Transactions, "movimentações");
+            AccountLimits.Require(count + 1, AccountLimits.Transactions, "transações");
 
             var category = await db.FindCategoryAsync(request.CategoryId, cancellationToken);
             var transaction = Transaction.Create(category, request.ToDetails());

@@ -3,8 +3,13 @@
 import React from 'react';
 
 // As duas pilulas e o circulo do simbolo original, nas cores da marca
-export const Brand: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
-  <a href="#/" className="brand" aria-label="Finflow, página inicial" onClick={onClick}>
+// Nas paginas publicas leva a pagina inicial; dentro da conta, a visao geral
+export const Brand: React.FC<{ isInApp?: boolean }> = ({ isInApp = false }) => (
+  <a
+    href={isInApp ? '#/dashboard' : '#/'}
+    className="brand"
+    aria-label={isInApp ? 'Finflow, visão geral' : 'Finflow, página inicial'}
+  >
     <svg className="brand-mark" viewBox="6 47 188 106" aria-hidden="true">
       <rect x="6" y="47" width="140" height="48" rx="24" fill="#68B0A8" />
       <circle cx="30" cy="129" r="24" fill="#438B84" />

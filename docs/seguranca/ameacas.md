@@ -11,9 +11,9 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 
 | Bem | Por quê |
 |---|---|
-| Lançamentos, orçamentos e metas | Mostram a vida financeira da pessoa |
+| Transações, orçamentos e metas | Mostram a vida financeira da pessoa |
 | Nome e e-mail | Identificam a pessoa |
-| Senhas | Costumam ser repetidas em outros serviços |
+| Senhas e códigos de recuperação | Abrem a conta; senhas costumam ser repetidas em outros serviços |
 | Sessões | Quem tem uma age como o dono da conta |
 | Segredos do servidor | Abrem o banco e a cifra |
 
@@ -40,8 +40,8 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 | A9 | Adivinhar senhas | Limite por IP e por e-mail, senha mínima de 10 e recusa de senhas vazadas | `RateLimitTests`, `AccountTests` |
 | A10 | Descobrir quem tem conta pelo login | Mesma resposta e mesmo trabalho para e-mail inexistente | `AccountTests` |
 | A11 | Roubo do cookie por script | `HttpOnly`, prefixo `__Host-` | `SessionTests` |
-| A12 | Sessão roubada continua valendo | Expira em 7 dias parada e 30 no total; sair e trocar a senha revogam no servidor | `SessionTests` |
-| A13 | Vazamento do banco | Textos cifrados, e-mail pesquisado por HMAC, senhas com PBKDF2 e só o resumo do token de sessão | `EncryptionTests` |
+| A12 | Sessão roubada continua valendo | Sair, sair de todos, trocar e recuperar a senha revogam no servidor; expira em 180 dias parada e 400 no total | `SessionTests`, `RecoveryTests` |
+| A13 | Vazamento do banco | Textos cifrados, e-mail pesquisado por HMAC, senhas e códigos de recuperação com PBKDF2 e só o resumo do token de sessão | `EncryptionTests`, `RecoveryTests` |
 | A14 | Acesso direto à API, fora do Cloudflare | Segredo da borda comparado em tempo constante | `EdgeGuardTests` |
 | A15 | Falsificar o IP para fugir dos limites | A borda descarta os cabeçalhos do visitante e usa o IP visto pelo Cloudflare | `edge/worker.test.ts` |
 | A16 | Esgotar servidor ou banco | Limites de tamanho, de ritmo, de contas e de registros; fila para o cálculo de senha | `RateLimitTests`, `InputTests` |
@@ -49,12 +49,14 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 | A18 | Dados pessoais nos logs | O log guarda rota, status e duração; valores do banco nunca são registrados | `EncryptionTests` |
 | A19 | Segredo publicado no repositório | Segredos só nos provedores; busca automática na verificação | `scripts/verificar.mjs` |
 | A20 | Dependência vulnerável | Versões travadas e consulta de vulnerabilidades na verificação | `scripts/verificar.mjs` |
-| A21 | Fórmula escondida em descrição executa no Excel | Texto que começa com `=`, `+`, `-` ou `@` é neutralizado no CSV | `src/utils/csv.test.ts` |
+| A21 | Fórmula escondida em descrição executa no Excel | Texto que começa com `=`, `+`, `-` ou `@` é neutralizado na planilha | `src/utils/spreadsheet.test.ts` |
 | A22 | Dados da conta esquecidos em computador compartilhado | Nada da conta vai para o LocalStorage; respostas com `no-store`; sair limpa a memória | `src/services/storage.test.ts` |
 | A23 | Site copiado dentro de outro (clickjacking) | `frame-ancestors 'none'` | `edge/headers.test.ts` |
 | A24 | Conexão do banco dividida entre pessoas mistura os dados | A API recusa o endereço `-pooler` do Neon | `DatabaseCopyTests` |
 | A25 | Cópia do banco cai em mãos erradas | Textos continuam cifrados, sessões ficam de fora e a pasta `copias/` não entra no repositório | `DatabaseCopyTests` |
 | A26 | A hospedagem devolve página ou cookie estranho | A borda só repassa respostas em JSON, com uma lista fechada de cabeçalhos e só o cookie do Finflow | `edge/worker.test.ts` |
+| A27 | Adivinhar ou reaproveitar o código de recuperação | 80 bits sorteados, limite de tentativas próprio, uso único mesmo em pedidos simultâneos | `RecoveryTests` |
+| A28 | Descobrir quem tem conta pela recuperação | Mesma resposta e mesmo trabalho para e-mail inexistente, conta sem código e código errado | `RecoveryTests` |
 
 ---
 
@@ -66,7 +68,9 @@ Nenhum sistema é impossível de invadir. Este documento registra o que foi prot
 | O e-mail do cadastro não é confirmado | Mesmo motivo | O e-mail serve só para entrar; nada é enviado a ele |
 | Valores e datas ficam legíveis no banco | O banco valida valor positivo e ordena por data | Sem nome, e-mail ou descrição, não apontam para ninguém |
 | Quem controlar o Render lê os dados | A API precisa da chave para funcionar | Conta com verificação em duas etapas |
-| Quem esquece a senha perde o acesso | Sem enviar e-mail não há como provar quem é o dono | Aviso no cadastro e backup em arquivo |
+| Quem perde a senha e o código de recuperação perde o acesso | Sem enviar e-mail não há outro jeito de provar quem é o dono | O cadastro só segue depois de mostrar o código; Configurações cria outro |
+| Quem acha o código de recuperação e sabe o e-mail toma a conta | O código existe para substituir a senha | Avisos para guardar em lugar seguro; o dono percebe, porque é desconectado de todos os aparelhos |
+| A sessão longa favorece quem pega um aparelho desbloqueado | O login salvo foi um pedido de uso: ninguém quer entrar toda vez | Aviso na entrada, "Sair de todos os aparelhos" e senha pedida para trocar a senha, criar código ou excluir a conta |
 | Perder as chaves de cifra perde os textos | É o que protege o banco se ele vazar | Cópia das chaves em um gerenciador de senhas |
 | Os limites de ritmo zeram quando a API reinicia | Ficam na memória de uma única instância | O teto de contas fica no banco |
 

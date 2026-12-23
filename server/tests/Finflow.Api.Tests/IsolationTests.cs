@@ -59,20 +59,13 @@ public class IsolationTests(ServerFixture server)
     }
 
     [Fact]
-    public async Task Apagar_e_importar_so_mexem_na_propria_conta()
+    public async Task Apagar_so_mexe_na_propria_conta()
     {
         var victim = await server.SignUpAsync();
         var attacker = await server.SignUpAsync();
         await victim.AddTransactionAsync("Fica aqui");
 
         Assert.Equal(HttpStatusCode.NoContent, (await attacker.PostAsync("/api/data/clear")).StatusCode);
-        await ApiClient.OkAsync(await attacker.PostAsync("/api/data/import", new
-        {
-            categories = Array.Empty<object>(),
-            transactions = Array.Empty<object>(),
-            budgets = Array.Empty<object>(),
-            goals = Array.Empty<object>()
-        }));
         await attacker.PostAsync("/api/account/delete", new { password = attacker.Password });
 
         var data = await victim.DataAsync();

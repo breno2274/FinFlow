@@ -8,12 +8,14 @@ interface RequestOptions {
   body?: unknown;
   // Insiste enquanto o servidor acorda. So para pedidos que podem se repetir sem gravar duas vezes
   isRepeatable?: boolean;
+  // Pedido feito por conta do site: se nao houver conta aberta, a pessoa nao precisa saber
+  isQuiet?: boolean;
 }
 
 // O servidor gratuito pode levar cerca de um minuto para acordar
 const WAKE_LIMIT = 90_000;
 const RETRY_INTERVAL = 3_000;
-const UNAVAILABLE = 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
+const UNAVAILABLE = 'O Finflow não respondeu. Confira a sua internet e tente de novo.';
 
 let handleSignedOut: () => void = () => {};
 
@@ -68,7 +70,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
       return await attempt<T>(method, path, options.body);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      if (error.code === 'signed_out') handleSignedOut();
+      if (error.code === 'signed_out' && !options.isQuiet) handleSignedOut();
       if (!options.isRepeatable || !isTemporary(error) || Date.now() + RETRY_INTERVAL > deadline) throw error;
       await wait(RETRY_INTERVAL);
     }

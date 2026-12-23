@@ -9,6 +9,7 @@ import { AuthorLinks } from './components/brand/Brand';
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
 import { LoginPage } from './pages/LoginPage';
+import { RecoverPage } from './pages/RecoverPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TransactionsPage } from './pages/TransactionsPage';
@@ -18,6 +19,8 @@ import { CategoriesPage } from './pages/CategoriesPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 import { SessionGate } from './components/layout/SessionGate';
+import { SkipLink } from './components/layout/SkipLink';
+import { focusContent } from './utils/focus';
 
 // Normaliza o hash da URL para identificar a tela atual
 function getNormalizedHash(): string {
@@ -36,6 +39,7 @@ const PAGE_TITLES: Record<string, string> = {
   '#/sobre': 'Sobre',
   '#/login': 'Entrar',
   '#/criar-conta': 'Criar conta',
+  '#/recuperar-senha': 'Criar uma senha nova',
   '#/dashboard': 'Visão geral',
   '#/transacoes': 'Transações',
   '#/orcamentos': 'Orçamentos e metas',
@@ -45,10 +49,11 @@ const PAGE_TITLES: Record<string, string> = {
 };
 
 // Leva ate a secao Recursos quando o endereco pede; nos outros casos a tela nova comeca do topo
-function positionPage(): void {
+function positionPage(): HTMLElement | null {
   const target = window.location.hash === '#recursos' ? document.getElementById('recursos') : null;
   if (target) target.scrollIntoView();
   else window.scrollTo({ top: 0, behavior: 'instant' });
+  return target;
 }
 
 // Guarda a rolagem no historico e devolve ao recarregar. A restauracao automatica do Chrome usa um elemento
@@ -75,7 +80,7 @@ function keepScrollOnReload(): () => void {
 
 // Componente principal que coordena o roteamento e a alternancia de telas
 export const App: React.FC = () => {
-  const [currentRoute, setCurrentRoute] = useState<string>(getNormalizedHash());
+  const [currentRoute, setCurrentRoute] = useState<string>(getNormalizedHash);
 
   useLayoutEffect(keepScrollOnReload, []);
 
@@ -87,7 +92,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleHashChange = () => {
       flushSync(() => setCurrentRoute(getNormalizedHash()));
-      positionPage();
+      focusContent(positionPage() ?? undefined);
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -111,6 +116,9 @@ export const App: React.FC = () => {
   }
   if (currentRoute === '#/criar-conta') {
     return <SignUpPage />;
+  }
+  if (currentRoute === '#/recuperar-senha') {
+    return <RecoverPage />;
   }
 
   // Telas internas operacionais renderizadas dentro da casca da aplicacao (App Shell)
@@ -136,6 +144,7 @@ export const App: React.FC = () => {
   return (
     <SessionGate>
       <div className="app-shell">
+        <SkipLink />
         <Sidebar currentRoute={currentRoute} />
 
         <div className="app-main">
@@ -144,7 +153,7 @@ export const App: React.FC = () => {
             {renderSubpage()}
           </main>
           <footer className="app-footer">
-            <p>Finflow, por Breno dos Santos Santana.</p>
+            <p>Finflow, por Breno dos Santos Santana. <a href="#/sobre" className="link">Sobre</a></p>
             <AuthorLinks />
           </footer>
         </div>

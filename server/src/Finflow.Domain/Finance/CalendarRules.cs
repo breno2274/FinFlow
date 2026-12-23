@@ -16,7 +16,7 @@ public static class CalendarRules
     public static DateOnly RequireMonth(string? monthKey) =>
         DateOnly.TryParseExact(monthKey, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
             ? RequireDate(month)
-            : throw new DomainException("month_invalid", "Informe o mês no formato AAAA-MM.");
+            : throw new DomainException("month_invalid", "Escolha um mês válido.");
 
     public static string ToMonthKey(DateOnly month) => month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 }

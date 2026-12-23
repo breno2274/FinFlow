@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { PasswordField } from '../forms/PasswordField';
+import { FormError } from '../forms/FormError';
 import { useSubmit } from '../../hooks/useSubmit';
 import { deleteAccount } from '../../services/session';
 
@@ -13,18 +14,19 @@ interface DeleteAccountModalProps {
 
 export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ isOpen, onClose }) => {
   const [password, setPassword] = useState('');
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const form = useSubmit();
 
   const handleClose = () => {
     setPassword('');
-    setErrorMsg('');
+    form.clearError();
     onClose();
   };
 
   // Ao dar certo a sessao termina e a tela de entrada confirma a exclusao
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    submit(() => deleteAccount(password));
+    if (!password) return form.fail('Digite a sua senha.', 'delete-password');
+    form.submit(() => deleteAccount(password));
   };
 
   return (
@@ -35,19 +37,26 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ isOpen, 
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={handleClose}>Cancelar</button>
-          <button type="submit" form="delete-account-form" className="btn btn-danger" disabled={isSaving}>
-            {isSaving ? 'Excluindo…' : 'Excluir conta e dados'}
+          <button type="submit" form="delete-account-form" className="btn btn-danger" disabled={form.isSaving}>
+            {form.isSaving ? 'Excluindo…' : 'Excluir conta e dados'}
           </button>
         </>
       }
     >
       <form id="delete-account-form" onSubmit={handleSubmit} noValidate>
-        <p>
-          Sua conta, transações, orçamentos, metas e categorias serão apagados agora. Não há como desfazer.
-          Se quiser guardar uma cópia, exporte o backup antes.
+        <p className="modal-text">
+          Sua conta e tudo o que está nela serão apagados agora, para sempre.
+          Se quiser guardar suas transações, baixe a planilha antes.
         </p>
-        <PasswordField label="Sua senha" value={password} onChange={setPassword} autoComplete="current-password" />
-        {errorMsg && <div className="form-error" role="alert">{errorMsg}</div>}
+        <PasswordField
+          id="delete-password"
+          label="Sua senha"
+          value={password}
+          onChange={setPassword}
+          form={form}
+          autoComplete="current-password"
+        />
+        <FormError form={form} />
       </form>
     </Modal>
   );

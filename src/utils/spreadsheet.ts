@@ -1,4 +1,4 @@
-// Extrato em CSV para planilhas
+// Planilha de transacoes. O arquivo e um CSV, que abre no Excel, no Google Planilhas e no LibreOffice
 
 import { Transaction, Category } from '../types';
 import { formatDate, getTodayISO } from './dates';
@@ -12,10 +12,10 @@ function toCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-// Monta a planilha com delimitador compativel com o Excel em portugues
-export function buildTransactionsCSV(transactions: Transaction[], categories: Category[]): string {
+// O ponto e virgula e o separador que o Excel em portugues espera
+export function buildSpreadsheet(transactions: Transaction[], categories: Category[]): string {
   const catMap = new Map(categories.map(c => [c.id, c.name]));
-  const header = ['Data', 'Descricao', 'Categoria', 'Tipo', 'Valor (R$)', 'Notas'].join(';');
+  const header = ['Data', 'Descrição', 'Categoria', 'Tipo', 'Valor (R$)', 'Observações'].join(';');
 
   const rows = transactions.map(t => [
     formatDate(t.date, 'full'),
@@ -30,6 +30,6 @@ export function buildTransactionsCSV(transactions: Transaction[], categories: Ca
   return '\uFEFF' + [header, ...rows].join('\r\n');
 }
 
-export function exportTransactionsToCSV(transactions: Transaction[], categories: Category[]): void {
-  downloadFile(`finflow-extrato-${getTodayISO()}.csv`, buildTransactionsCSV(transactions, categories), 'text/csv;charset=utf-8;');
+export function downloadSpreadsheet(transactions: Transaction[], categories: Category[]): void {
+  downloadFile(`finflow-transacoes-${getTodayISO()}.csv`, buildSpreadsheet(transactions, categories), 'text/csv;charset=utf-8;');
 }

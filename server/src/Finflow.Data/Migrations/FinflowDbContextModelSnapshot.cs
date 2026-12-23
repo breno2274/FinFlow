@@ -103,6 +103,10 @@ namespace Finflow.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<string>("RecoveryHash")
+                        .HasColumnType("text")
+                        .HasColumnName("recovery_hash");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 

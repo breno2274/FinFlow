@@ -96,63 +96,24 @@ public class FinanceTests(ServerFixture server)
     }
 
     [Fact]
-    public async Task Backup_substitui_tudo_e_aceita_o_maximo_de_registros()
+    public async Task Conta_cheia_recusa_o_proximo_lancamento()
     {
         var client = await server.SignUpAsync();
-        await client.AddTransactionAsync("Antigo");
+        var category = await client.CategoryIdAsync();
+        await server.QueryAsync<object>(
+            """
+            INSERT INTO transactions (id, user_id, category_id, description_cipher, amount_cents, type, date)
+            SELECT gen_random_uuid(), user_id, id, '', 1, type, '2026-12-23' FROM categories, generate_series(1, 5000)
+            WHERE id = $1
+            """,
+            Guid.Parse(category));
 
-        var data = await ApiClient.OkAsync(await client.PostAsync("/api/data/import", Backup(transactions: 5_000)));
-
-        Assert.Equal(5_000, data["transactions"]!.AsArray().Count);
-        Assert.DoesNotContain(data["transactions"]!.AsArray(), row => (string?)row!["description"] == "Antigo");
-        Assert.Equal((string?)data["categories"]![0]!["id"], (string?)data["transactions"]![0]!["categoryId"]);
-
-        // Conta cheia: o proximo lancamento e recusado
         await ApiClient.FailsAsync(
-            await client.PostAsync("/api/transactions", ApiClient.TransactionBody((string)data["categories"]![0]!["id"]!)),
+            await client.PostAsync("/api/transactions", ApiClient.TransactionBody(category)),
             HttpStatusCode.Conflict,
             "limit_reached");
-        await ApiClient.FailsAsync(
-            await client.PostAsync("/api/data/import", Backup(transactions: 5_001)),
-            HttpStatusCode.Conflict,
-            "limit_reached");
-    }
-
-    [Theory]
-    [InlineData("transactions", "categoryId", "\"nao-existe\"", "category_missing")]
-    [InlineData("transactions", "amountCents", "-5", "amount_invalid")]
-    [InlineData("budgets", "month", "\"2026-99\"", "month_invalid")]
-    [InlineData("categories", "color", "\"javascript:alert(1)\"", "color_invalid")]
-    [InlineData("goals", "name", "\"\"", "text_required")]
-    public async Task Backup_com_um_erro_nao_muda_nada(string list, string field, string value, string code)
-    {
-        var client = await server.SignUpAsync();
-        await client.AddTransactionAsync("Continua aqui");
-        var before = (await client.DataAsync()).ToJsonString();
-        var backup = Backup(transactions: 3);
-        backup[list]![0]![field] = JsonNode.Parse(value);
-
-        await ApiClient.FailsAsync(await client.PostAsync("/api/data/import", backup), HttpStatusCode.BadRequest, code);
-
-        Assert.Equal(before, (await client.DataAsync()).ToJsonString());
     }
 
     private static Task<HttpResponseMessage> AddBudgetAsync(ApiClient client, string category) =>
         client.PostAsync("/api/budgets", new { categoryId = category, limitCents = 90_000, month = "2026-12" });
-
-    private static JsonObject Backup(int transactions) => new()
-    {
-        ["categories"] = new JsonArray(new JsonObject { ["id"] = "cat-desp-1", ["name"] = "Casa", ["type"] = "despesa", ["color"] = "#112233" }),
-        ["transactions"] = new JsonArray([.. Enumerable.Range(1, transactions).Select(number => (JsonNode)new JsonObject
-        {
-            ["categoryId"] = "cat-desp-1",
-            ["description"] = $"Conta {number}",
-            ["amountCents"] = number,
-            ["type"] = "despesa",
-            ["date"] = "2026-11-05",
-            ["notes"] = "veio do backup"
-        })]),
-        ["budgets"] = new JsonArray(new JsonObject { ["categoryId"] = "cat-desp-1", ["limitCents"] = 100, ["month"] = "2026-11" }),
-        ["goals"] = new JsonArray(new JsonObject { ["name"] = "Viagem", ["targetCents"] = 100, ["currentCents"] = 1, ["color"] = "#112233" })
-    };
 }

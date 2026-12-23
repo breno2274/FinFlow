@@ -3,7 +3,7 @@ sequenceDiagram
     actor Pessoa
     participant Janela as TransactionModal.tsx
     participant Memoria as storage.ts
-    participant Repo as repositório aberto
+    participant Repo as accountApi.ts
     participant Borda as edge/worker.ts
     participant Api as Finflow.Api
     participant Banco as PostgreSQL
@@ -11,20 +11,16 @@ sequenceDiagram
     Pessoa->>Janela: Preenche e salva
     Janela->>Janela: Confere os campos
     Janela->>Memoria: createTransaction(valores)
-    Memoria->>Repo: create("transactions", valores)
+    Memoria->>Repo: sendNew("transactions", valores)
 
-    alt Demonstração
-        Repo-->>Memoria: Registro com id (nada sai do navegador)
-    else Conta
-        Repo->>Borda: POST /api/transactions
-        Borda->>Borda: Confere origem, tamanho e ritmo
-        Borda->>Api: Pedido limpo, com o segredo da borda
-        Api->>Api: Confere sessão, regras e limites
-        Api->>Banco: Grava com o texto cifrado, isolado por usuário
-        Banco-->>Api: Confirmado
-        Api-->>Repo: Registro gravado
-        Repo-->>Memoria: Registro convertido para o site
-    end
+    Repo->>Borda: POST /api/transactions
+    Borda->>Borda: Confere origem, tamanho e ritmo
+    Borda->>Api: Pedido limpo, com o segredo da borda
+    Api->>Api: Confere sessão, regras e limites
+    Api->>Banco: Grava com o texto cifrado, isolado por usuário
+    Banco-->>Api: Confirmado
+    Api-->>Repo: Registro gravado
+    Repo-->>Memoria: Registro convertido para o site
 
     alt Gravou
         Memoria-->>Pessoa: Telas atualizadas e janela fechada

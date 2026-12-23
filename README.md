@@ -1,6 +1,6 @@
 # Finflow — Seu Controle Financeiro
 
-> Controle financeiro pessoal com conta própria ou demonstração sem cadastro. Site em React e TypeScript, servidor em C# e PostgreSQL, com foco em segurança, acessibilidade e documentação.
+> Controle financeiro pessoal: anote o que gasta e o que recebe, defina limites e acompanhe metas. Site em React e TypeScript, servidor em C# e PostgreSQL, com foco em segurança, acessibilidade e documentação.
 
 **Autor:** Breno dos Santos Santana
 
@@ -49,27 +49,27 @@ A identidade visual usa a **paleta da primeira versão** (verde-água `#76B8B2`,
 
 ## 2. Funcionalidades Implementadas
 
-- **Landing Page Institucional (Tela 01):** Apresentação do produto com cenas ligadas à rolagem (régua do mês, esfera de lançamentos e passos iniciais), perguntas frequentes e acesso direto ao painel. Com movimento reduzido no sistema, tudo aparece parado e completo.
+- **Landing Page Institucional (Tela 01):** Apresentação do produto com cenas ligadas à rolagem (régua do mês, esfera de transações e passos iniciais), perguntas frequentes e criação de conta. Com movimento reduzido no sistema, tudo aparece parado e completo.
 - **Painel Executivo / Dashboard (Tela 03):** 
   - Saldo do período em destaque, com despesas e receitas comparadas na mesma escala e o avanço geral das metas.
   - Gráfico nativo em SVG do fluxo dos últimos 6 meses, com marcador que responde ao mouse, ao toque e às setas do teclado.
   - Listagem de transações recentes com data relativa ("Hoje", "Ontem", "12 out.") e valores formatados em moeda brasileira (`R$`).
-  - Seletor dinâmico de período e botão de acesso rápido para novo lançamento.
-- **Registro de Transações (Tela 05):** Modal acessível com alternância entre Receita e Despesa, validação em tempo real de campos obrigatórios, seleção dinâmica de categorias e campo de notas contextuais.
+  - Seletor dinâmico de período e botão de acesso rápido para nova transação.
+- **Registro de Transações (Tela 05):** Modal acessível com alternância entre Receita e Despesa, erros ligados ao campo que falta, valores aceitos como cada um escreve (`1.234,56`, `1234.56`), categorias por tipo e observações.
 - **Lista Completa de Transações (Tela 04):**
   - Busca por texto em tempo real (descrição e nome da categoria).
   - Filtros multifatoriais por período (mês), tipo (receitas/despesas) e categoria.
   - Tabela com ações de edição e exclusão com diálogo de confirmação.
   - Paginação de dados e adaptação para cartões em celulares.
-  - Exportação instantânea de extrato financeiro para planilhas em formato `.csv`.
+  - Planilha das transações filtradas, que abre no Excel e no Google Planilhas.
 - **Orçamentos e Metas (Tela 06):**
-  - Definição e edição de tetos de gastos mensais por categoria com barras de utilização e alertas automáticos de atenção (>=80%) e limite excedido (>100%).
-  - Metas de economia com anéis circulares percentuais (`goal-ring`), cálculo de valor restante e modal para registrar novos aportes e editar objetivos.
+  - Definição e edição de tetos de gastos mensais por categoria com barras de utilização e avisos ao chegar perto do limite (a partir de 80%) e ao passar dele.
+  - Metas de economia com anéis circulares percentuais (`goal-ring`), e janelas para somar o que foi guardado e editar a meta.
 - **Relatórios Analíticos (Tela 07):** Gráfico comparativo de barras mensal em SVG (Receitas vs Despesas) e distribuição percentual proporcional de despesas por categoria.
-- **Gestão de Categorias (Tela 08):** Cadastro, edição, escolha de paleta de cores e proteção de integridade referencial: impede a exclusão de categorias que possuem lançamentos.
-- **Contas (Tela 02):** Cadastro, entrada, saída, troca de senha, saída de todos os aparelhos e exclusão completa. Senhas que já vazaram em outros sites são recusadas.
-- **Demonstração:** Abre sem cadastro, com exemplos do mês atual, e fica só no navegador. No cadastro dá para levar para a conta o que foi lançado nela.
-- **Configurações (Tela 09):** Nome, tema claro ou escuro, backup em `.json`, extrato em `.csv`, restauração com conferência do arquivo e limpeza dos registros.
+- **Gestão de Categorias (Tela 08):** Cadastro, edição, escolha de paleta de cores e proteção de integridade referencial: impede a exclusão de categorias que possuem transações.
+- **Contas (Tela 02):** As telas internas exigem conta. Quem entra continua conectado naquele aparelho até sair. Há cadastro, troca de senha, saída de todos os aparelhos e exclusão completa. Senhas que já vazaram em outros sites são recusadas.
+- **Recuperação da senha:** O cadastro entrega um código de recuperação, que vale uma vez e serve para criar uma senha nova. Dá para gerar outro em Configurações.
+- **Configurações (Tela 09):** Nome, tema claro ou escuro, senha, código de recuperação, planilha de transações, recomeço do zero e exclusão da conta.
 - **Responsividade e Estados de Interface (Tela 10):** Barra de atalhos inferior e menu de tela cheia em telas móveis (até 768px), janelas que sobem da base no celular e estados vazios com a próxima ação indicada.
 
 ---
@@ -77,8 +77,8 @@ A identidade visual usa a **paleta da primeira versão** (verde-água `#76B8B2`,
 ## 3. Segurança
 
 - **Isolamento:** cada pessoa só alcança os próprios dados, por filtro no código e por regra no próprio banco (RLS).
-- **Sigilo:** nome, e-mail, descrições e observações são gravados cifrados (AES-256-GCM); senhas passam por PBKDF2.
-- **Sessão:** cookie que o código do site não lê e que pode ser encerrado de longe.
+- **Sigilo:** nome, e-mail, descrições e observações são gravados cifrados (AES-256-GCM); senhas e códigos de recuperação passam por PBKDF2.
+- **Sessão:** cookie que o código do site não lê, guardado no aparelho por até 400 dias e que pode ser encerrado de longe.
 - **Entrada única:** o servidor só aceita pedidos que passaram pela borda no Cloudflare, com limites de tamanho e de ritmo.
 - **Sem rastreadores** e sem arquivos de terceiros.
 
@@ -118,7 +118,7 @@ A explicação de cada parte está em [`docs/arquitetura.md`](docs/arquitetura.m
 
 ## 6. Como executar
 
-Precisa do **Node.js 22** ou mais novo. Para usar contas também precisa do **SDK do .NET 10**; o banco vem junto com as dependências.
+Precisa do **Node.js 22** ou mais novo e do **SDK do .NET 10**. O banco vem junto com as dependências.
 
 No Windows, dê dois cliques em `iniciar.bat`. Ou, no terminal:
 
@@ -132,7 +132,7 @@ O site abre em `http://localhost:5173`.
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Site, servidor e banco nesta máquina |
-| `npm run dev:site` | Só o site, com a demonstração |
+| `npm run dev:site` | Só as páginas do site; entrar exige o servidor |
 | `npm run dev:borda` | Tudo como no ar: site compilado atrás da borda |
 | `npm run testar` | Testes do site e da borda |
 | `npm run testar:servidor` | Testes do servidor |
@@ -144,6 +144,7 @@ Para publicar, veja [`docs/backend/publicacao.md`](docs/backend/publicacao.md).
 
 ## 7. Histórico Recente de Alterações
 
+- **23/12/2026:** Entrar passou a exigir conta, e o login fica salvo no navegador. Quem esquece a senha volta com um código de recuperação. Saíram a demonstração e o backup em arquivo, que perderam o sentido com os dados na conta. Textos mais simples em todas as telas, contraste corrigido e erros anunciados por leitores de tela. O visual não mudou.
 - **23/12/2026:** Contas de verdade: servidor em C#, PostgreSQL e borda no Cloudflare. A demonstração continua sem cadastro e passou a acompanhar o mês atual. Backup aceita arquivos de versões antigas, e o CSV não executa fórmulas escondidas em descrições. Removido o código anterior ao React.
 - **22/12/2026:** Novo visual em todas as telas na branch `redesign-visual`: régua vertical como eixo, paleta da primeira versão do projeto, Host Grotesk servida pelo próprio site e página inicial com cenas de rolagem. Regras de negócio, formato dos dados salvos, CSV e backup não mudaram.
 - **09/11/2026:** Adicionado o workflow de deploy em `.github/workflows/deploy.yml` para publicação automática da build Vite no GitHub Pages e concluído o merge da branch `refactor-estrutura` na `main`.

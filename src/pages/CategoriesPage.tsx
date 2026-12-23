@@ -1,4 +1,4 @@
-// Gerenciamento e organizacao de categorias com protecao de integridade referencial
+// Categorias de receitas e despesas. As que estao em uso nao podem ser excluidas
 
 import React, { useState } from 'react';
 import { listCategories, deleteCategory, canDeleteCategory } from '../services/categoryService';
@@ -62,7 +62,7 @@ export const CategoriesPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Suas', 'categorias']} lead="Organize os lançamentos para relatórios e filtros consistentes.">
+      <PageHead lines={['Suas', 'categorias']} lead="Elas separam seus gastos e ganhos por assunto nos relatórios.">
         <label className="search">
           <Icon name="busca" />
           <input
@@ -123,26 +123,25 @@ export const CategoriesPage: React.FC = () => {
         isOpen={Boolean(catToDelete)}
         onClose={() => setCatToDelete(null)}
         onConfirm={handleConfirmDelete}
-        title="Excluir categoria"
-        message={`Deseja realmente apagar a categoria "${catToDelete?.name}"? Os orçamentos dela saem junto.`}
+        title="Excluir categoria?"
+        message={`“${catToDelete?.name}” e os orçamentos dela serão apagados para sempre.`}
       />
 
       <Modal
         isOpen={Boolean(integrityWarning)}
         onClose={() => setIntegrityWarning(null)}
-        title="Categoria em uso ativo"
+        title="Esta categoria está em uso"
+        isMessage
         footer={
           <button type="button" className="btn btn-primary" onClick={() => setIntegrityWarning(null)}>
-            Entendido
+            Entendi
           </button>
         }
       >
         <p>
-          A categoria <strong>{integrityWarning?.category.name}</strong> não pode ser excluída diretamente pois possui{' '}
-          <strong>{integrityWarning?.count} movimentação(ões) vinculada(s)</strong>.
-        </p>
-        <p className="muted">
-          Para proteger a consistência dos seus relatórios, reclassifique essas transações para outra categoria antes de removê-la.
+          <strong>{integrityWarning?.category.name}</strong> tem{' '}
+          {integrityWarning?.count === 1 ? '1 transação' : `${integrityWarning?.count} transações`}.
+          Para excluir, mude antes a categoria {integrityWarning?.count === 1 ? 'dela' : 'delas'} em Transações.
         </p>
       </Modal>
     </div>

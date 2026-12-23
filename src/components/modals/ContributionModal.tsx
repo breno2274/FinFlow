@@ -1,11 +1,13 @@
-// Modal para registrar novos aportes de economia em uma meta ativa
+// Janela para somar um valor ao que ja foi guardado em uma meta
 
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
+import { AmountField } from '../forms/AmountField';
+import { FormError } from '../forms/FormError';
 import { useSubmit } from '../../hooks/useSubmit';
 import { Goal } from '../../types';
 import { addGoalContribution } from '../../services/goalService';
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency, parseAmount } from '../../utils/format';
 
 interface ContributionModalProps {
   isOpen: boolean;
@@ -13,75 +15,60 @@ interface ContributionModalProps {
   goal: Goal | null;
 }
 
-// Permite ao usuario somar um novo valor ao total ja acumulado do objetivo
 export const ContributionModal: React.FC<ContributionModalProps> = ({
   isOpen,
   onClose,
   goal
 }) => {
   const [amount, setAmount] = useState('');
-  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+  const form = useSubmit();
 
   if (!goal) return null;
 
+  const handleClose = () => {
+    setAmount('');
+    form.clearError();
+    onClose();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numAmount = parseFloat(amount.replace(',', '.'));
-    if (isNaN(numAmount) || numAmount <= 0) {
-      setErrorMsg('Informe um valor de aporte maior que zero.');
-      return;
-    }
-
-    submit(() => addGoalContribution(goal.id, numAmount), () => {
-      setAmount('');
-      onClose();
-    });
+    const value = parseAmount(amount);
+    if (!value) return form.fail('Digite quanto você guardou. Ex.: 250,00.', 'contrib-amount');
+    form.submit(() => addGoalContribution(goal.id, value), handleClose);
   };
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
-      title={`Adicionar aporte: ${goal.name}`}
+      onClose={handleClose}
+      title={`Adicionar valor: ${goal.name}`}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-secondary" onClick={handleClose}>
             Cancelar
           </button>
-          <button type="submit" form="contrib-form" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? 'Salvando…' : 'Confirmar aporte'}
+          <button type="submit" form="contrib-form" className="btn btn-primary" disabled={form.isSaving}>
+            {form.isSaving ? 'Salvando…' : 'Adicionar valor'}
           </button>
         </>
       }
     >
       <form id="contrib-form" onSubmit={handleSubmit} noValidate>
-        <p style={{ marginBottom: 'var(--s5)' }}>
-          Progresso atual: <strong>{formatCurrency(goal.currentAmount)}</strong> de {formatCurrency(goal.targetAmount)}
+        <p className="modal-text">
+          Você já guardou <strong>{formatCurrency(goal.currentAmount)}</strong> de {formatCurrency(goal.targetAmount)}.
         </p>
 
-        <div className="field">
-          <label htmlFor="contrib-amount" className="field-label">
-            Valor do aporte (R$) <span className="required" aria-hidden="true">*</span>
-          </label>
-          <input
-            type="number"
-            step="0.01"
-            min="0.01"
-            id="contrib-amount"
-            className="input"
-            placeholder="Ex.: 250,00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            autoFocus
-            required
-          />
-        </div>
+        <AmountField
+          id="contrib-amount"
+          label="Quanto você guardou agora (R$)"
+          value={amount}
+          onChange={setAmount}
+          form={form}
+          placeholder="Ex.: 250,00"
+        />
 
-        {errorMsg && (
-          <div className="form-error" role="alert">
-            {errorMsg}
-          </div>
-        )}
+        <FormError form={form} />
       </form>
     </Modal>
   );

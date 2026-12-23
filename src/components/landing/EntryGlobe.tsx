@@ -72,7 +72,7 @@ export const EntryGlobe: React.FC = () => {
             );
           }))}
         </div>
-        <p className="globe-note" ref={noteRef}>Vinte e seis lançamentos de exemplo, cada um na sua categoria.</p>
+        <p className="globe-note" ref={noteRef}>Gastos e ganhos de exemplo, cada um na sua categoria.</p>
       </div>
     </section>
   );

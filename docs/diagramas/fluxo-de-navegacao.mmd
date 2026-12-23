@@ -1,19 +1,21 @@
 stateDiagram-v2
     [*] --> Inicio: #/
 
-    Inicio --> CriarConta: Começar agora
-    Inicio --> Entrar: Entrar
-    Inicio --> Aplicativo: Ver demonstração
+    Inicio --> CriarConta: Criar conta grátis
+    Inicio --> Entrar: Já tenho conta
+    Inicio --> Aplicativo: Abrir minha conta (já conectado)
     Inicio --> Sobre: Sobre
 
     Entrar --> Aplicativo: E-mail e senha corretos
-    Entrar --> Aplicativo: Ver demonstração
-    CriarConta --> Aplicativo: Conta criada
+    Entrar --> Aplicativo: Já conectado neste navegador
+    Entrar --> Recuperar: Esqueceu a senha
+    Recuperar --> Entrar: Senha trocada e código novo guardado
+    CriarConta --> Aplicativo: Conta criada e código guardado
     CriarConta --> Entrar: Já tem conta
 
     state Aplicativo {
         [*] --> Abertura
-        Abertura --> VisaoGeral: Conta ou demonstração aberta
+        Abertura --> VisaoGeral: Conta aberta
         Abertura --> Abertura: Servidor acordando, tentar de novo
 
         VisaoGeral --> Transacoes: #/transacoes
@@ -23,6 +25,5 @@ stateDiagram-v2
         VisaoGeral --> Configuracoes: #/configuracoes
     }
 
-    Aplicativo --> Entrar: Sair, excluir a conta ou sessão encerrada
-    Aplicativo --> CriarConta: Criar conta (na demonstração)
-    Aplicativo --> Inicio: Clicar na marca
+    Aplicativo --> Entrar: Sem conta aberta, sair ou excluir a conta
+    Aplicativo --> Sobre: Sobre, no rodapé

@@ -8,7 +8,7 @@
 
 ## 1. Objetivo
 
-Dar ao Finflow contas de verdade: a pessoa cria uma conta, entra em qualquer aparelho e encontra os mesmos lançamentos. O projeto continua servindo de vitrine, então a demonstração sem conta permanece e não depende do servidor.
+Dar ao Finflow contas de verdade: a pessoa cria uma conta, entra em qualquer aparelho e encontra as mesmas transações. As telas internas só abrem para quem entrou.
 
 ### Metas
 
@@ -19,9 +19,9 @@ Dar ao Finflow contas de verdade: a pessoa cria uma conta, entra em qualquer apa
 
 ### Fora do escopo
 
-- Recuperação de senha por e-mail (exige um serviço de envio).
+- Recuperação de senha por e-mail (exige um serviço de envio). No lugar dela há o código de recuperação, na seção 8.
 - Login com Google, contas compartilhadas, conexão com bancos.
-- Uso sem internet no modo conta.
+- Uso sem internet.
 
 ---
 
@@ -104,7 +104,7 @@ Dependências: `Api → Data → Domain`. O domínio não conhece banco nem HTTP
 
 | Tabela | Colunas principais | Regras no banco |
 |---|---|---|
-| `users` | id, email_hash, email_cipher, name_cipher, password_hash | `email_hash` único |
+| `users` | id, email_hash, email_cipher, name_cipher, password_hash, recovery_hash | `email_hash` único; `recovery_hash` vazio em contas sem código |
 | `sessions` | token_hash, user_id, created_at, last_seen_at, expires_at | Apagada com o usuário |
 | `preferences` | user_id, theme | Uma por usuário |
 | `categories` | id, user_id, name_cipher, type, color | `(user_id, id)` único |
@@ -124,18 +124,19 @@ Todas as rotas ficam em `/api`, trocam JSON e exigem sessão, salvo indicação.
 
 | Rota | O que faz |
 |---|---|
-| `POST /account/register` | Cria a conta e abre a sessão (pública) |
+| `POST /account/register` | Cria a conta, abre a sessão e devolve o código de recuperação (pública) |
 | `POST /account/login` | Abre a sessão (pública) |
+| `POST /account/recover` | Troca a senha com o código de recuperação, encerra todas as sessões e devolve o código seguinte (pública) |
+| `POST /account/recovery-code` | Cria outro código de recuperação (pede a senha) |
 | `POST /account/logout` | Encerra a sessão atual |
 | `POST /account/logout-all` | Encerra todas as sessões |
 | `PUT /account/profile` | Troca nome e tema |
 | `POST /account/password` | Troca a senha (pede a atual) e derruba as outras sessões |
 | `POST /account/delete` | Apaga a conta e os dados (pede a senha) |
 | `GET /data` | Perfil e todos os dados da pessoa, para montar as telas |
-| `POST /data/import` | Substitui os dados por um backup, tudo ou nada |
-| `POST /data/clear` | Apaga lançamentos, orçamentos e metas |
+| `POST /data/clear` | Apaga transações, orçamentos e metas |
 | `POST`, `PUT /{id}`, `DELETE /{id}` em `/transactions`, `/categories`, `/budgets`, `/goals` | Cadastro |
-| `POST /goals/{id}/contributions` | Soma um aporte de forma atômica |
+| `POST /goals/{id}/contributions` | Soma um valor guardado de forma atômica |
 | `GET /status` | Responde vazio; o site a usa para acordar o servidor antes do cadastro (pública) |
 
 Fora de `/api` existe só `GET /health`, que responde se o processo está de pé.
@@ -144,14 +145,9 @@ Fora de `/api` existe só `GET /health`, que responde se o processo está de pé
 
 ## 7. Site
 
-As telas leem os dados de forma síncrona a partir de `src/services/storage.ts`. Isso continua: o arquivo passa a guardar os dados em memória e a gravar por um de dois repositórios.
+As telas leem os dados de forma síncrona a partir de `src/services/storage.ts`. Isso continua: o arquivo guarda os dados em memória e grava pela API (`accountApi.ts`). A tela só muda depois que o servidor confirma; se falhar, o formulário continua aberto com o motivo. Os dados da conta **nunca** são gravados no LocalStorage.
 
-- **Demonstração (`localRepository`)**: LocalStorage, como hoje. Não faz nenhum pedido ao servidor. Os exemplos passam a acompanhar o mês atual.
-- **Conta (`remoteRepository`)**: API. A tela só muda depois que o servidor confirma; se falhar, o formulário continua aberto com o motivo.
-
-Quem já tem lançamentos no navegador pode levá-los para a conta nova. Os dados da conta **nunca** são gravados no LocalStorage.
-
-O endereço antigo do GitHub Pages passa a redirecionar. Como os dados do navegador pertencem ao endereço, quem tiver lançamentos próprios lá recebe antes a opção de baixar o backup.
+O endereço antigo do GitHub Pages passa a redirecionar. Como os dados do navegador pertencem ao endereço, quem anotou transações lá recebe antes a opção de baixar uma planilha.
 
 ---
 
@@ -163,11 +159,12 @@ O detalhamento, com as ameaças e os testes que cobrem cada uma, está em [`../s
 2. **Isolamento em três camadas:** filtro por usuário no código, chave estrangeira composta e isolamento por linha (RLS) no PostgreSQL.
 3. **O servidor confere tudo.** Campos desconhecidos são recusados, e o usuário vem sempre da sessão, nunca do pedido.
 4. **Senhas** com PBKDF2-HMAC-SHA512 e 220 mil iterações (OWASP), mínimo de 10 caracteres e recusa das que já vazaram.
-5. **Sessão no servidor.** O cookie leva um número aleatório de 256 bits; o banco guarda só o resumo dele. `__Host-`, `HttpOnly`, `Secure` e `SameSite=Strict`.
-6. **Textos cifrados** com AES-256-GCM antes de chegar ao banco: nome, e-mail, descrições, observações e nomes de categorias e metas.
-7. **Limites** por IP e por conta, e teto de contas e de registros para ninguém esgotar o plano grátis.
-8. **Logs sem dados pessoais** e erros sem detalhes internos.
-9. **Segredos fora do repositório**, que é público.
+5. **Sessão no servidor.** O cookie leva um número aleatório de 256 bits; o banco guarda só o resumo dele. `__Host-`, `HttpOnly`, `Secure` e `SameSite=Strict`. A sessão dura 180 dias sem uso e 400 no total, para o login ficar salvo no aparelho; sair, trocar a senha ou recuperá-la a encerra no servidor.
+6. **Código de recuperação** de 16 caracteres sorteados (80 bits), mostrado uma vez. O banco guarda só o resumo, com o mesmo cálculo da senha. Ele vale uma vez, e a resposta é igual para e-mail inexistente, conta sem código e código errado.
+7. **Textos cifrados** com AES-256-GCM antes de chegar ao banco: nome, e-mail, descrições, observações e nomes de categorias e metas.
+8. **Limites** por IP e por conta, e teto de contas e de registros para ninguém esgotar o plano grátis.
+9. **Logs sem dados pessoais** e erros sem detalhes internos.
+10. **Segredos fora do repositório**, que é público.
 
 ---
 
@@ -182,6 +179,6 @@ O detalhamento, com as ameaças e os testes que cobrem cada uma, está em [`../s
 
 ## 10. Riscos aceitos
 
-- O Render pode reiniciar o serviço grátis a qualquer momento e não o recomenda para produção. O site e a demonstração continuam no ar; a tela de entrada avisa e tenta de novo.
-- Quem perder a senha perde o acesso, até existir recuperação por e-mail. O cadastro avisa.
+- O Render pode reiniciar o serviço grátis a qualquer momento e não o recomenda para produção. As páginas públicas continuam no ar; a tela de abertura avisa e tenta de novo.
+- Quem perder a senha **e** o código de recuperação perde o acesso. O cadastro e as Configurações avisam.
 - Os planos gratuitos podem mudar. A API é um container comum, o banco é PostgreSQL padrão e há comando de cópia: dá para mudar de provedor.

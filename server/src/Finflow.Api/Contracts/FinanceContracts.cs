@@ -30,28 +30,6 @@ internal sealed record GoalRequest(
 
 internal sealed record ContributionRequest(long AmountCents);
 
-/// <summary>Identificador usado dentro do arquivo de backup, so para ligar os lancamentos as categorias.</summary>
-internal sealed record ImportCategory(string Id, string Name, TransactionType Type, string Color);
-
-internal sealed record ImportTransaction(
-    string CategoryId,
-    string Description,
-    long AmountCents,
-    TransactionType Type,
-    DateOnly Date,
-    string? Notes = null)
-{
-    public TransactionDetails ToDetails() => new(Description, AmountCents, Type, Date, Notes);
-}
-
-internal sealed record ImportBudget(string CategoryId, long LimitCents, string Month);
-
-internal sealed record ImportRequest(
-    IReadOnlyList<ImportCategory> Categories,
-    IReadOnlyList<ImportTransaction> Transactions,
-    IReadOnlyList<ImportBudget> Budgets,
-    IReadOnlyList<GoalRequest> Goals);
-
 internal sealed record CategoryResponse(Guid Id, string Name, TransactionType Type, string Color)
 {
     public static CategoryResponse From(Category category) =>
@@ -95,7 +73,11 @@ internal sealed record GoalResponse(
         new(goal.Id, goal.Name, goal.TargetCents, goal.CurrentCents, goal.TargetDate, goal.Color);
 }
 
-internal sealed record ProfileResponse(string Name, string Email, Theme Theme);
+internal sealed record ProfileResponse(string Name, string Email, Theme Theme, bool HasRecoveryCode)
+{
+    public static ProfileResponse From(User user, Preferences preferences) =>
+        new(user.Name, user.Email, preferences.Theme, user.RecoveryHash is not null);
+}
 
 internal sealed record DataResponse(
     ProfileResponse Profile,

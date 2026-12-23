@@ -55,11 +55,13 @@ export interface Goal {
 
 export type Theme = 'light' | 'dark';
 
-// Quem esta usando o Finflow. O e-mail so existe para quem tem conta
+// Quem esta usando o Finflow
 export interface Profile {
   name: string;
+  email: string;
   theme: Theme;
-  email?: string;
+  // Falso em contas antigas, que ainda nao guardaram um codigo para o caso de esquecer a senha
+  hasRecoveryCode: boolean;
 }
 
 // Listas que formam os dados financeiros de uma pessoa
@@ -70,11 +72,7 @@ export interface Records {
   goals: Goal;
 }
 
-export type FinanceData = { [K in keyof Records]: Array<Records[K]> };
-
-export interface FinflowData extends FinanceData {
-  profile: Profile;
-}
+export type FinflowData = { [K in keyof Records]: Array<Records[K]> } & { profile: Profile };
 
 // Indicadores consolidados exibidos nos cartoes do painel
 export interface FinancialSummary {
@@ -82,8 +80,8 @@ export interface FinancialSummary {
   income: number;
   expense: number;
   goalsPercent: number;
-  balanceTrend: number;
-  expenseTrend: number;
+  // Diferenca em reais para o saldo do mes anterior. Nulo quando nao ha com o que comparar
+  balanceChange: number | null;
 }
 
 // Ponto individual do grafico de fluxo financeiro mensal em curvas suaves

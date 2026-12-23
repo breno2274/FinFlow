@@ -8,26 +8,30 @@ import { MonthRuler } from '../components/landing/MonthRuler';
 import { EntryGlobe } from '../components/landing/EntryGlobe';
 import { StartSteps } from '../components/landing/StartSteps';
 import { useReveal } from '../hooks/useReveal';
+import { hasSavedSession } from '../services/session';
 
 // O que a pessoa informa fica a esquerda da regua; o que ela recebe fica a direita
 const FEATURES = [
-  { name: 'Transações', route: '#/transacoes', give: 'Descrição, valor, data e categoria.', get: 'Extrato com busca, filtros e exportação em CSV para o Excel.' },
-  { name: 'Orçamentos', route: '#/orcamentos', give: 'Um limite mensal por categoria.', get: 'Escala de consumo com aviso aos 80% e destaque quando o limite estoura.' },
-  { name: 'Metas', route: '#/orcamentos', give: 'Um objetivo, um valor e um prazo.', get: 'Anel de progresso que avança a cada aporte.' },
-  { name: 'Relatórios', route: '#/relatorios', give: 'Nada além do que já lançou.', get: 'Comparativo mês a mês e a parte de cada categoria nos gastos.' }
+  { name: 'Transações', route: '#/transacoes', give: 'O que foi, quanto custou, quando e em qual categoria.', get: 'Uma lista fácil de pesquisar, que você também pode baixar para abrir no Excel.' },
+  { name: 'Orçamentos', route: '#/orcamentos', give: 'Quanto quer gastar por mês em cada categoria.', get: 'Um aviso quando estiver perto do limite e outro se passar dele.' },
+  { name: 'Metas', route: '#/orcamentos', give: 'O que quer conquistar, quanto custa e até quando.', get: 'Quanto já guardou e quanto ainda falta.' },
+  { name: 'Relatórios', route: '#/relatorios', give: 'Nada além do que já anotou.', get: 'Um mês comparado com o outro e para onde o dinheiro foi.' }
 ];
 
 const QUESTIONS = [
-  { q: 'Onde ficam os meus dados?', a: 'Na sua conta, em um banco de dados. Nome, e-mail, descrições e observações são gravados cifrados, e cada pessoa só alcança o que é dela.' },
-  { q: 'Preciso criar conta?', a: 'Para experimentar, não. A demonstração abre na hora e fica só neste navegador. A conta serve para guardar os seus lançamentos.' },
-  { q: 'Consigo usar em mais de um aparelho?', a: 'Sim. Entre com o mesmo e-mail e senha no celular e no computador: os lançamentos são os mesmos.' },
-  { q: 'E se eu quiser sair?', a: 'Em Configurações você baixa tudo em JSON ou CSV e pode apagar a conta. Os dados são excluídos na hora.' },
-  { q: 'Funciona no celular?', a: 'Sim. As telas se reorganizam e os atalhos ficam na parte de baixo, perto do polegar.' }
+  { q: 'Quanto custa?', a: 'Nada. O Finflow é grátis, não tem anúncios e não pede cartão.' },
+  { q: 'Preciso ligar com o meu banco?', a: 'Não. Você mesmo anota o que gastou e o que recebeu, e nunca informa a senha do banco.' },
+  { q: 'Onde ficam os meus dados?', a: 'Na sua conta, e só você entra nela. Seu nome, seu e-mail e o que você escreve ficam embaralhados no banco de dados: quem o copiasse não conseguiria ler.' },
+  { q: 'Tenho que entrar toda vez?', a: 'Não. Você entra uma vez e continua conectado naquele aparelho até escolher sair.' },
+  { q: 'E se eu esquecer a senha?', a: 'Ao criar a conta você recebe um código de recuperação. Guarde bem: com ele você cria uma senha nova.' },
+  { q: 'Funciona no celular?', a: 'Sim, no celular e no computador. Entre com o mesmo e-mail e senha: o que você anota em um aparece no outro.' },
+  { q: 'E se eu quiser parar de usar?', a: 'Em Configurações você baixa uma planilha com as suas transações e apaga a conta. Tudo é excluído na hora.' }
 ];
 
 export const LandingPage: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
   useReveal(ref);
+  const isSignedIn = hasSavedSession();
 
   return (
     <div className="public" ref={ref}>
@@ -49,8 +53,14 @@ export const LandingPage: React.FC = () => {
           <div className="hero-foot">
             <div className="hero-balance" aria-hidden="true"><span /><span /></div>
             <div className="hero-actions">
-              <a href="#/criar-conta" className="btn btn-primary">Começar agora</a>
-              <a href="#/dashboard" className="link">Ver demonstração</a>
+              {isSignedIn ? (
+                <a href="#/dashboard" className="btn btn-primary">Abrir minha conta</a>
+              ) : (
+                <>
+                  <a href="#/criar-conta" className="btn btn-primary">Criar conta grátis</a>
+                  <a href="#/login" className="link">Já tenho conta</a>
+                </>
+              )}
             </div>
           </div>
         </section>
@@ -59,7 +69,7 @@ export const LandingPage: React.FC = () => {
 
         <section className="features" id="recursos">
           <h2 className="display">
-            <span className="line is-left" data-reveal="left">Você lança,</span>
+            <span className="line is-left" data-reveal="left">Você anota,</span>
             <span className="line" data-reveal="right">ele organiza.</span>
           </h2>
           <div className="features-body">
@@ -73,7 +83,13 @@ export const LandingPage: React.FC = () => {
                 <h3 className="panel-title">{f.name}</h3>
                 <p><span className="sr-only">Você informa: </span>{f.give}</p>
                 <p><span className="sr-only">Você recebe: </span>{f.get}</p>
-                <a href={f.route} className="link" aria-label={`Abrir ${f.name}`}>Abrir</a>
+                <a
+                  href={isSignedIn ? f.route : '#/criar-conta'}
+                  className="link"
+                  aria-label={isSignedIn ? `Abrir ${f.name}` : `Começar a usar: ${f.name}`}
+                >
+                  {isSignedIn ? 'Abrir' : 'Começar'}
+                </a>
               </article>
             ))}
           </div>
@@ -108,7 +124,9 @@ export const LandingPage: React.FC = () => {
         </section>
 
         <section className="closing">
-          <a href="#/dashboard" className="btn btn-primary">Abrir o painel</a>
+          <a href={isSignedIn ? '#/dashboard' : '#/criar-conta'} className="btn btn-primary">
+            {isSignedIn ? 'Abrir minha conta' : 'Criar conta grátis'}
+          </a>
         </section>
       </main>
 

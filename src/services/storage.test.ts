@@ -1,6 +1,7 @@
-// Site inteiro sem as telas: demonstracao, conta e troca entre as duas
+// Site inteiro sem as telas: entrada, dados da conta, saida e recuperacao da senha
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FinflowData } from '../types';
 
 type Reply = { status: number; body?: unknown } | Error;
 
@@ -9,10 +10,19 @@ let replies: Array<(method: string, path: string, body: unknown) => Reply | unde
 let requests: string[];
 
 const accountData = {
-  profile: { name: 'Ana', email: 'ana@exemplo.com', theme: 'light' },
+  profile: { name: 'Ana', email: 'ana@exemplo.com', theme: 'light', hasRecoveryCode: true },
   categories: [{ id: 'cat-1', name: 'Casa', type: 'despesa', color: '#112233' }],
   transactions: [{ id: 'tx-1', description: 'Segredo', amountCents: 1990, type: 'despesa', categoryId: 'cat-1', date: '2026-12-23', notes: null }],
-  budgets: [],
+  budgets: [{ id: 'bg-1', categoryId: 'cat-1', limitCents: 2000, month: '2026-12' }],
+  goals: []
+};
+
+// Os mesmos dados no formato das telas
+const accountDataInSite: FinflowData = {
+  profile: { name: 'Ana', email: 'ana@exemplo.com', theme: 'light', hasRecoveryCode: true },
+  categories: [{ id: 'cat-1', name: 'Casa', type: 'despesa', color: '#112233' }],
+  transactions: [],
+  budgets: [{ id: 'bg-1', categoryId: 'cat-1', limitAmount: 100, monthKey: '2026-12' }],
   goals: []
 };
 
@@ -53,56 +63,23 @@ beforeEach(() => {
   });
 });
 
-describe('demonstracao', () => {
-  it('abre com exemplos e nunca fala com o servidor', async () => {
-    const { session, storage, transactions, goals } = await load();
-    await session.resumeSession();
-    await transactions.createTransaction({ description: 'Meu gasto', amount: 10, type: 'despesa', categoryId: 'cat-desp-1', date: '2026-12-01' });
-    await goals.addGoalContribution('goal-1', 0.1);
+const signedIn = async () => {
+  const site = await load();
+  answer('POST', '/account/login', { status: 200, body: accountData });
+  await site.session.signIn('ana@exemplo.com', 'x');
+  return site;
+};
 
-    expect(session.getSession()).toMatchObject({ status: 'open', mode: 'demo' });
-    expect(storage.getGoals()[0].currentAmount).toBe(3000.1);
+describe('regras antes de enviar', () => {
+  it('recusa repetidos e categoria em uso sem falar com o servidor', async () => {
+    const { budgets, categories } = await signedIn();
+    requests = [];
+
+    await expect(budgets.createBudget({ categoryId: 'cat-1', limitAmount: 1, monthKey: '2026-12' })).rejects.toThrow('Já existe um orçamento');
+    await expect(categories.createCategory({ name: ' CASA', type: 'despesa', color: '#000000' })).rejects.toThrow('Já existe uma categoria');
+    await expect(categories.deleteCategory('cat-1')).rejects.toThrow('tem transações');
+    await expect(categories.updateCategory('cat-1', { name: 'Casa', type: 'receita', color: '#000000' })).rejects.toThrow('já está em uso');
     expect(requests).toEqual([]);
-  });
-
-  it('lembra das mudancas na visita seguinte', async () => {
-    const first = await load();
-    first.session.openDemo();
-    await first.transactions.createTransaction({ description: 'Meu gasto', amount: 10, type: 'despesa', categoryId: 'cat-desp-1', date: '2026-12-01' });
-
-    const second = await load();
-    await second.session.resumeSession();
-    expect(second.storage.getTransactions().map(t => t.description)).toContain('Meu gasto');
-  });
-
-  it('refaz exemplos intocados quando o mes vira, mas respeita os alterados', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T12:00:00') });
-    try {
-      (await load()).session.openDemo();
-      vi.setSystemTime(new Date('2027-01-10T12:00:00'));
-      const next = await load();
-      next.session.openDemo();
-      expect(next.budgets.listBudgets('2027-01')).toHaveLength(4);
-
-      await next.budgets.deleteBudget('bg-1');
-      vi.setSystemTime(new Date('2027-02-10T12:00:00'));
-      const later = await load();
-      later.session.openDemo();
-      expect(later.budgets.listBudgets('2027-01')).toHaveLength(3);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('segue as mesmas regras do servidor', async () => {
-    const { session, storage, budgets, categories } = await load();
-    session.openDemo();
-    const [budget] = storage.getBudgets();
-
-    await expect(budgets.createBudget({ categoryId: budget.categoryId, limitAmount: 1, monthKey: budget.monthKey })).rejects.toThrow('Já existe um orçamento');
-    await expect(categories.createCategory({ name: ' MORADIA', type: 'despesa', color: '#000000' })).rejects.toThrow('Já existe uma categoria');
-    await expect(categories.deleteCategory('cat-desp-1')).rejects.toThrow('tem movimentações');
-    await expect(categories.updateCategory('cat-desp-1', { name: 'Moradia', type: 'receita', color: '#000000' })).rejects.toThrow('tipo dela não pode mudar');
   });
 });
 
@@ -125,7 +102,7 @@ describe('conta', () => {
     await session.signOut();
 
     expect(requests).toContain('POST /account/logout');
-    expect(storage.getData()).toMatchObject({ profile: { name: '' }, transactions: [], categories: [] });
+    expect([storage.getProfile().name, storage.getTransactions(), storage.getCategories()]).toEqual(['', [], []]);
     expect(saved.has('finflow_mode')).toBe(false);
   });
 
@@ -146,14 +123,14 @@ describe('conta', () => {
     answer('DELETE', '/transactions/tx-1', { status: 401, body: { title: 'Entre na sua conta.', code: 'signed_out' } });
 
     await expect(transactions.deleteTransaction('tx-1')).rejects.toThrow();
-    expect(session.getSession()).toMatchObject({ status: 'closed', notice: expect.stringContaining('sessão terminou') });
+    expect(session.getSession()).toMatchObject({ status: 'closed', notice: 'Seu acesso terminou. Entre de novo para continuar.' });
     expect(storage.getTransactions()).toEqual([]);
   });
 
   it('erro inesperado do servidor nao mostra detalhes', async () => {
     const { session } = await load();
     replies.push(() => ({ status: 500, body: { stack: 'at Finflow.Api' } }));
-    await expect(session.signIn('ana@exemplo.com', 'x')).rejects.toThrow('Não foi possível falar com o servidor');
+    await expect(session.signIn('ana@exemplo.com', 'x')).rejects.toThrow('O Finflow não respondeu');
   });
 
   it('espera o servidor acordar ao reabrir a conta', async () => {
@@ -174,23 +151,98 @@ describe('conta', () => {
       vi.useRealTimers();
     }
     expect(attempts).toBe(3);
-    expect(session.getSession()).toMatchObject({ status: 'open', mode: 'account' });
+    expect(session.getSession()).toMatchObject({ status: 'open' });
   });
 
-  it('leva a demonstracao para a conta nova quando a pessoa pede', async () => {
-    const { session, transactions } = await load();
-    session.openDemo();
-    await transactions.createTransaction({ description: 'Meu gasto', amount: 10.01, type: 'despesa', categoryId: 'cat-desp-1', date: '2026-12-01' });
-    let sent = '';
-    replies.push((_method, path, body) => {
-      if (path === '/data/import') sent = String(body);
-      return path === '/account/register' || path === '/data/import' ? { status: 200, body: accountData } : undefined;
-    });
-    await session.signUp({ name: 'Ana', email: 'ana@exemplo.com', password: 'uma frase longa', theme: 'light', bringDemo: true });
+  it('quem ja entrou volta direto, mesmo se o navegador apagou o sinal guardado', async () => {
+    saved.set('finflow_demo', '{}');
+    answer('GET', '/data', { status: 200, body: accountData });
+    const { session, storage } = await load();
+    expect(session.hasSavedSession()).toBe(false);
 
-    expect(JSON.parse(sent).transactions).toContainEqual({
-      description: 'Meu gasto', amountCents: 1001, type: 'despesa', categoryId: 'cat-desp-1', date: '2026-12-01', notes: null
-    });
+    await session.resumeSession();
+    expect(session.getSession().status).toBe('open');
+    expect(session.hasSavedSession()).toBe(true);
+    expect(storage.getTransactions()).toHaveLength(1);
+    // Exemplos que versoes antigas deixavam guardados
     expect(saved.has('finflow_demo')).toBe(false);
+  });
+
+  it('visitante sem conta aberta e levado a entrar', async () => {
+    answer('GET', '/data', { status: 401, body: { title: 'Entre na sua conta.', code: 'signed_out' } });
+    const { session } = await load();
+    await session.resumeSession();
+    expect(session.getSession()).toEqual({ status: 'closed', notice: 'Entre na sua conta ou crie uma para usar o Finflow.' });
+  });
+
+  it('a tela de entrada procura a conta sem mostrar aviso', async () => {
+    answer('GET', '/data', { status: 401, body: { title: 'Entre na sua conta.', code: 'signed_out' } });
+    const { session } = await load();
+    await session.resumeQuietly();
+    expect(session.getSession()).toEqual({ status: 'closed', notice: null });
+  });
+
+  it('demonstracao de versoes antigas nao conta como conta aberta', async () => {
+    saved.set('finflow_mode', 'demo');
+    expect((await load()).session.hasSavedSession()).toBe(false);
+  });
+});
+
+describe('codigo de recuperacao', () => {
+  it('o cadastro entrega o codigo, que nao fica guardado', async () => {
+    answer('POST', '/account/register', { status: 200, body: { recoveryCode: 'AAAA-BBBB-CCCC-DDDD', data: accountData } });
+    const { session } = await load();
+    const code = await session.signUp({ name: 'Ana', email: 'ana@exemplo.com', password: 'uma frase longa', theme: 'light' });
+
+    expect(code).toBe('AAAA-BBBB-CCCC-DDDD');
+    expect(session.getSession().status).toBe('open');
+    expect([...saved.values()].join()).not.toContain(code);
+  });
+
+  it('recuperar devolve o codigo seguinte e pede para entrar', async () => {
+    answer('POST', '/account/recover', { status: 200, body: { recoveryCode: 'EEEE-FFFF-GGGG-HHHH' } });
+    const { session } = await load();
+
+    expect(await session.recoverAccount('ana@exemplo.com', 'AAAA-BBBB-CCCC-DDDD', 'outra frase longa')).toBe('EEEE-FFFF-GGGG-HHHH');
+    expect(session.getSession()).toEqual({ status: 'closed', notice: 'Senha trocada. Entre com a senha nova.' });
+    expect(session.hasSavedSession()).toBe(false);
+  });
+
+  it('criar um codigo atualiza a tela de configuracoes', async () => {
+    const { session, storage } = await signedIn();
+    storage.openData({ ...accountDataInSite, profile: { ...accountDataInSite.profile, hasRecoveryCode: false } });
+    answer('POST', '/account/recovery-code', { status: 200, body: { recoveryCode: 'AAAA-BBBB-CCCC-DDDD' } });
+
+    await session.createRecoveryCode('x');
+    expect(storage.getProfile().hasRecoveryCode).toBe(true);
+  });
+});
+
+describe('contas do painel', () => {
+  const add = (site: Awaited<ReturnType<typeof load>>, amount: number, date: string, type: 'receita' | 'despesa' = 'despesa') => {
+    const transaction = { id: `${date}-${amount}`, description: 'x', amount, type, categoryId: 'cat-1', date };
+    site.storage.openData({ ...accountDataInSite, transactions: [...site.storage.getTransactions(), transaction] });
+  };
+
+  it('compara o saldo com o mes anterior em reais, so quando ha com o que comparar', async () => {
+    const site = await load();
+    add(site, 100, '2026-12-05', 'receita');
+    expect(site.transactions.calculateSummary('2026-12').balanceChange).toBeNull();
+
+    add(site, 40, '2026-11-05');
+    expect(site.transactions.calculateSummary('2026-12').balanceChange).toBe(140);
+    expect(site.transactions.calculateSummary('todos').balanceChange).toBeNull();
+  });
+
+  it.each([
+    [79, 'normal'],
+    [80, 'warning'],
+    [99.99, 'warning'],
+    [100, 'warning'],
+    [100.01, 'exceeded']
+  ])('gasto de %d em um limite de 100 fica %s', async (spent, status) => {
+    const site = await load();
+    add(site, spent, '2026-12-05');
+    expect(site.budgets.getBudgetsWithUsage('2026-12')[0].status).toBe(status);
   });
 });

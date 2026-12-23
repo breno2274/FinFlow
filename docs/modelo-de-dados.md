@@ -5,15 +5,14 @@
 
 ---
 
-## 1. Três formatos, um significado
+## 1. Dois formatos, um significado
 
 | Onde | Formato | Definido em |
 |---|---|---|
 | Site | Valores em reais (`amount: 185.4`) | `src/types/index.ts` |
 | API e banco | Valores em centavos inteiros (`amountCents: 18540`) | `server/src/Finflow.Api/Contracts/` e migrações |
-| Backup | Igual ao site | `src/services/backup.ts` |
 
-A conversão acontece só em `src/services/remoteRepository.ts`. As tabelas do banco estão em [`diagramas/modelo-de-dados.mmd`](diagramas/modelo-de-dados.mmd).
+A conversão acontece só em `src/services/accountApi.ts`. As tabelas do banco estão em [`diagramas/modelo-de-dados.mmd`](diagramas/modelo-de-dados.mmd).
 
 ---
 
@@ -23,8 +22,8 @@ A conversão acontece só em `src/services/remoteRepository.ts`. As tabelas do b
 
 | Atributo | Obrigatório | Regra |
 |---|---|---|
-| `id` | Sim | Criado pelo servidor na conta e pelo navegador na demonstração |
-| `description` | Sim | Até 120 caracteres e no máximo 5 algarismos |
+| `id` | Sim | Criado pelo servidor |
+| `description` | Sim | Até 120 caracteres e no máximo 5 algarismos, para ninguém guardar número de cartão ou documento |
 | `amount` | Sim | Maior que zero, com duas casas |
 | `type` | Sim | `receita` ou `despesa`, igual ao da categoria |
 | `categoryId` | Sim | Categoria da mesma pessoa |
@@ -36,7 +35,7 @@ A conversão acontece só em `src/services/remoteRepository.ts`. As tabelas do b
 | Atributo | Obrigatório | Regra |
 |---|---|---|
 | `name` | Sim | Até 60 caracteres, único dentro do tipo |
-| `type` | Sim | Não muda depois que a categoria tem registros |
+| `type` | Sim | Não muda depois que a categoria está em uso |
 | `color` | Sim | `#RRGGBB` |
 
 ### Orçamento (`Budget`)
@@ -59,7 +58,7 @@ A conversão acontece só em `src/services/remoteRepository.ts`. As tabelas do b
 
 ### Perfil (`Profile`)
 
-Nome, tema (`light` ou `dark`) e, para quem tem conta, o e-mail.
+Nome, e-mail, tema (`light` ou `dark`) e se há um código de recuperação guardado (`hasRecoveryCode`). O código em si nunca é lido de volta.
 
 ---
 
@@ -68,10 +67,9 @@ Nome, tema (`light` ou `dark`) e, para quem tem conta, o e-mail.
 | Chave | Conteúdo |
 |---|---|
 | `finflow_theme` | Tema, para a página não piscar ao abrir |
-| `finflow_mode` | `demo` ou `account` |
-| `finflow_demo` | Dados da demonstração |
+| `finflow_mode` | `account` enquanto há uma conta aberta. Serve só para abrir o painel direto |
 
-Nada da conta é gravado aqui. A sessão fica em um cookie que o código do site não consegue ler.
+Nada da conta é gravado aqui. A sessão fica em um cookie que o código do site não consegue ler, guardado por 400 dias, o máximo que os navegadores aceitam. Se o navegador apagar a chave e mantiver o cookie, a conta abre do mesmo jeito.
 
 ---
 
@@ -80,4 +78,4 @@ Nada da conta é gravado aqui. A sessão fica em um cookie que o código do site
 1. **Exclusão de categoria:** recusada se houver transações. Os orçamentos dela saem junto.
 2. **Limites por conta:** 5.000 transações, 100 categorias, 1.200 orçamentos e 100 metas.
 3. **Isolamento:** toda tabela tem `user_id`, e o banco recusa um registro que aponte para a categoria de outra pessoa.
-4. **Restaurar backup:** tudo ou nada. Arquivos de versões antigas são consertados quando dá (cores curtas, categorias repetidas, registros sem categoria) e recusados quando não dá (datas ou valores inválidos).
+4. **Código de recuperação:** o banco guarda só o resumo dele. Usar o código o substitui por outro.

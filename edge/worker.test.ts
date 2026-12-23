@@ -103,8 +103,7 @@ describe('pedidos forjados por outro site', () => {
 describe('abuso', () => {
   it('recusa envios grandes antes de repassar', async () => {
     expect((await post('/api/transactions', 'x'.repeat(16 * 1024 + 1))).status).toBe(413);
-    expect((await post('/api/data/import', 'x'.repeat(16 * 1024 + 1))).status).toBe(200);
-    expect((await post('/api/data/import', 'x', { 'Content-Length': String(5 * 1024 * 1024) })).status).toBe(413);
+    expect((await post('/api/transactions', 'x', { 'Content-Length': String(16 * 1024 + 1) })).status).toBe(413);
   });
 
   it('recusa envio sem tamanho declarado', async () => {
@@ -112,11 +111,13 @@ describe('abuso', () => {
     expect(answer.status).toBe(411);
   });
 
-  it('limita visitantes insistentes, com limite proprio para entrar', async () => {
+  it('limita visitantes insistentes, com limite proprio para quem tenta senhas ou codigos', async () => {
     blocked = ['entrada:203.0.113.7'];
     const answer = await post('/api/account/login', '{}');
     expect(answer.status).toBe(429);
     expect(answer.headers.get('Retry-After')).toBe('60');
+    expect((await post('/api/account/recover', '{}')).status).toBe(429);
+    expect((await post('/api/account/recovery-code', '{}')).status).toBe(429);
     expect((await call('/api/data')).status).toBe(200);
 
     blocked = ['geral:203.0.113.7'];

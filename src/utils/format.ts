@@ -18,21 +18,18 @@ export function formatPercent(value: number | string, isDecimal = false): string
   return `${Math.round(pct)}%`;
 }
 
-// Converte texto digitado pelo usuario com virgula ou ponto para numero float valido
-export function parseCurrencyInput(input: string | number): number {
-  if (typeof input === 'number') return isNaN(input) ? 0 : input;
-  if (!input) return 0;
+// Ponto separa milhares e virgula separa centavos; o ponto antes de um ou dois digitos tambem vale como centavos
+const WITH_COMMA = /^(\d{1,3}(\.\d{3})+|\d+)(,\d{0,2})?$/;
+const WITH_DOT = /^\d+\.\d{0,2}$/;
 
-  const cleaned = String(input)
-    .replace(/[^\d.,-]/g, '')
-    .trim();
-
-  if (cleaned.includes(',') && cleaned.includes('.')) {
-    return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
-  } else if (cleaned.includes(',')) {
-    return parseFloat(cleaned.replace(',', '.')) || 0;
-  }
-
-  return parseFloat(cleaned) || 0;
+// Le um valor como as pessoas escrevem: 1234,56, 1.234,56, 1234.56 ou R$ 50. Devolve nulo se nao entender
+export function parseAmount(text: string): number | null {
+  const clean = text.replace(/R\$|\s/g, '');
+  if (WITH_COMMA.test(clean)) return Number(clean.replace(/\./g, '').replace(',', '.'));
+  return WITH_DOT.test(clean) ? Number(clean) : null;
 }
 
+// Valor ja salvo, no formato do campo de edicao: 1234,50
+export function toAmountInput(value: number): string {
+  return value.toFixed(2).replace('.', ',');
+}

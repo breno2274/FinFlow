@@ -28,7 +28,7 @@ export function getCurrentMonthKey(): string {
 }
 
 // Converte YYYY-MM-DD para formatos legiveis como Hoje, Ontem ou 15/10/2026
-export function formatDate(dateStr: string, mode: 'full' | 'short' | 'relative' = 'full'): string {
+export function formatDate(dateStr: string, mode: 'full' | 'relative' = 'full'): string {
   if (!dateStr) return '';
   const parts = dateStr.split('-');
   if (parts.length !== 3) return dateStr;
@@ -48,10 +48,6 @@ export function formatDate(dateStr: string, mode: 'full' | 'short' | 'relative' 
     if (d.toDateString() === yesterday.toDateString()) {
       return 'Ontem';
     }
-    return `${day} ${MESES_ABREV[monthIndex]?.toLowerCase() || ''}.`;
-  }
-
-  if (mode === 'short') {
     return `${day} ${MESES_ABREV[monthIndex]?.toLowerCase() || ''}.`;
   }
 

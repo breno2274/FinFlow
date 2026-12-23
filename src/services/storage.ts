@@ -1,12 +1,11 @@
-// Dados em uso pelas telas. Vivem na memoria: quem grava de verdade e o repositorio aberto
-// (navegador na demonstracao, servidor na conta), e a memoria so muda depois que ele confirma
+// Dados em uso pelas telas. Vivem so na memoria: quem guarda e o servidor, e a memoria so muda depois que ele confirma
 
-import { Budget, Category, FinanceData, FinflowData, Goal, Profile, Records, Transaction } from '../types';
+import { Budget, Category, FinflowData, Goal, Profile, Records, Transaction } from '../types';
+import { Collection, Values, sendChange, sendClear, sendContribution, sendNew, sendProfile, sendRemoval } from './accountApi';
 import { UserError } from './errors';
-import { Collection, Repository, Values } from './repository';
 
 const EMPTY: FinflowData = {
-  profile: { name: '', theme: 'light' },
+  profile: { name: '', email: '', theme: 'light', hasRecoveryCode: false },
   transactions: [],
   categories: [],
   budgets: [],
@@ -14,7 +13,9 @@ const EMPTY: FinflowData = {
 };
 
 let data: FinflowData = EMPTY;
-let repository: Repository | null = null;
+let isOpen = false;
+// Muda a cada conta aberta ou fechada, para reconhecer respostas que chegam tarde demais
+let visit = 0;
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -34,52 +35,54 @@ function commit(next: FinflowData): void {
   listeners.forEach(listener => listener());
 }
 
-export function openData(next: FinflowData, source: Repository): void {
-  repository = source;
+export function openData(next: FinflowData): void {
+  isOpen = true;
+  visit += 1;
   commit(next);
 }
 
 // Esvazia a memoria: ao sair da conta nada dela continua no navegador
 export function closeData(): void {
-  repository = null;
+  isOpen = false;
+  visit += 1;
   commit(EMPTY);
 }
 
-export const getData = (): FinflowData => data;
 export const getProfile = (): Profile => data.profile;
 export const getTransactions = (): Transaction[] => [...data.transactions];
-export const getCategories = (): Category[] => [...data.categories];
+// Em ordem alfabetica, para ser facil de achar em qualquer lista
+export const getCategories = (): Category[] => [...data.categories].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 export const getBudgets = (): Budget[] => [...data.budgets];
 export const getGoals = (): Goal[] => [...data.goals];
 
 // Grava e so entao atualiza as telas. Se a pessoa saiu enquanto o servidor respondia, a resposta e descartada
-async function save<T>(write: (source: Repository) => Promise<T>, apply: (current: FinflowData, result: T) => FinflowData): Promise<T> {
-  const source = repository;
-  if (!source) throw new UserError('Entre de novo para continuar.');
-  const result = await write(source);
-  if (repository === source) commit(apply(data, result));
+async function save<T>(send: () => Promise<T>, apply: (current: FinflowData, result: T) => FinflowData): Promise<T> {
+  if (!isOpen) throw new UserError('Entre de novo para continuar.');
+  const started = visit;
+  const result = await send();
+  if (visit === started) commit(apply(data, result));
   return result;
 }
 
 export function createRecord<K extends Collection>(collection: K, values: Values<K>): Promise<Records[K]> {
   return save(
-    source => source.create(collection, values),
+    () => sendNew(collection, values),
     (current, record) => ({ ...current, [collection]: [...current[collection], record] })
   );
 }
 
 export async function updateRecord<K extends Collection>(collection: K, id: string, changes: Partial<Values<K>>): Promise<Records[K]> {
   const existing = listOf(data, collection).find(record => record.id === id);
-  if (!existing) throw new UserError('Este registro não existe mais. Atualize a página.');
+  if (!existing) throw new UserError('Este item não existe mais. Atualize a página.');
   return save(
-    source => source.update(collection, { ...existing, ...changes }),
+    () => sendChange(collection, { ...existing, ...changes }),
     (current, record) => replaceRecord(current, collection, record)
   );
 }
 
 export function removeRecord(collection: Collection, id: string): Promise<void> {
   return save(
-    source => source.remove(collection, id),
+    () => sendRemoval(collection, id),
     current => {
       const next = { ...current, [collection]: listOf(current, collection).filter(record => record.id !== id) };
       // Um orcamento nao existe sem a categoria dele
@@ -90,10 +93,8 @@ export function removeRecord(collection: Collection, id: string): Promise<void> 
   );
 }
 
-export async function contributeToGoal(id: string, amount: number): Promise<Goal> {
-  const goal = data.goals.find(g => g.id === id);
-  if (!goal) throw new UserError('Esta meta não existe mais. Atualize a página.');
-  return save(source => source.contribute(goal, amount), (current, record) => replaceRecord(current, 'goals', record));
+export function contributeToGoal(id: string, amount: number): Promise<Goal> {
+  return save(() => sendContribution(id, amount), (current, record) => replaceRecord(current, 'goals', record));
 }
 
 function replaceRecord<K extends Collection>(current: FinflowData, collection: K, record: Records[K]): FinflowData {
@@ -105,16 +106,17 @@ function listOf<K extends Collection>(current: FinflowData, collection: K): Arra
   return current[collection] as unknown as Array<Records[K]>;
 }
 
-// Apaga lancamentos, orcamentos e metas. As categorias ficam
+// Apaga transacoes, orcamentos e metas. As categorias ficam
 export function clearRecords(): Promise<void> {
-  return save(source => source.clear(), current => ({ ...current, transactions: [], budgets: [], goals: [] }));
-}
-
-export function replaceAllData(next: FinanceData): Promise<FinanceData> {
-  return save(source => source.replaceAll(next), (current, result) => ({ ...current, ...result }));
+  return save(sendClear, current => ({ ...current, transactions: [], budgets: [], goals: [] }));
 }
 
 export function saveProfile(changes: Partial<Profile>): Promise<Profile> {
   const profile = { ...data.profile, ...changes };
-  return save(source => source.saveProfile(profile), (current, result) => ({ ...current, profile: result }));
+  return save(() => sendProfile(profile), (current, result) => ({ ...current, profile: result }));
+}
+
+// O servidor acabou de criar o codigo; aqui so a tela fica sabendo
+export function markRecoveryCode(): void {
+  commit({ ...data, profile: { ...data.profile, hasRecoveryCode: true } });
 }

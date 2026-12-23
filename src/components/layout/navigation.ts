@@ -9,11 +9,12 @@ export const APP_LINKS = [
   { label: 'Configurações', route: '#/configuracoes' }
 ];
 
-export const PUBLIC_LINKS = [
+// Quem ja entrou ve o caminho para a propria conta no lugar de entrada e cadastro
+export const getPublicLinks = (isSignedIn: boolean) => [
   { label: 'Início', route: '#/' },
   { label: 'Recursos', route: '#recursos' },
   { label: 'Sobre', route: '#/sobre' },
-  { label: 'Entrar', route: '#/login' },
-  { label: 'Criar conta', route: '#/criar-conta' },
-  { label: 'Painel', route: '#/dashboard' }
+  ...(isSignedIn
+    ? [{ label: 'Minha conta', route: '#/dashboard' }]
+    : [{ label: 'Entrar', route: '#/login' }, { label: 'Criar conta', route: '#/criar-conta' }])
 ];

@@ -35,29 +35,17 @@ public sealed class Transaction : IOwned
 
     public static Transaction Create(Category category, TransactionDetails details)
     {
-        RequireFewDigits(details.Description);
-        return Import(category, details, Guid.CreateVersion7());
-    }
-
-    /// <summary>Backups antigos podem ter mais digitos na descricao, entao so essa regra e dispensada.</summary>
-    public static Transaction Import(Category category, TransactionDetails details, Guid id)
-    {
-        var transaction = new Transaction { Id = id, UserId = category.UserId };
-        transaction.Apply(category, details);
+        var transaction = new Transaction { Id = Guid.CreateVersion7(), UserId = category.UserId };
+        transaction.Update(category, details);
         return transaction;
     }
 
     public void Update(Category category, TransactionDetails details)
     {
         RequireFewDigits(details.Description);
-        Apply(category, details);
-    }
-
-    private void Apply(Category category, TransactionDetails details)
-    {
         if (category.Type != details.Type)
         {
-            throw new DomainException("category_type_mismatch", "A categoria escolhida é de outro tipo de movimentação.");
+            throw new DomainException("category_type_mismatch", "A categoria escolhida é de outro tipo: confira se é despesa ou receita.");
         }
 
         CategoryId = category.Id;
@@ -75,7 +63,7 @@ public sealed class Transaction : IOwned
         {
             throw new DomainException(
                 "description_digits",
-                $"A descrição pode conter no máximo {DescriptionMaxDigits} dígitos numéricos.");
+                $"Use no máximo {DescriptionMaxDigits} números na descrição, para não guardar dados de cartão ou documento.");
         }
     }
 }

@@ -1,4 +1,4 @@
-// Gestao de tetos de gastos mensais por categoria e metas de economia com progresso circular
+// Limites de gasto por categoria no mes e metas de economia
 
 import React, { useState } from 'react';
 import { getBudgetsWithUsage, deleteBudget } from '../services/budgetService';
@@ -20,9 +20,9 @@ import { useFinflowData } from '../hooks/useFinflowData';
 
 // Traduz a situacao do orcamento em etiqueta
 function describeStatus(b: BudgetUsage): { text: string; badge: string } {
-  if (b.status === 'exceeded') return { text: `Excedido (${b.percentage}%)`, badge: 'badge-exceeded' };
-  if (b.status === 'warning') return { text: `Atenção (${b.percentage}%)`, badge: 'badge-warning' };
-  return { text: `${b.percentage}% utilizado`, badge: '' };
+  if (b.status === 'exceeded') return { text: `Passou do limite (${b.percentage}%)`, badge: 'badge-exceeded' };
+  if (b.status === 'warning') return { text: `${b.percentage >= 100 ? 'No limite' : 'Perto do limite'} (${b.percentage}%)`, badge: 'badge-warning' };
+  return { text: `${b.percentage}% usado`, badge: '' };
 }
 
 // Exibe a tela dividida entre limites orcamentarios do mes e acompanhamento de objetivos
@@ -66,7 +66,7 @@ export const BudgetsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Orçamentos', 'e metas']} lead="Controle limites mensais por categoria e alcance seus objetivos.">
+      <PageHead lines={['Orçamentos', 'e metas']} lead="Limites para gastar menos, metas para guardar mais.">
         <button type="button" className="btn btn-secondary" onClick={openNewBudget}>Criar orçamento</button>
         <button type="button" className="btn btn-primary" onClick={openNewGoal}>Nova meta</button>
       </PageHead>
@@ -88,15 +88,15 @@ export const BudgetsPage: React.FC = () => {
 
         {budgetsUsage.length === 0 ? (
           <EmptyState
-            title="Nenhum limite neste mês"
-            description="Defina quanto quer gastar em uma categoria e o Finflow avisa quando você chegar a 80%."
+            title="Nenhum orçamento neste mês"
+            description="Escolha uma categoria e o máximo que quer gastar nela. O Finflow mostra quando você chegar perto."
             actionText="Criar orçamento"
             onAction={openNewBudget}
           />
         ) : (
           <ul className="budget-list">
             {budgetsUsage.map((b: BudgetUsage) => {
-              const name = b.category?.name || 'Despesas gerais';
+              const name = b.category?.name || 'Outras';
               const status = describeStatus(b);
               return (
                 <li key={b.budget.id}>
@@ -118,7 +118,7 @@ export const BudgetsPage: React.FC = () => {
                     <p className="budget-amounts">
                       <span>Gasto: <strong className="money">{formatCurrency(b.spent)}</strong> de <span className="money">{formatCurrency(b.budget.limitAmount)}</span></span>
                       {b.status === 'exceeded'
-                        ? <span className="is-out">Passou <span className="money">{formatCurrency(Math.max(0, b.spent - b.budget.limitAmount))}</span></span>
+                        ? <span className="is-out">Passou <span className="money">{formatCurrency(b.spent - b.budget.limitAmount)}</span></span>
                         : <span>Restam <span className="money">{formatCurrency(b.remaining)}</span></span>}
                     </p>
                   </div>
@@ -140,14 +140,14 @@ export const BudgetsPage: React.FC = () => {
 
       <section aria-labelledby="heading-metas">
         <div className="panel-head">
-          <h2 id="heading-metas" className="panel-title">Metas de economia</h2>
-          <span className="panel-note">Objetivos de médio e longo prazo</span>
+          <h2 id="heading-metas" className="panel-title">Metas</h2>
+          <span className="panel-note">Quanto já guardou para cada uma</span>
         </div>
 
         {goals.length === 0 ? (
           <EmptyState
-            title="Nenhuma meta cadastrada"
-            description="Dê um nome, um valor e um prazo ao que você quer conquistar."
+            title="Nenhuma meta ainda"
+            description="Uma viagem, uma reserva, um curso: diga quanto custa e veja quanto falta."
             actionText="Nova meta"
             onAction={openNewGoal}
           />
@@ -176,14 +176,14 @@ export const BudgetsPage: React.FC = () => {
                     <strong className="money">{formatCurrency(goal.currentAmount)}</strong> de{' '}
                     <span className="money">{formatCurrency(goal.targetAmount)}</span>
                   </p>
-                  {goal.targetDate && <p className="panel-note">Prazo: {formatDate(goal.targetDate, 'full')}</p>}
+                  {goal.targetDate && <p className="panel-note">Até {formatDate(goal.targetDate, 'full')}</p>}
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    aria-label={`Adicionar aporte em ${goal.name}`}
+                    aria-label={`Adicionar valor em ${goal.name}`}
                     onClick={() => setContribGoal(goal)}
                   >
-                    Adicionar aporte
+                    Adicionar valor
                   </button>
                 </li>
               );
@@ -221,16 +221,16 @@ export const BudgetsPage: React.FC = () => {
         isOpen={Boolean(budgetToDelete)}
         onClose={() => setBudgetToDelete(null)}
         onConfirm={handleDeleteBudget}
-        title="Excluir orçamento"
-        message="Deseja realmente remover este teto de orçamento mensal? O cálculo de gastos da categoria continuará existindo normalmente."
+        title="Excluir orçamento?"
+        message="Só o limite será apagado. Suas transações continuam onde estão."
       />
 
       <ConfirmModal
         isOpen={Boolean(goalToDelete)}
         onClose={() => setGoalToDelete(null)}
         onConfirm={handleDeleteGoal}
-        title="Excluir meta de economia"
-        message={`Deseja realmente apagar a meta "${goalToDelete?.name}"? O saldo total guardado deixará de ser acompanhado.`}
+        title="Excluir meta?"
+        message={`A meta “${goalToDelete?.name}” e o valor anotado nela serão apagados para sempre.`}
       />
     </div>
   );

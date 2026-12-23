@@ -1,8 +1,8 @@
-// Antes de mostrar as telas internas, abre a conta ou a demonstracao de quem chegou
+// So deixa ver as telas internas quem entrou na conta. Quem ja tinha entrado passa direto
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from '../brand/Brand';
-import { dismissNotice, openDemo, resumeSession, useSession } from '../../services/session';
+import { resumeSession, useSession } from '../../services/session';
 
 // Passado este tempo, o mais provavel e que o servidor esteja acordando
 const SLOW_AFTER = 4_000;
@@ -13,11 +13,11 @@ export const SessionGate: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => { resumeSession(); }, []);
 
-  // Sessao encerrada com o aplicativo aberto volta para a entrada, que explica o motivo
+  // Sem conta aberta, a entrada toma o lugar desta tela no historico, para o botao Voltar nao cair aqui de novo
   const wasActive = useRef(false);
   useEffect(() => {
     if (status !== 'closed') wasActive.current = true;
-    else if (wasActive.current) window.location.hash = '#/login';
+    else if (wasActive.current) window.location.replace('#/login');
   }, [status]);
 
   useEffect(() => {
@@ -27,19 +27,7 @@ export const SessionGate: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.clearTimeout(timer);
   }, [status]);
 
-  if (status === 'open') {
-    return (
-      <>
-        {notice && (
-          <div className="notice" role="alert">
-            <p>{notice}</p>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={dismissNotice}>Entendi</button>
-          </div>
-        )}
-        {children}
-      </>
-    );
-  }
+  if (status === 'open') return children;
 
   return (
     <main className="gate">
@@ -50,13 +38,13 @@ export const SessionGate: React.FC<{ children: React.ReactNode }> = ({ children 
           <p className="muted">{notice} Seus dados continuam guardados.</p>
           <div className="page-actions">
             <button type="button" className="btn btn-primary" onClick={resumeSession}>Tentar de novo</button>
-            <button type="button" className="btn btn-secondary" onClick={openDemo}>Ver demonstração</button>
+            <a href="#/" className="btn btn-secondary">Voltar ao início</a>
           </div>
         </div>
       ) : (
         <div role="status">
           <h1 className="panel-title">Abrindo sua conta…</h1>
-          {isSlow && <p className="muted">O servidor estava descansando. Ele leva até um minuto para acordar.</p>}
+          {isSlow && <p className="muted">Está demorando mais que o normal. Pode levar até um minuto.</p>}
         </div>
       )}
     </main>

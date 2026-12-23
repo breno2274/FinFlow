@@ -4,9 +4,9 @@ import React, { useRef, useState } from 'react';
 import { clamp01, pinnedProgress, useScrollScene } from '../../hooks/useScrollScene';
 
 const STEPS = [
-  { title: 'Veja a demonstração', text: 'Sem cadastro. Ela já vem com dados de exemplo para explorar.' },
-  { title: 'Crie sua conta', text: 'Nome, e-mail e senha. As categorias mais comuns já vêm prontas.' },
-  { title: 'Lance o primeiro gasto', text: 'Descrição, valor, data e categoria. O resto se calcula.' }
+  { title: 'Crie sua conta', text: 'Só nome, e-mail e senha. As categorias mais comuns já vêm prontas.' },
+  { title: 'Anote o primeiro gasto', text: 'O que foi, quanto custou e quando. Leva alguns segundos.' },
+  { title: 'Acompanhe o mês', text: 'O Finflow soma tudo e mostra o que entrou, o que saiu e o que sobrou.' }
 ];
 
 export const StartSteps: React.FC = () => {

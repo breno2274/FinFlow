@@ -19,6 +19,9 @@ public sealed class User
 
     public string PasswordHash { get; private set; } = "";
 
+    /// <summary>Resumo do codigo de recuperacao. Nulo em contas que ainda nao criaram um.</summary>
+    public string? RecoveryHash { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public static User Create(string email, byte[] emailHash, string? name, DateTimeOffset now) => new()
@@ -31,6 +34,8 @@ public sealed class User
     };
 
     public void SetPasswordHash(string passwordHash) => PasswordHash = passwordHash;
+
+    public void SetRecoveryHash(string recoveryHash) => RecoveryHash = recoveryHash;
 
     public void Rename(string? name) => Name = Text.Require(name, "nome", NameMaxLength);
 }

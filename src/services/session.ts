@@ -1,28 +1,25 @@
-// Quem esta usando o site: ninguem, um visitante na demonstracao ou uma pessoa com conta
+// Entrada, saida e recuperacao da conta. Quem entra continua conectado neste navegador ate sair
 
 import { useSyncExternalStore } from 'react';
 import { Theme } from '../types';
 import { applyTheme } from '../utils/theme';
+import { ApiData, readData } from './accountApi';
 import { onSignedOut, request, wakeServer } from './api';
 import { describeError } from './errors';
-import { forgetDemo, keepDemoSaved, loadDemo, localRepository, readOwnDemoData, resetDemo } from './localRepository';
-import { ApiData, readData, remoteRepository } from './remoteRepository';
-import { closeData, getProfile, openData, replaceAllData } from './storage';
-
-export type SessionMode = 'demo' | 'account';
+import { closeData, markRecoveryCode, openData } from './storage';
 
 export interface Session {
   status: 'closed' | 'opening' | 'open' | 'failed';
-  mode: SessionMode | null;
   // Recado para a proxima tela, como o motivo de a pessoa ter voltado para a entrada
   notice: string | null;
 }
 
-// So o modo fica guardado no navegador. Os dados e a identidade da conta, nunca
-const MODE_KEY = 'finflow_mode';
+// So a informacao de que ha uma conta aberta fica ao alcance do site. O que da acesso a ela e um cookie que
+// nem este codigo consegue ler, e os dados nunca sao guardados no navegador
+const SAVED_KEY = 'finflow_mode';
+const SAVED = 'account';
 
-let session: Session = { status: 'closed', mode: null, notice: null };
-let stopSavingDemo: () => void = () => {};
+let session: Session = { status: 'closed', notice: null };
 const listeners = new Set<() => void>();
 
 function setSession(next: Session): void {
@@ -42,77 +39,69 @@ export function useSession(): Session {
   );
 }
 
-export function getSavedMode(): SessionMode | null {
+export function hasSavedSession(): boolean {
   try {
-    const mode = localStorage.getItem(MODE_KEY);
-    return mode === 'demo' || mode === 'account' ? mode : null;
+    return localStorage.getItem(SAVED_KEY) === SAVED;
   } catch {
-    return null;
+    return session.status === 'open';
   }
 }
 
-function saveMode(mode: SessionMode | null): void {
-  try {
-    if (mode) localStorage.setItem(MODE_KEY, mode);
-    else localStorage.removeItem(MODE_KEY);
-  } catch {
-    // Sem armazenamento, a escolha vale so para esta visita
-  }
-}
-
-function openAccount(data: ApiData): void {
-  stopSavingDemo();
-  openData(readData(data), remoteRepository);
+function open(data: ApiData): void {
+  openData(readData(data));
   applyTheme(data.profile.theme);
-  saveMode('account');
-  setSession({ status: 'open', mode: 'account', notice: null });
+  try {
+    localStorage.setItem(SAVED_KEY, SAVED);
+    // Exemplos que versoes antigas do site deixavam guardados
+    localStorage.removeItem('finflow_demo');
+  } catch {
+    // Sem armazenamento o cookie continua valendo; so o atalho da pagina inicial nao aparece
+  }
+  setSession({ status: 'open', notice: null });
 }
 
 function close(notice: string | null = null): void {
-  stopSavingDemo();
   closeData();
-  saveMode(null);
-  setSession({ status: 'closed', mode: null, notice });
+  try {
+    localStorage.removeItem(SAVED_KEY);
+  } catch {
+    // Nada foi guardado
+  }
+  setSession({ status: 'closed', notice });
 }
 
 onSignedOut(() => {
-  if (session.mode === 'account') close('Sua sessão terminou. Entre de novo para continuar.');
+  if (session.status === 'closed') return;
+  close(hasSavedSession()
+    ? 'Seu acesso terminou. Entre de novo para continuar.'
+    : 'Entre na sua conta ou crie uma para usar o Finflow.');
 });
 
-export function openDemo(): void {
-  stopSavingDemo();
-  openData(loadDemo(), localRepository);
-  stopSavingDemo = keepDemoSaved();
-  applyTheme(getProfile().theme);
-  saveMode('demo');
-  setSession({ status: 'open', mode: 'demo', notice: null });
-}
-
-export function restoreDemo(): void {
-  stopSavingDemo();
-  resetDemo();
-  openDemo();
-}
-
-// Reabre a conta de quem ja tinha entrado; os demais caem direto na demonstracao
+// Abre a conta de quem ja tinha entrado. Pergunta ao servidor mesmo sem sinal de conta aberta, porque alguns
+// navegadores apagam os dados do site depois de uma semana, mas mantem o cookie
 export async function resumeSession(): Promise<void> {
   if (session.status === 'open' || session.status === 'opening') return;
-  if (getSavedMode() !== 'account') {
-    openDemo();
-    return;
-  }
-
-  setSession({ status: 'opening', mode: 'account', notice: null });
+  setSession({ status: 'opening', notice: null });
   try {
-    openAccount(await request<ApiData>('GET', '/data', { isRepeatable: true }));
+    open(await request<ApiData>('GET', '/data', { isRepeatable: true }));
   } catch (error) {
-    // Se a sessao terminou, o aviso acima ja fechou tudo
-    if (getSession().status === 'opening') setSession({ status: 'failed', mode: 'account', notice: describeError(error) });
+    // Se nao havia conta aberta, o aviso acima ja fechou tudo
+    if (getSession().status === 'opening') setSession({ status: 'failed', notice: describeError(error) });
+  }
+}
+
+// O mesmo, sem aviso na tela: usado na entrada, enquanto a pessoa ja pode ir digitando
+export async function resumeQuietly(): Promise<void> {
+  try {
+    const data = await request<ApiData>('GET', '/data', { isQuiet: true });
+    if (session.status === 'closed') open(data);
+  } catch {
+    // Sem conta aberta, a pessoa entra normalmente
   }
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
-  openAccount(await request<ApiData>('POST', '/account/login', { body: { email, password }, isRepeatable: true }));
+  open(await request<ApiData>('POST', '/account/login', { body: { email, password }, isRepeatable: true }));
 }
 
 export interface SignUpValues {
@@ -120,32 +109,36 @@ export interface SignUpValues {
   email: string;
   password: string;
   theme: Theme;
-  // Leva para a conta o que foi lancado na demonstracao
-  bringDemo: boolean;
 }
 
-export async function signUp({ bringDemo, ...values }: SignUpValues): Promise<void> {
-  const demo = bringDemo ? readOwnDemoData() : null;
+interface CodeAnswer {
+  recoveryCode: string;
+}
+
+// Devolve o codigo de recuperacao, que aparece uma unica vez
+export async function signUp(values: SignUpValues): Promise<string> {
   await wakeServer();
-  openAccount(await request<ApiData>('POST', '/account/register', { body: values }));
-  if (!demo) return;
-  try {
-    await replaceAllData(demo);
-    forgetDemo();
-  } catch (error) {
-    setSession({
-      ...session,
-      notice: `Sua conta foi criada, mas os lançamentos da demonstração não vieram junto. ${describeError(error)}`
-    });
-  }
+  const answer = await request<CodeAnswer & { data: ApiData }>('POST', '/account/register', { body: values });
+  open(answer.data);
+  return answer.recoveryCode;
 }
 
-export function dismissNotice(): void {
-  setSession({ ...session, notice: null });
+// Troca a senha esquecida e devolve o codigo seguinte. A pessoa entra depois com a senha nova
+export async function recoverAccount(email: string, code: string, newPassword: string): Promise<string> {
+  await wakeServer();
+  const { recoveryCode } = await request<CodeAnswer>('POST', '/account/recover', { body: { email, code, newPassword } });
+  close('Senha trocada. Entre com a senha nova.');
+  return recoveryCode;
+}
+
+export async function createRecoveryCode(password: string): Promise<string> {
+  const { recoveryCode } = await request<CodeAnswer>('POST', '/account/recovery-code', { body: { password } });
+  markRecoveryCode();
+  return recoveryCode;
 }
 
 export async function signOut(everywhere = false): Promise<void> {
-  if (session.mode === 'account') await request('POST', everywhere ? '/account/logout-all' : '/account/logout');
+  await request('POST', everywhere ? '/account/logout-all' : '/account/logout');
   close();
 }
 

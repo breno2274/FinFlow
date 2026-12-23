@@ -16,11 +16,11 @@ Regras para qualquer pessoa ou agente de IA que altere este repositório.
 
 ## 2. Durante
 
-1. **Camadas do site:** telas em `src/pages/` e `src/components/`; regras em `src/services/`; funções puras em `src/utils/`. Só `src/services/localRepository.ts`, `session.ts` e `src/utils/theme.ts` usam o LocalStorage. Só `src/services/api.ts` fala com o servidor.
+1. **Camadas do site:** telas em `src/pages/` e `src/components/`; regras em `src/services/`; funções puras em `src/utils/`. Só `src/services/session.ts` e `src/utils/theme.ts` usam o LocalStorage. Só `src/services/api.ts` fala com o servidor.
 2. **Camadas do servidor:** `Finflow.Api → Finflow.Data → Finflow.Domain`. Regra de negócio fica no domínio.
 3. **Reaproveite** componentes, classes e tokens. Nada de avisos flutuantes (toasts).
 4. **Dependência nova** só com aprovação e um registro em `docs/decisoes-tecnicas.md`. Nunca uma paga.
-5. **Nomes em inglês, textos da tela e comentários em português.** O comentário explica a intenção, não repete o código.
+5. **Nomes em inglês, textos da tela e comentários em português.** O comentário explica a intenção, não repete o código. Texto da tela é para quem nunca usou um sistema assim: sem siglas nem termos técnicos, e sempre "transação", nunca "lançamento" ou "movimentação".
 6. **Estilo:** 2 espaços e aspas simples no site; o `dotnet build` confere o do servidor.
 
 ### Segurança
@@ -40,7 +40,7 @@ Regras para qualquer pessoa ou agente de IA que altere este repositório.
 |---|---|
 | Aparência | `docs/ux-ui.md` |
 | Funcionalidade | `docs/requisitos.md`, `tests/roteiro-de-testes.md` e os diagramas de fluxo |
-| Dados | `docs/modelo-de-dados.md`, o diagrama, uma migração e `src/services/backup.ts` |
+| Dados | `docs/modelo-de-dados.md`, o diagrama, uma migração e `src/services/accountApi.ts` |
 | Rotas ou segurança | `docs/backend/desenho.md` e `docs/seguranca/ameacas.md` |
 | Arquitetura ou biblioteca | `docs/arquitetura.md` e `docs/decisoes-tecnicas.md` |
 | Publicação | `docs/backend/publicacao.md` |

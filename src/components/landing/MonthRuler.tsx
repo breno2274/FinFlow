@@ -4,10 +4,10 @@ import React, { useRef, useState } from 'react';
 import { pinnedProgress, useScrollScene } from '../../hooks/useScrollScene';
 
 const WEEKS = [
-  { day: 'Dia 1', title: 'O salário entra', text: 'Registre a receita e defina os limites do mês por categoria.' },
-  { day: 'Dia 8', title: 'As contas saem', text: 'Lance moradia, mercado e transporte. O saldo se ajusta na hora.' },
-  { day: 'Dia 15', title: 'O aviso chega', text: 'Quando uma categoria passa de 80% do limite, o orçamento avisa.' },
-  { day: 'Dia 22', title: 'A meta avança', text: 'Separe o que sobrou em um aporte e veja quanto falta.' }
+  { day: 'Dia 1', title: 'O salário entra', text: 'Anote quanto recebeu e escolha quanto quer gastar em cada categoria.' },
+  { day: 'Dia 8', title: 'As contas saem', text: 'Anote moradia, mercado e transporte. O saldo se ajusta na hora.' },
+  { day: 'Dia 15', title: 'O aviso chega', text: 'Quando uma categoria chega a 80% do limite, o Finflow mostra.' },
+  { day: 'Dia 22', title: 'A meta avança', text: 'Guarde o que sobrou e veja quanto falta para chegar lá.' }
 ];
 
 export const MonthRuler: React.FC = () => {

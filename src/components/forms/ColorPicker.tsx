@@ -9,7 +9,7 @@ interface ColorPickerProps {
   onChange: (color: string) => void;
 }
 
-// Uma cor que veio de backup e nao esta na paleta continua disponivel como opcao
+// Uma cor antiga, que nao esta mais na paleta, continua disponivel como opcao
 export const ColorPicker: React.FC<ColorPickerProps> = ({ legend, value, onChange }) => {
   const name = useId();
   const current = displayColor(value);

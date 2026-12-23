@@ -7,12 +7,14 @@ interface EmptyStateProps {
   description: string;
   actionText?: string;
   onAction?: () => void;
+  // Nivel do titulo, conforme a lista fique direto na pagina ou dentro de uma secao
+  heading?: 'h2' | 'h3';
 }
 
 // Diz o que falta e oferece o proximo passo
-export const EmptyState: React.FC<EmptyStateProps> = ({ title, description, actionText, onAction }) => (
+export const EmptyState: React.FC<EmptyStateProps> = ({ title, description, actionText, onAction, heading: Heading = 'h3' }) => (
   <div className="empty-state">
-    <h3 className="empty-state-title">{title}</h3>
+    <Heading className="empty-state-title">{title}</Heading>
     <p>{description}</p>
     {actionText && onAction && (
       <button type="button" className="btn btn-primary" onClick={onAction}>

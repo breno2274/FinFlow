@@ -383,7 +383,7 @@
 }
 
 .is-on .month-day {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Esfera de lancamentos */
