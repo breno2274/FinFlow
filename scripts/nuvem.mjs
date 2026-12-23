@@ -45,11 +45,8 @@ const neon = (args, options) => (process.platform === 'win32'
   ? run(process.env.ComSpec, ['/d', '/s', '/c', 'npx', '--yes', NEON, ...args, '--no-analytics'], options)
   : run('npx', ['--yes', NEON, ...args, '--no-analytics'], options));
 
-function renderProgram() {
-  const links = join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links', 'render.exe');
-  return process.env.RENDER_CLI ?? (existsSync(links) ? links : 'render');
-}
-const render = (args, options) => run(renderProgram(), [...args, '--output', 'json', '--confirm'], options);
+// Num terminal aberto antes da instalacao o programa ainda nao e encontrado; RENDER_CLI diz onde ele esta
+const render = (args, options) => run(process.env.RENDER_CLI ?? 'render', [...args, '--output', 'json', '--confirm'], options);
 
 function requireSignIns() {
   const missing = [
