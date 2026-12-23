@@ -56,18 +56,12 @@ export const BudgetsPage: React.FC = () => {
     setIsGoalModalOpen(true);
   };
 
-  const handleDeleteBudget = () => {
-    if (budgetToDelete) {
-      deleteBudget(budgetToDelete.id);
-      setBudgetToDelete(null);
-    }
+  const handleDeleteBudget = async () => {
+    if (budgetToDelete) await deleteBudget(budgetToDelete.id);
   };
 
-  const handleDeleteGoal = () => {
-    if (goalToDelete) {
-      deleteGoal(goalToDelete.id);
-      setGoalToDelete(null);
-    }
+  const handleDeleteGoal = async () => {
+    if (goalToDelete) await deleteGoal(goalToDelete.id);
   };
 
   return (

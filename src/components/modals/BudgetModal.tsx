@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { useSubmit } from '../../hooks/useSubmit';
 import { Budget } from '../../types';
 import { listCategories } from '../../services/categoryService';
 import { createBudget, updateBudget } from '../../services/budgetService';
@@ -23,7 +24,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const [categoryId, setCategoryId] = useState('');
   const [limitAmount, setLimitAmount] = useState('');
   const [monthKey, setMonthKey] = useState(activeMonthKey);
-  const [errorMsg, setErrorMsg] = useState('');
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
 
   const expenseCategories = listCategories('despesa');
 
@@ -45,10 +46,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   }, [budgetToEdit, activeMonthKey, isOpen]);
 
   // Salva ou atualiza o teto orcamentario
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) {
-      e.preventDefault();
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     const numLimit = parseFloat(limitAmount.replace(',', '.'));
     if (isNaN(numLimit) || numLimit <= 0) {
       setErrorMsg('Informe um valor de limite positivo maior que zero.');
@@ -60,21 +59,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       return;
     }
 
-    if (budgetToEdit) {
-      updateBudget(budgetToEdit.id, {
-        categoryId,
-        limitAmount: numLimit,
-        monthKey
-      });
-    } else {
-      createBudget({
-        categoryId,
-        limitAmount: numLimit,
-        monthKey
-      });
-    }
-
-    onClose();
+    const values = { categoryId, limitAmount: numLimit, monthKey };
+    submit(() => (budgetToEdit ? updateBudget(budgetToEdit.id, values) : createBudget(values)), onClose);
   };
 
   return (
@@ -87,8 +73,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="budget-form" className="btn btn-primary" onClick={handleSubmit}>
-            Salvar orçamento
+          <button type="submit" form="budget-form" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? 'Salvando…' : 'Salvar orçamento'}
           </button>
         </>
       }

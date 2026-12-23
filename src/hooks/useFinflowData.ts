@@ -1,26 +1,8 @@
-// Hook que sincroniza os componentes React com as alteracoes
-//  no LocalStorage
+// Redesenha o componente sempre que os dados financeiros mudam
 
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
+import { getVersion, subscribe } from '../services/storage';
 
-// Dispara atualizacoes reativas na interface sempre
-// que os dados financeiros forem modificados
 export function useFinflowData(): number {
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    const handleDataChanged = () => {
-      setVersion(v => v + 1);
-    };
-
-    window.addEventListener('finflow-data-changed',
-       handleDataChanged);
-    return () => {
-      window.removeEventListener('finflow-data-changed',
-         handleDataChanged);
-    };
-  }, []);
-
-  return version;
+  return useSyncExternalStore(subscribe, getVersion);
 }
-

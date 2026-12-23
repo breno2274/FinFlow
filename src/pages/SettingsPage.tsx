@@ -1,117 +1,95 @@
-// Configuracoes do usuario, alternancia de tema visual e gerenciamento de backups locais
+// Preferencias, backup e, para quem tem conta, senha, sessoes e exclusao
 
-import React, { useState, useEffect } from 'react';
-import {
-  getPreferences,
-  savePreferences,
-  exportBackupJSON,
-  importBackupJSON,
-  resetToDemo,
-  clearAllData,
-  getTransactions,
-  getCategories
-} from '../services/storage';
+import React, { useState } from 'react';
+import { clearRecords, getCategories, getData, getProfile, getTransactions, replaceAllData, saveProfile } from '../services/storage';
+import { buildBackup, parseBackup } from '../services/backup';
+import { restoreDemo, signOut, useSession } from '../services/session';
 import { exportTransactionsToCSV } from '../utils/csv';
+import { getTodayISO } from '../utils/dates';
+import { downloadFile } from '../utils/download';
+import { applyTheme } from '../utils/theme';
 import { PageHead } from '../components/layout/PageHead';
 import { ConfirmModal } from '../components/modals/ConfirmModal';
+import { DeleteAccountModal } from '../components/modals/DeleteAccountModal';
+import { PasswordModal } from '../components/modals/PasswordModal';
 import { Modal } from '../components/common/Modal';
 import { useFinflowData } from '../hooks/useFinflowData';
+import { useSubmit } from '../hooks/useSubmit';
 
-// Controla preferencias visuais, exportacao e importacao de backups em JSON e CSV
+type Dialog = 'clear' | 'demo' | 'restore' | 'password' | 'sessions' | 'delete';
+
+// Uma conta no limite de registros gera cerca de 2 MB
+const MAX_BACKUP_SIZE = 5 * 1024 * 1024;
+
 export const SettingsPage: React.FC = () => {
   useFinflowData();
+  const isAccount = useSession().mode === 'account';
+  const profile = getProfile();
 
-  const currentPrefs = getPreferences();
-  const [userName, setUserName] = useState(currentPrefs.userName || 'UserTest');
-  const [currency, setCurrency] = useState(currentPrefs.currency || 'BRL');
-  const [dateFormat, setDateFormat] = useState(currentPrefs.dateFormat || 'DD/MM/AAAA');
-  const [isDark, setIsDark] = useState(currentPrefs.theme === 'dark');
+  const [name, setName] = useState(profile.name);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [backupText, setBackupText] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const preferences = useSubmit();
+  const leaving = useSubmit();
 
-  // Modais de confirmacao e avisos
-  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
-  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-
-  // Sincroniza o atributo data-theme no elemento raiz do documento
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-  }, [isDark]);
+  const isDark = profile.theme === 'dark';
+  const closeDialog = () => setDialog(null);
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
-    savePreferences({
-      userName: userName.trim() || 'UserTest',
-      currency,
-      dateFormat,
-      theme: isDark ? 'dark' : 'light'
-    });
-    setFeedbackMessage('Preferências salvas com sucesso!');
+    if (!name.trim()) {
+      preferences.setErrorMsg('Informe um nome de exibição.');
+      return;
+    }
+    preferences.submit(() => saveProfile({ name: name.trim() }), () => setFeedback('Preferências salvas.'));
   };
 
   const handleToggleTheme = () => {
-    const nextDark = !isDark;
-    setIsDark(nextDark);
-    savePreferences({
-      ...currentPrefs,
-      theme: nextDark ? 'dark' : 'light'
+    preferences.submit(async () => {
+      const saved = await saveProfile({ theme: isDark ? 'light' : 'dark' });
+      applyTheme(saved.theme);
     });
   };
 
   const handleExportBackup = () => {
-    const jsonStr = exportBackupJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `finflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadFile(`finflow-backup-${getTodayISO()}.json`, buildBackup(getData()), 'application/json');
   };
 
-  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChooseBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      const res = importBackupJSON(content);
-      setFeedbackMessage(res.message);
-      if (res.success) {
-        const updated = getPreferences();
-        setUserName(updated.userName);
-        setIsDark(updated.theme === 'dark');
-      }
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_BACKUP_SIZE) {
+      setFeedback('O arquivo é grande demais para ser um backup do Finflow.');
+      return;
+    }
+    setBackupText(await file.text());
+    setDialog('restore');
   };
 
-  const handleExportCSV = () => {
-    const txs = getTransactions();
-    const cats = getCategories();
-    exportTransactionsToCSV(txs, cats);
+  const handleRestoreBackup = async () => {
+    await replaceAllData(parseBackup(backupText));
+    setFeedback('Backup restaurado.');
   };
 
-  const handleConfirmClear = () => {
-    clearAllData();
-    setFeedbackMessage('Todos os dados foram excluídos com sucesso.');
+  const handleClear = async () => {
+    await clearRecords();
+    setFeedback('Transações, orçamentos e metas foram apagados.');
   };
 
-  const handleConfirmReset = () => {
-    resetToDemo();
-    setFeedbackMessage('Dados de demonstração restaurados com sucesso.');
+  const handleRestoreDemo = async () => {
+    restoreDemo();
+    setName(getProfile().name);
+    setFeedback('Dados de demonstração restaurados.');
   };
 
   return (
     <div>
-      <PageHead lines={['Configurações', 'e backup']} lead="Ajuste suas preferências e proteja seus dados contra perda acidental." />
+      <PageHead
+        lines={['Configurações', isAccount ? 'e conta' : 'e backup']}
+        lead="Ajuste suas preferências e cuide dos seus dados."
+      />
 
       <div className="split-grid">
         <section>
@@ -119,32 +97,19 @@ export const SettingsPage: React.FC = () => {
             <h2 className="panel-title">Preferências</h2>
           </div>
 
-          <form onSubmit={handleSavePreferences}>
+          <form onSubmit={handleSavePreferences} noValidate>
             <div className="field">
               <label htmlFor="pref-username" className="field-label">Nome de exibição</label>
               <input
                 type="text"
                 id="pref-username"
                 className="input"
-                value={userName}
-                onChange={(e) => setUserName(e.target.value)}
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
               />
               <span className="field-hint">Aparece na saudação do painel.</span>
-            </div>
-
-            <div className="field">
-              <label htmlFor="pref-currency" className="field-label">Moeda padrão</label>
-              <select id="pref-currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                <option value="BRL">Real brasileiro (BRL)</option>
-              </select>
-            </div>
-
-            <div className="field">
-              <label htmlFor="pref-dateformat" className="field-label">Formato de data</label>
-              <select id="pref-dateformat" className="input" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
-                <option value="DD/MM/AAAA">DD/MM/AAAA</option>
-              </select>
             </div>
 
             <div className="field">
@@ -162,8 +127,40 @@ export const SettingsPage: React.FC = () => {
               </label>
             </div>
 
-            <button type="submit" className="btn btn-primary">Salvar preferências</button>
+            {preferences.errorMsg && <div className="form-error" role="alert">{preferences.errorMsg}</div>}
+            <button type="submit" className="btn btn-primary" disabled={preferences.isSaving}>Salvar preferências</button>
           </form>
+
+          {isAccount && (
+            <div className="account-panel">
+              <div className="panel-head">
+                <h2 className="panel-title">Sua conta</h2>
+              </div>
+              <div className="data-block">
+                <h3>Acesso</h3>
+                <p className="muted">Você entra com {profile.email}.</p>
+                <div className="page-actions">
+                  <button type="button" className="btn btn-secondary" onClick={() => setDialog('password')}>Trocar senha</button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={leaving.isSaving}
+                    onClick={() => leaving.submit(() => signOut())}
+                  >
+                    {leaving.isSaving ? 'Saindo…' : 'Sair'}
+                  </button>
+                </div>
+                {leaving.errorMsg && <div className="form-error" role="alert">{leaving.errorMsg}</div>}
+              </div>
+              <div className="data-block">
+                <h3>Outros aparelhos</h3>
+                <p className="muted">Perdeu o celular ou usou um computador emprestado? Encerre o acesso em todos de uma vez.</p>
+                <button type="button" className="btn btn-secondary" onClick={() => setDialog('sessions')}>
+                  Sair de todos os aparelhos
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         <section>
@@ -174,68 +171,112 @@ export const SettingsPage: React.FC = () => {
           <div className="data-block">
             <h3>Backup e restauração</h3>
             <p className="muted">
-              Seus dados ficam gravados apenas neste navegador. Exporte cópias em JSON ou planilhas em CSV regularmente.
+              {isAccount
+                ? 'Seus dados ficam na sua conta. Baixe uma cópia em JSON ou uma planilha em CSV quando quiser. O arquivo não é cifrado: guarde em lugar seguro.'
+                : 'Na demonstração, os dados ficam apenas neste navegador. Exporte uma cópia em JSON para levar a uma conta.'}
             </p>
             <div className="page-actions">
               <button type="button" className="btn btn-secondary" onClick={handleExportBackup}>Exportar backup (.json)</button>
               <label className="btn btn-secondary">
                 Restaurar backup (.json)
-                <input type="file" className="sr-only" accept=".json" onChange={handleImportFile} />
+                <input type="file" className="sr-only" accept=".json" onChange={handleChooseBackup} />
               </label>
-              <button type="button" className="btn btn-secondary" onClick={handleExportCSV}>Baixar extrato (.csv)</button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => exportTransactionsToCSV(getTransactions(), getCategories())}
+              >
+                Baixar extrato (.csv)
+              </button>
             </div>
           </div>
 
-          <div className="data-block">
-            <h3>Dados de demonstração</h3>
-            <p className="muted">Troca seus registros pelo conjunto inicial de exemplo, com transações e metas de teste.</p>
-            <button type="button" className="btn btn-secondary" onClick={() => setIsResetModalOpen(true)}>
-              Restaurar dados de demonstração
+          {!isAccount && (
+            <div className="data-block">
+              <h3>Dados de demonstração</h3>
+              <p className="muted">Troca seus registros pelo conjunto inicial de exemplo, com transações e metas de teste.</p>
+              <button type="button" className="btn btn-secondary" onClick={() => setDialog('demo')}>
+                Restaurar dados de demonstração
+              </button>
+            </div>
+          )}
+
+          <div className="data-block is-danger">
+            <h3>Apagar registros</h3>
+            <p className="muted">Remove de vez todas as suas transações, orçamentos e metas. As categorias ficam.</p>
+            <button type="button" className="btn btn-danger" onClick={() => setDialog('clear')}>
+              Limpar todos os registros
             </button>
           </div>
 
-          <div className="data-block is-danger">
-            <h3>Apagar tudo</h3>
-            <p className="muted">Remove de vez todas as suas transações, orçamentos e metas deste navegador.</p>
-            <button type="button" className="btn btn-danger" onClick={() => setIsClearModalOpen(true)}>
-              Limpar todos os dados
-            </button>
-          </div>
+          {isAccount && (
+            <div className="data-block is-danger">
+              <h3>Excluir conta</h3>
+              <p className="muted">Apaga a conta e tudo o que está nela, na hora e sem volta.</p>
+              <button type="button" className="btn btn-danger" onClick={() => setDialog('delete')}>Excluir conta</button>
+            </div>
+          )}
         </section>
       </div>
 
       <ConfirmModal
-        isOpen={isClearModalOpen}
-        onClose={() => setIsClearModalOpen(false)}
-        onConfirm={handleConfirmClear}
-        title="Limpeza total de dados"
-        message="Atenção: todos os seus lançamentos, orçamentos e metas serão permanentemente excluídos do dispositivo. Tem certeza que deseja prosseguir?"
+        isOpen={dialog === 'clear'}
+        onClose={closeDialog}
+        onConfirm={handleClear}
+        title="Limpar registros"
+        message="Todas as suas transações, orçamentos e metas serão excluídos para sempre. Tem certeza?"
         confirmText="Limpar tudo"
       />
 
       <ConfirmModal
-        isOpen={isResetModalOpen}
-        onClose={() => setIsResetModalOpen(false)}
-        onConfirm={handleConfirmReset}
+        isOpen={dialog === 'demo'}
+        onClose={closeDialog}
+        onConfirm={handleRestoreDemo}
         title="Restaurar demonstração"
         message="Deseja substituir seus registros atuais pelos dados originais de demonstração do Finflow?"
         confirmText="Restaurar demonstração"
         isDanger={false}
       />
 
+      <ConfirmModal
+        isOpen={dialog === 'restore'}
+        onClose={closeDialog}
+        onConfirm={handleRestoreBackup}
+        title="Restaurar backup"
+        message="As transações, categorias, orçamentos e metas que estão aqui serão trocados pelos do arquivo. Se quiser guardar os atuais, exporte um backup antes."
+        confirmText="Trocar pelos do arquivo"
+      />
+
+      <ConfirmModal
+        isOpen={dialog === 'sessions'}
+        onClose={closeDialog}
+        onConfirm={() => signOut(true)}
+        title="Sair de todos os aparelhos"
+        message="O acesso será encerrado em todos os aparelhos, inclusive neste. Para voltar, basta entrar com a sua senha."
+        confirmText="Sair de todos"
+        isDanger={false}
+      />
+
+      <PasswordModal
+        isOpen={dialog === 'password'}
+        onClose={closeDialog}
+        onChanged={() => setFeedback('Senha trocada. Os outros aparelhos precisam entrar de novo.')}
+      />
+
+      <DeleteAccountModal isOpen={dialog === 'delete'} onClose={closeDialog} />
+
       <Modal
-        isOpen={Boolean(feedbackMessage)}
-        onClose={() => setFeedbackMessage(null)}
+        isOpen={Boolean(feedback)}
+        onClose={() => setFeedback(null)}
         title="Aviso"
         footer={
-          <button type="button" className="btn btn-primary" onClick={() => setFeedbackMessage(null)}>
+          <button type="button" className="btn btn-primary" onClick={() => setFeedback(null)}>
             OK
           </button>
         }
       >
-        <p>{feedbackMessage}</p>
+        <p>{feedback}</p>
       </Modal>
     </div>
   );
 };
-

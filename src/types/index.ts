@@ -53,12 +53,27 @@ export interface Goal {
   color: string;
 }
 
-// Preferencias gerais e customizacoes visuais do usuario
-export interface Preferences {
-  userName: string;
-  currency: string;
-  dateFormat: string;
-  theme: 'light' | 'dark';
+export type Theme = 'light' | 'dark';
+
+// Quem esta usando o Finflow. O e-mail so existe para quem tem conta
+export interface Profile {
+  name: string;
+  theme: Theme;
+  email?: string;
+}
+
+// Listas que formam os dados financeiros de uma pessoa
+export interface Records {
+  transactions: Transaction;
+  categories: Category;
+  budgets: Budget;
+  goals: Goal;
+}
+
+export type FinanceData = { [K in keyof Records]: Array<Records[K]> };
+
+export interface FinflowData extends FinanceData {
+  profile: Profile;
 }
 
 // Indicadores consolidados exibidos nos cartoes do painel
@@ -87,12 +102,5 @@ export interface CategoryDistribution {
   color: string;
   amount: number;
   percentage: number;
-}
-
-// Estrutura de notificacao temporaria na interface
-export interface ToastItem {
-  id: string;
-  message: string;
-  type: 'success' | 'error' | 'info' | 'warning';
 }
 

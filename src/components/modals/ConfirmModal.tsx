@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { Modal } from '../common/Modal';
+import { useSubmit } from '../../hooks/useSubmit';
 
 interface ConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<unknown>;
   title: string;
   message: string;
   confirmText?: string;
@@ -23,25 +24,30 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmText = 'Confirmar',
   isDanger = true
 }) => {
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
+
+  const handleClose = () => {
+    setErrorMsg('');
+    onClose();
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title={title}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-secondary" onClick={handleClose}>
             Cancelar
           </button>
           <button
             type="button"
             className={isDanger ? 'btn btn-danger' : 'btn btn-primary'}
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
+            disabled={isSaving}
+            onClick={() => submit(onConfirm, onClose)}
           >
-            {confirmText}
+            {isSaving ? 'Aguarde…' : confirmText}
           </button>
         </>
       }
@@ -49,6 +55,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       <p>
         {message}
       </p>
+      {errorMsg && <div className="form-error" role="alert">{errorMsg}</div>}
     </Modal>
   );
 };

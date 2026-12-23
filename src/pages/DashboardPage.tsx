@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { calculateSummary, getRecentTransactions } from '../services/transactionService';
 import { getMonthlyCashFlow } from '../services/reportService';
-import { getCategories, getPreferences } from '../services/storage';
+import { getCategories, getProfile } from '../services/storage';
 import { formatCurrency } from '../utils/format';
 import { formatDate, getCurrentMonthKey, getLastNMonths } from '../utils/dates';
 import { FlowChart } from '../components/charts/FlowChart';
@@ -21,13 +21,11 @@ function describeTrend(period: string, trend: number): string {
 
 // Reune os indicadores financeiros mais importantes do usuario em tempo real
 export const DashboardPage: React.FC = () => {
-  // Observa alteracoes nos dados do LocalStorage para recarregar a visualizacao
   useFinflowData();
 
   const [selectedPeriod, setSelectedPeriod] = useState<string>(getCurrentMonthKey());
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const userName = getPreferences().userName || 'UserTest';
   const summary = calculateSummary(selectedPeriod);
   const recentTransactions = getRecentTransactions(5);
   const catMap = new Map<string, Category>(getCategories().map((c: Category) => [c.id, c]));
@@ -37,7 +35,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div>
-      <PageHead lines={['Olá,', `${userName}.`]} lead="Veja sua vida financeira em um só lugar.">
+      <PageHead lines={['Olá,', `${getProfile().name}.`]} lead="Veja sua vida financeira em um só lugar.">
         <select
           className="input"
           aria-label="Filtrar por período"

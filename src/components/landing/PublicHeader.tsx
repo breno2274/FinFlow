@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Brand } from '../brand/Brand';
 import { FullMenu } from '../layout/FullMenu';
 import { PUBLIC_LINKS } from '../layout/navigation';
+import { getSavedMode } from '../../services/session';
 
 export const PublicHeader: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,7 +27,9 @@ export const PublicHeader: React.FC<{ currentRoute: string }> = ({ currentRoute 
       <header className={`public-header ${isHidden ? 'is-hidden' : ''}`} onFocus={() => setIsHidden(false)}>
         <Brand />
         <div className="public-header-actions">
-          <a href="#/dashboard" className="btn btn-secondary btn-sm">Abrir painel</a>
+          {getSavedMode() === 'account'
+            ? <a href="#/dashboard" className="btn btn-secondary btn-sm">Abrir painel</a>
+            : <a href="#/login" className="btn btn-secondary btn-sm">Entrar</a>}
           <button
             type="button"
             className="btn btn-primary btn-sm"

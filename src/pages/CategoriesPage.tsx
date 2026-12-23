@@ -56,11 +56,8 @@ export const CategoriesPage: React.FC = () => {
     }
   };
 
-  const handleConfirmDelete = () => {
-    if (catToDelete) {
-      deleteCategory(catToDelete.id);
-      setCatToDelete(null);
-    }
+  const handleConfirmDelete = async () => {
+    if (catToDelete) await deleteCategory(catToDelete.id);
   };
 
   return (
@@ -127,7 +124,7 @@ export const CategoriesPage: React.FC = () => {
         onClose={() => setCatToDelete(null)}
         onConfirm={handleConfirmDelete}
         title="Excluir categoria"
-        message={`Deseja realmente apagar a categoria "${catToDelete?.name}"? Esta ação removerá a opção de novos lançamentos.`}
+        message={`Deseja realmente apagar a categoria "${catToDelete?.name}"? Os orçamentos dela saem junto.`}
       />
 
       <Modal

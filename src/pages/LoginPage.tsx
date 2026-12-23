@@ -1,70 +1,55 @@
-// Tela de acesso com modo de demonstracao e informacoes sobre persistencia local
+// Entrada de quem ja tem conta, com atalho para a demonstracao
 
 import React, { useState } from 'react';
-import { Brand } from '../components/brand/Brand';
+import { AccessLayout } from '../components/layout/AccessLayout';
+import { PasswordField } from '../components/forms/PasswordField';
+import { useSubmit } from '../hooks/useSubmit';
+import { openDemo, signIn, useSession } from '../services/session';
 
-// Apresenta o formulario conceitual de autenticacao e direciona para o painel de controle
 export const LoginPage: React.FC = () => {
-  const [email, setEmail] = useState('usertest@exemplo.com');
-  const [password, setPassword] = useState('demo12345');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const { notice } = useSession();
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    window.location.hash = '#/dashboard';
+    if (!email.trim() || !password) {
+      setErrorMsg('Preencha o e-mail e a senha.');
+      return;
+    }
+    submit(() => signIn(email.trim(), password), () => { window.location.hash = '#/dashboard'; });
   };
 
   return (
-    <main className="auth">
-      <div className="auth-side">
-        <Brand />
-        <p className="display">
-          <span className="line">Seu dinheiro,</span>
-          <span className="line">organizado.</span>
-        </p>
-        <a href="#/" className="link">Voltar ao início</a>
-      </div>
+    <AccessLayout title="Entrar" lead="Acompanhe despesas, receitas e objetivos.">
+      {notice && <p className="auth-notice" role="status">{notice}</p>}
 
-      <div className="auth-form">
-        <h1 className="page-title"><span className="line">Entrar</span></h1>
-        <p className="page-lead">Acompanhe despesas, receitas e objetivos.</p>
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="field">
+          <label htmlFor="auth-email" className="field-label">E-mail</label>
+          <input
+            type="email"
+            id="auth-email"
+            className="input"
+            placeholder="voce@email.com"
+            autoComplete="username"
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <PasswordField label="Senha" value={password} onChange={setPassword} autoComplete="current-password" />
+        {errorMsg && <div className="form-error" role="alert">{errorMsg}</div>}
+        <button type="submit" className="btn btn-primary" disabled={isSaving}>{isSaving ? 'Entrando…' : 'Entrar'}</button>
+      </form>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="auth-email" className="field-label">E-mail</label>
-            <input
-              type="email"
-              id="auth-email"
-              className="input"
-              placeholder="voce@email.com"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="auth-password" className="field-label">Senha</label>
-            <input
-              type="password"
-              id="auth-password"
-              className="input"
-              placeholder="Sua senha"
-              autoComplete="off"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary">Entrar</button>
-        </form>
-
-        <p className="auth-note">
-          <strong>Esta tela é uma demonstração.</strong> Qualquer e-mail abre o painel, nenhuma senha é guardada e
-          seus dados ficam só neste navegador.
-        </p>
-      </div>
-    </main>
+      <p className="auth-note">
+        Ainda não tem conta? <a href="#/criar-conta" className="link">Criar conta</a>
+        <br />
+        Só quer conhecer? <a href="#/dashboard" className="link" onClick={openDemo}>Ver demonstração</a>
+      </p>
+    </AccessLayout>
   );
 };

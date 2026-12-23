@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { useSubmit } from '../../hooks/useSubmit';
 import { ColorPicker } from '../forms/ColorPicker';
 import { PALETTE } from '../../utils/colors';
 import { Goal } from '../../types';
@@ -25,7 +26,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   const [currentAmount, setCurrentAmount] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [color, setColor] = useState(PALETTE[0].value);
-  const [errorMsg, setErrorMsg] = useState('');
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
 
   useEffect(() => {
     if (goalToEdit) {
@@ -45,10 +46,8 @@ export const GoalModal: React.FC<GoalModalProps> = ({
     }
   }, [goalToEdit, isOpen]);
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) {
-      e.preventDefault();
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!name.trim()) {
       setErrorMsg('Informe o nome da meta de economia.');
       return;
@@ -62,25 +61,14 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
     const numCurrent = parseFloat(currentAmount.replace(',', '.')) || 0;
 
-    if (goalToEdit) {
-      updateGoal(goalToEdit.id, {
-        name: name.trim(),
-        targetAmount: numTarget,
-        currentAmount: numCurrent,
-        targetDate: targetDate || getTodayISO(),
-        color
-      });
-    } else {
-      createGoal({
-        name: name.trim(),
-        targetAmount: numTarget,
-        currentAmount: numCurrent,
-        targetDate: targetDate || getTodayISO(),
-        color
-      });
-    }
-
-    onClose();
+    const values = {
+      name: name.trim(),
+      targetAmount: numTarget,
+      currentAmount: Math.max(0, numCurrent),
+      targetDate: targetDate || getTodayISO(),
+      color
+    };
+    submit(() => (goalToEdit ? updateGoal(goalToEdit.id, values) : createGoal(values)), onClose);
   };
 
   return (
@@ -93,8 +81,8 @@ export const GoalModal: React.FC<GoalModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="goal-form" className="btn btn-primary" onClick={handleSubmit}>
-            Salvar meta
+          <button type="submit" form="goal-form" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? 'Salvando…' : 'Salvar meta'}
           </button>
         </>
       }
@@ -109,6 +97,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
             id="goal-name"
             className="input"
             placeholder="Ex.: Viagem de férias, Reserva de emergência"
+            maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required

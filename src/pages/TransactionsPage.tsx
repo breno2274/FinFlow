@@ -65,11 +65,8 @@ export const TransactionsPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
-    if (txToDelete) {
-      deleteTransaction(txToDelete.id);
-      setTxToDelete(null);
-    }
+  const handleDeleteConfirm = async () => {
+    if (txToDelete) await deleteTransaction(txToDelete.id);
   };
 
   const handleExportCSV = () => {

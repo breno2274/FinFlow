@@ -1,7 +1,7 @@
 // Regras de negocio para criacao, edicao, exclusao e calculos de movimentacoes financeiras
 
 import { Transaction, TransactionType, FinancialSummary } from '../types';
-import { getTransactions, saveTransactions, getCategories, getGoals } from './storage';
+import { createRecord, getCategories, getGoals, getTransactions, removeRecord, updateRecord } from './storage';
 import { isDateInMonth, getPreviousMonthKey } from '../utils/dates';
 
 export interface ListTransactionsOptions {
@@ -98,48 +98,24 @@ export function getTransactionById(id: string): Transaction | null {
   return transactions.find(t => t.id === id) || null;
 }
 
-// Cadastra uma nova receita ou despesa gerando identificador unico
-export function createTransaction(data: Omit<Transaction, 'id'>): Transaction {
-  const transactions = getTransactions();
-  const newTx: Transaction = {
-    ...data,
-    id: `tx-${Date.now()}`
-  };
-  saveTransactions([newTx, ...transactions]);
-  return newTx;
+// Cadastra uma nova receita ou despesa
+export function createTransaction(data: Omit<Transaction, 'id'>): Promise<Transaction> {
+  return createRecord('transactions', data);
 }
 
 // Atualiza os dados de uma transacao existente
-export function updateTransaction(id: string, data: Partial<Omit<Transaction, 'id'>>): Transaction | null {
-  const transactions = getTransactions();
-  const index = transactions.findIndex(t => t.id === id);
-  if (index === -1) return null;
-
-  const updated: Transaction = {
-    ...transactions[index],
-    ...data
-  };
-
-  transactions[index] = updated;
-  saveTransactions([...transactions]);
-  return updated;
+export function updateTransaction(id: string, data: Partial<Omit<Transaction, 'id'>>): Promise<Transaction> {
+  return updateRecord('transactions', id, data);
 }
 
 // Remove permanentemente uma movimentacao financeira
-export function deleteTransaction(id: string): boolean {
-  const transactions = getTransactions();
-  const filtered = transactions.filter(t => t.id !== id);
-  if (filtered.length === transactions.length) return false;
-  saveTransactions(filtered);
-  return true;
+export function deleteTransaction(id: string): Promise<void> {
+  return removeRecord('transactions', id);
 }
 
 // Retorna as transacoes mais recentes para o card da pagina inicial
 export function getRecentTransactions(limit = 5): Transaction[] {
-  const transactions = getTransactions();
-  return [...transactions]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, limit);
+  return listTransactions({ pageSize: limit }).items;
 }
 
 // Calcula o consolidado de saldo, receitas, despesas e variacao percentual contra o mes anterior

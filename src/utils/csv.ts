@@ -1,35 +1,35 @@
-// Utilitario para geracao e download de extrato financeiro em formato CSV para planilhas
+// Extrato em CSV para planilhas
 
 import { Transaction, Category } from '../types';
-import { formatDate } from './dates';
+import { formatDate, getTodayISO } from './dates';
+import { downloadFile } from './download';
 
-// Converte a lista de transacoes em uma planilha CSV com delimitador compativel com o Excel
-export function exportTransactionsToCSV(transactions: Transaction[], categories: Category[]): void {
-  const catMap = new Map(categories.map(c => [c.id, c.name]));
+// O Excel executa como formula o texto que comeca com estes sinais. O apostrofo faz ele tratar como texto
+const FORMULA_START = /^[=+\-@\t\r]/;
 
-  const headers = ['Data', 'Descricao', 'Categoria', 'Tipo', 'Valor (R$)', 'Notas'];
-
-  const rows = transactions.map(t => {
-    const formattedDate = formatDate(t.date, 'full');
-    const categoryName = catMap.get(t.categoryId) || 'Sem categoria';
-    const tipo = t.type === 'receita' ? 'Receita' : 'Despesa';
-    const valor = t.amount.toFixed(2).replace('.', ',');
-    const notas = (t.notes || '').replace(/"/g, '""');
-    const desc = t.description.replace(/"/g, '""');
-
-    return `"${formattedDate}";"${desc}";"${categoryName}";"${tipo}";"${valor}";"${notas}"`;
-  });
-
-  const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `finflow-extrato-${new Date().toISOString().slice(0, 10)}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+function toCell(value: string): string {
+  const safe = FORMULA_START.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
+// Monta a planilha com delimitador compativel com o Excel em portugues
+export function buildTransactionsCSV(transactions: Transaction[], categories: Category[]): string {
+  const catMap = new Map(categories.map(c => [c.id, c.name]));
+  const header = ['Data', 'Descricao', 'Categoria', 'Tipo', 'Valor (R$)', 'Notas'].join(';');
+
+  const rows = transactions.map(t => [
+    formatDate(t.date, 'full'),
+    t.description,
+    catMap.get(t.categoryId) || 'Sem categoria',
+    t.type === 'receita' ? 'Receita' : 'Despesa',
+    t.amount.toFixed(2).replace('.', ','),
+    t.notes || ''
+  ].map(toCell).join(';'));
+
+  // A marca no comeco faz o Excel reconhecer os acentos
+  return '\uFEFF' + [header, ...rows].join('\r\n');
+}
+
+export function exportTransactionsToCSV(transactions: Transaction[], categories: Category[]): void {
+  downloadFile(`finflow-extrato-${getTodayISO()}.csv`, buildTransactionsCSV(transactions, categories), 'text/csv;charset=utf-8;');
+}

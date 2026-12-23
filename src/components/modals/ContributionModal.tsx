@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
+import { useSubmit } from '../../hooks/useSubmit';
 import { Goal } from '../../types';
 import { addGoalContribution } from '../../services/goalService';
 import { formatCurrency } from '../../utils/format';
@@ -19,24 +20,22 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
   goal
 }) => {
   const [amount, setAmount] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
 
   if (!goal) return null;
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) {
-      e.preventDefault();
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     const numAmount = parseFloat(amount.replace(',', '.'));
     if (isNaN(numAmount) || numAmount <= 0) {
       setErrorMsg('Informe um valor de aporte maior que zero.');
       return;
     }
 
-    addGoalContribution(goal.id, numAmount);
-    setAmount('');
-    setErrorMsg('');
-    onClose();
+    submit(() => addGoalContribution(goal.id, numAmount), () => {
+      setAmount('');
+      onClose();
+    });
   };
 
   return (
@@ -49,8 +48,8 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="contrib-form" className="btn btn-primary" onClick={handleSubmit}>
-            Confirmar aporte
+          <button type="submit" form="contrib-form" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? 'Salvando…' : 'Confirmar aporte'}
           </button>
         </>
       }

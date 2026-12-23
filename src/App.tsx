@@ -9,6 +9,7 @@ import { AuthorLinks } from './components/brand/Brand';
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
 import { LoginPage } from './pages/LoginPage';
+import { SignUpPage } from './pages/SignUpPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { BudgetsPage } from './pages/BudgetsPage';
@@ -16,7 +17,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { SettingsPage } from './pages/SettingsPage';
 
-import { initStorage } from './services/storage';
+import { SessionGate } from './components/layout/SessionGate';
 
 // Normaliza o hash da URL para identificar a tela atual
 function getNormalizedHash(): string {
@@ -34,6 +35,7 @@ function getNormalizedHash(): string {
 const PAGE_TITLES: Record<string, string> = {
   '#/sobre': 'Sobre',
   '#/login': 'Entrar',
+  '#/criar-conta': 'Criar conta',
   '#/dashboard': 'Visão geral',
   '#/transacoes': 'Transações',
   '#/orcamentos': 'Orçamentos e metas',
@@ -77,9 +79,7 @@ export const App: React.FC = () => {
 
   useLayoutEffect(keepScrollOnReload, []);
 
-  // Inicializa o banco local no primeiro acesso
   useEffect(() => {
-    initStorage();
     if (window.location.hash === '#recursos' && !window.history.state?.scrollY) positionPage();
   }, []);
 
@@ -109,6 +109,9 @@ export const App: React.FC = () => {
   if (currentRoute === '#/login') {
     return <LoginPage />;
   }
+  if (currentRoute === '#/criar-conta') {
+    return <SignUpPage />;
+  }
 
   // Telas internas operacionais renderizadas dentro da casca da aplicacao (App Shell)
   const renderSubpage = () => {
@@ -131,19 +134,21 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="app-shell">
-      <Sidebar currentRoute={currentRoute} />
+    <SessionGate>
+      <div className="app-shell">
+        <Sidebar currentRoute={currentRoute} />
 
-      <div className="app-main">
-        <MobileNav currentRoute={currentRoute} />
-        <main className="app-content" key={currentRoute}>
-          {renderSubpage()}
-        </main>
-        <footer className="app-footer">
-          <p>Finflow, por Breno dos Santos Santana.</p>
-          <AuthorLinks />
-        </footer>
+        <div className="app-main">
+          <MobileNav currentRoute={currentRoute} />
+          <main className="app-content" key={currentRoute}>
+            {renderSubpage()}
+          </main>
+          <footer className="app-footer">
+            <p>Finflow, por Breno dos Santos Santana.</p>
+            <AuthorLinks />
+          </footer>
+        </div>
       </div>
-    </div>
+    </SessionGate>
   );
 };

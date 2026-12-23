@@ -18,10 +18,10 @@ const FEATURES = [
 ];
 
 const QUESTIONS = [
-  { q: 'Onde ficam os meus dados?', a: 'No armazenamento do seu navegador, neste aparelho. O Finflow não tem servidor e não envia seus lançamentos para lugar nenhum.' },
-  { q: 'Preciso criar conta?', a: 'Não. A tela de entrada é uma demonstração: qualquer e-mail abre o painel e nenhuma senha é guardada.' },
-  { q: 'Como levo tudo para outro computador?', a: 'Em Configurações, exporte o backup em JSON e restaure o arquivo no outro navegador.' },
-  { q: 'E se eu limpar o navegador?', a: 'Os dados vão junto. Por isso vale baixar um backup de tempos em tempos.' },
+  { q: 'Onde ficam os meus dados?', a: 'Na sua conta, em um banco de dados. Nome, e-mail, descrições e observações são gravados cifrados, e cada pessoa só alcança o que é dela.' },
+  { q: 'Preciso criar conta?', a: 'Para experimentar, não. A demonstração abre na hora e fica só neste navegador. A conta serve para guardar os seus lançamentos.' },
+  { q: 'Consigo usar em mais de um aparelho?', a: 'Sim. Entre com o mesmo e-mail e senha no celular e no computador: os lançamentos são os mesmos.' },
+  { q: 'E se eu quiser sair?', a: 'Em Configurações você baixa tudo em JSON ou CSV e pode apagar a conta. Os dados são excluídos na hora.' },
   { q: 'Funciona no celular?', a: 'Sim. As telas se reorganizam e os atalhos ficam na parte de baixo, perto do polegar.' }
 ];
 
@@ -49,8 +49,8 @@ export const LandingPage: React.FC = () => {
           <div className="hero-foot">
             <div className="hero-balance" aria-hidden="true"><span /><span /></div>
             <div className="hero-actions">
-              <a href="#/dashboard" className="btn btn-primary">Começar agora</a>
-              <a href="#/sobre" className="link">Saiba mais</a>
+              <a href="#/criar-conta" className="btn btn-primary">Começar agora</a>
+              <a href="#/dashboard" className="link">Ver demonstração</a>
             </div>
           </div>
         </section>

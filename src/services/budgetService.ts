@@ -1,7 +1,8 @@
 // Regras de negocio para limites de gastos mensais por categoria e alertas de estouro
 
 import { Budget, BudgetUsage, BudgetStatus } from '../types';
-import { getBudgets, saveBudgets, getTransactions, getCategories } from './storage';
+import { UserError } from './errors';
+import { createRecord, getBudgets, getCategories, getTransactions, removeRecord, updateRecord } from './storage';
 import { isDateInMonth } from '../utils/dates';
 
 // Retorna todos os orcamentos cadastrados
@@ -11,40 +12,28 @@ export function listBudgets(monthKey?: string): Budget[] {
   return all.filter(b => b.monthKey === monthKey);
 }
 
-// Cria um novo limite de orcamento para uma categoria no mes
-export function createBudget(data: Omit<Budget, 'id'>): Budget {
-  const budgets = getBudgets();
-  const newBudget: Budget = {
-    ...data,
-    id: `bg-${Date.now()}`
-  };
-  saveBudgets([...budgets, newBudget]);
-  return newBudget;
+// Dois limites para a mesma categoria no mesmo mes mostrariam contas contraditorias
+function requireOnlyOne(data: Omit<Budget, 'id'>, id?: string): void {
+  if (getBudgets().some(b => b.id !== id && b.categoryId === data.categoryId && b.monthKey === data.monthKey)) {
+    throw new UserError('Já existe um orçamento para esta categoria neste mês. Edite o que já existe.');
+  }
 }
 
-// Atualiza o valor limite de um orcamento existente
-export function updateBudget(id: string, data: Partial<Omit<Budget, 'id'>>): Budget | null {
-  const budgets = getBudgets();
-  const index = budgets.findIndex(b => b.id === id);
-  if (index === -1) return null;
+// Cria um novo limite de orcamento para uma categoria no mes
+export async function createBudget(data: Omit<Budget, 'id'>): Promise<Budget> {
+  requireOnlyOne(data);
+  return createRecord('budgets', data);
+}
 
-  const updated: Budget = {
-    ...budgets[index],
-    ...data
-  };
-
-  budgets[index] = updated;
-  saveBudgets([...budgets]);
-  return updated;
+// Atualiza categoria, limite ou mes de um orcamento existente
+export async function updateBudget(id: string, data: Omit<Budget, 'id'>): Promise<Budget> {
+  requireOnlyOne(data, id);
+  return updateRecord('budgets', id, data);
 }
 
 // Exclui um orcamento
-export function deleteBudget(id: string): boolean {
-  const budgets = getBudgets();
-  const filtered = budgets.filter(b => b.id !== id);
-  if (filtered.length === budgets.length) return false;
-  saveBudgets(filtered);
-  return true;
+export function deleteBudget(id: string): Promise<void> {
+  return removeRecord('budgets', id);
 }
 
 // Confronta as despesas reais do mes com os limites cadastrados para gerar barras e alertas visuais

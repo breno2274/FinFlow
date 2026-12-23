@@ -8,7 +8,7 @@ namespace Finflow.Api.Tests;
 public class EndpointPolicyTests(ServerFixture server)
 {
     /// <summary>Tornar outra rota publica precisa ser uma decisao consciente, registrada aqui.</summary>
-    private static readonly string[] PublicRoutes = ["/api/account/login", "/api/account/register", "/health"];
+    private static readonly string[] PublicRoutes = ["/api/account/login", "/api/account/register", "/api/status", "/health"];
 
     [Fact]
     public void So_as_rotas_combinadas_sao_publicas() =>

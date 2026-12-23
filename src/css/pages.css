@@ -401,3 +401,87 @@
   border-top: 1px solid var(--line);
   color: var(--grey);
 }
+
+.auth-note .link {
+  color: var(--ink);
+}
+
+.auth-notice {
+  margin-top: var(--s5);
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--mist);
+}
+
+/* Senha com o botao de mostrar encostado na linha do campo */
+.password-input {
+  position: relative;
+}
+
+.password-input .input {
+  padding-right: 84px;
+}
+
+.password-input .link {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--text-xs);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--s5);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+/* Conta */
+.account-panel {
+  margin-top: var(--s7);
+}
+
+/* Espera pela conta antes das telas internas */
+.gate {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--s6);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--gutter);
+}
+
+.gate .page-actions {
+  margin-top: var(--s5);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s5);
+  padding: 12px var(--gutter);
+  background: var(--mist);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* O aviso de erro nao pode encostar no botao de enviar */
+.auth-form .form-error,
+.split-grid .form-error {
+  margin-bottom: var(--s5);
+}
+
+.data-block .form-error {
+  margin: var(--s4) 0 0;
+}

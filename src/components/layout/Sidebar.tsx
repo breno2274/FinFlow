@@ -1,13 +1,15 @@
 // Menu lateral fixo para telas largas, com os itens encostados na regua
 
 import React from 'react';
-import { getPreferences } from '../../services/storage';
+import { getProfile } from '../../services/storage';
+import { useSession } from '../../services/session';
 import { useFinflowData } from '../../hooks/useFinflowData';
 import { Brand } from '../brand/Brand';
 import { APP_LINKS } from './navigation';
 
 export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) => {
   useFinflowData();
+  const { mode } = useSession();
 
   return (
     <aside className="app-sidebar">
@@ -30,8 +32,15 @@ export const Sidebar: React.FC<{ currentRoute: string }> = ({ currentRoute }) =>
       </nav>
 
       <div className="sidebar-user">
-        <strong>{getPreferences().userName || 'UserTest'}</strong>
-        <span className="muted">Modo demonstração</span>
+        <strong>{getProfile().name}</strong>
+        {mode === 'account' ? (
+          <a href="#/configuracoes" className="link">Sua conta</a>
+        ) : (
+          <>
+            <span className="muted">Modo demonstração</span>
+            <a href="#/criar-conta" className="link">Criar conta</a>
+          </>
+        )}
       </div>
     </aside>
   );

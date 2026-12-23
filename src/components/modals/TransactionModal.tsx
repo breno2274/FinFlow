@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { useSubmit } from '../../hooks/useSubmit';
 import { TypeSwitch } from '../forms/TypeSwitch';
 import { Transaction, TransactionType } from '../../types';
 import { listCategories } from '../../services/categoryService';
@@ -28,7 +29,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [date, setDate] = useState(getTodayISO());
   const [categoryId, setCategoryId] = useState('');
   const [notes, setNotes] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const { isSaving, errorMsg, setErrorMsg, submit } = useSubmit();
 
   // Categorias disponiveis filtradas conforme o tipo de movimentacao selecionado
   const availableCategories = listCategories(type);
@@ -79,11 +80,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     setDescription(val);
   };
 
-  // Valida e grava a transacao no armazenamento local
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) {
-      e.preventDefault();
-    }
+  // Valida e grava a transacao
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!description.trim()) {
       setErrorMsg('Informe a descrição da movimentação.');
       return;
@@ -101,32 +100,18 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       return;
     }
 
+    if (!date) {
+      setErrorMsg('Informe a data da movimentação.');
+      return;
+    }
+
     if (!categoryId) {
       setErrorMsg('Selecione uma categoria para a transação.');
       return;
     }
 
-    if (transactionToEdit) {
-      updateTransaction(transactionToEdit.id, {
-        description: description.trim(),
-        amount: numAmount,
-        type,
-        categoryId,
-        date,
-        notes: notes.trim()
-      });
-    } else {
-      createTransaction({
-        description: description.trim(),
-        amount: numAmount,
-        type,
-        categoryId,
-        date,
-        notes: notes.trim()
-      });
-    }
-
-    onClose();
+    const values = { description: description.trim(), amount: numAmount, type, categoryId, date, notes: notes.trim() };
+    submit(() => (transactionToEdit ? updateTransaction(transactionToEdit.id, values) : createTransaction(values)), onClose);
   };
 
   return (
@@ -139,8 +124,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" form="transaction-form" className="btn btn-primary" onClick={handleSubmit}>
-            {transactionToEdit ? 'Salvar alterações' : 'Salvar transação'}
+          <button type="submit" form="transaction-form" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? 'Salvando…' : (transactionToEdit ? 'Salvar alterações' : 'Salvar transação')}
           </button>
         </>
       }
@@ -157,6 +142,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             id="tx-description"
             className="input"
             placeholder="Ex.: Supermercado, Salário, Internet"
+            maxLength={120}
             value={description}
             onChange={(e) => handleDescriptionChange(e.target.value)}
             required
@@ -226,6 +212,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             id="tx-notes"
             className="input"
             rows={2}
+            maxLength={500}
             placeholder="Anotações contextuais sobre esta movimentação..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

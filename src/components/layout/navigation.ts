@@ -14,5 +14,6 @@ export const PUBLIC_LINKS = [
   { label: 'Recursos', route: '#recursos' },
   { label: 'Sobre', route: '#/sobre' },
   { label: 'Entrar', route: '#/login' },
+  { label: 'Criar conta', route: '#/criar-conta' },
   { label: 'Painel', route: '#/dashboard' }
 ];

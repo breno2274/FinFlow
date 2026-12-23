@@ -89,6 +89,7 @@ app.UseAuthorization();
 app.MapGet(EdgeGuard.HealthPath, () => "ok").AllowAnonymous();
 
 var api = app.MapGroup("/api");
+api.MapGet("/status", () => TypedResults.NoContent()).AllowAnonymous();
 api.MapAccount();
 api.MapData();
 api.MapCategories();

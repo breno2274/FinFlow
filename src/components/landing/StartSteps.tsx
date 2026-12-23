@@ -4,8 +4,8 @@ import React, { useRef, useState } from 'react';
 import { clamp01, pinnedProgress, useScrollScene } from '../../hooks/useScrollScene';
 
 const STEPS = [
-  { title: 'Abra o painel', text: 'Sem cadastro. Ele já vem com dados de exemplo para explorar.' },
-  { title: 'Limpe os exemplos', text: 'Em Configurações, apague tudo e comece com a conta zerada.' },
+  { title: 'Veja a demonstração', text: 'Sem cadastro. Ela já vem com dados de exemplo para explorar.' },
+  { title: 'Crie sua conta', text: 'Nome, e-mail e senha. As categorias mais comuns já vêm prontas.' },
   { title: 'Lance o primeiro gasto', text: 'Descrição, valor, data e categoria. O resto se calcula.' }
 ];
 

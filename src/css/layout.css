@@ -87,6 +87,10 @@
   text-overflow: ellipsis;
 }
 
+.sidebar-user .muted {
+  display: block;
+}
+
 .app-main {
   min-height: 100vh;
   margin-left: var(--axis);
