@@ -30,7 +30,8 @@ function run(command, args, { input, env, cwd = ROOT, show = false, canFail = fa
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: show ? 'inherit' : 'pipe',
-    env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1', ...env }
+    // Antivirus que inspecionam conexoes usam um certificado proprio, que so o sistema conhece
+    env: { ...process.env, NODE_USE_SYSTEM_CA: '1', WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1', ...env }
   });
   if (result.error || result.status !== 0) {
     if (canFail) return null;

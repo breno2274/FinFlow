@@ -11,7 +11,9 @@ const bin = (...parts) => join(ROOT, 'node_modules', ...parts);
 
 function run(command, args, cwd = ROOT) {
   return new Promise(resolve => {
-    const child = spawn(command, args, { cwd, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' } });
+    // Antivirus que inspecionam conexoes usam um certificado proprio, que so o sistema conhece
+    const env = { ...process.env, NODE_USE_SYSTEM_CA: '1', WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' };
+    const child = spawn(command, args, { cwd, env });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     child.stderr.on('data', chunk => { output += chunk; });

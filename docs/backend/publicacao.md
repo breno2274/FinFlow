@@ -36,6 +36,12 @@ render login
 
 Cada um abre o navegador para você autorizar. O do Cloudflare pede só o necessário para publicar: o padrão dele inclui até cobrança.
 
+Se aparecer `SELF_SIGNED_CERT_IN_CHAIN`, um antivírus está inspecionando as conexões. Rode antes, no mesmo terminal, para usar os certificados em que o Windows confia. Nunca desligue a verificação de certificados.
+
+```powershell
+$env:NODE_USE_SYSTEM_CA = '1'
+```
+
 ### 1.3. Criar
 
 Com a `main` enviada ao GitHub:

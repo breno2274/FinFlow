@@ -11,11 +11,11 @@
     "testar": "vitest run",
     "testar:servidor": "node scripts/testar-servidor.mjs",
     "verificar": "node scripts/verificar.mjs",
-    "publicar": "node scripts/nuvem.mjs publicar",
+    "publicar": "node --use-system-ca scripts/nuvem.mjs publicar",
     "banco:copiar": "node scripts/banco.mjs copiar",
     "banco:restaurar": "node scripts/banco.mjs restaurar",
     "banco:preparar": "node scripts/banco.mjs preparar",
-    "nuvem:criar": "node scripts/nuvem.mjs criar"
+    "nuvem:criar": "node --use-system-ca scripts/nuvem.mjs criar"
   },
   "dependencies": {
     "react": "^18.3.1",
