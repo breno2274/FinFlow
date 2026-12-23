@@ -77,7 +77,7 @@ function ownerAddress() {
   const org = organization();
   const project = findProject(org);
   if (!project) throw new PublishError('O projeto finflow não existe no Neon. Rode: npm run nuvem:criar');
-  return neon(['connection-string', '--project-id', project, '--database-name', DATABASE]).trim();
+  return neon(['connection-string', '--project-id', project, '--database-name', DATABASE, '--role-name', `${DATABASE}_owner`]).trim();
 }
 
 function createDatabase() {
