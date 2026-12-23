@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/desenvolver.mjs",
+    "dev:borda": "node scripts/desenvolver.mjs --borda",
     "dev:site": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",

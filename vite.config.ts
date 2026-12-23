@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // No desenvolvimento, o Vite faz o papel da borda do Cloudflare e repassa /api para o servidor local.
