@@ -17,3 +17,18 @@ dist-ssr/
 
 # Configuracoes locais de editor
 .vscode/
+
+# Servidor em C#
+bin/
+obj/
+TestResults/
+
+# Segredos e copias do banco nunca entram no repositorio
+.env
+.env.*
+.dev.vars
+*.dump
+copias/
+
+# Cloudflare
+.wrangler/

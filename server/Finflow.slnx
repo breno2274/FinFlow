@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Finflow.Domain/Finflow.Domain.csproj" />
+    <Project Path="src/Finflow.Data/Finflow.Data.csproj" />
+    <Project Path="src/Finflow.Api/Finflow.Api.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Finflow.DbSetup/Finflow.DbSetup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Finflow.Domain.Tests/Finflow.Domain.Tests.csproj" />
+    <Project Path="tests/Finflow.Api.Tests/Finflow.Api.Tests.csproj" />
+  </Folder>
+</Solution>
